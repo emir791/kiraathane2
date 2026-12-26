@@ -62,6 +62,7 @@
       <input id="authDisplay" class="hidden" type="text" placeholder="Görünen ad (opsiyonel)" maxlength="32" />
       <button id="authSubmit" type="submit">Giriş Yap</button>
       <div id="authError" class="status" style="color:#ff8b8b;"></div>
+      <div id="authSuccess" class="status" style="color:#9be28b;"></div>
     </form>
   </section>
 
@@ -208,10 +209,10 @@
     localStorage.setItem("kira_cid", clientId);
 
     const pendingIce = new Map();
-    let meshTimer = null, authMode = "login", audioCtx = null, testAnalyser = null, testRaf = null, testStream = null;
+    let meshTimer = null, authMode = "login", usersLoaded = false, audioCtx = null, testAnalyser = null, testRaf = null, testStream = null;
 
     const state = {
-      me: null, // { username, displayName, isAdmin, avatar }
+      me: null,
       activeTab: "rooms",
       activeRoom: "genel",
       sessionApprovedRooms: new Set(["genel"]),
@@ -250,7 +251,7 @@
 
     function syncPresence() {
       if (!state.me) return;
-      const u = state.users[state.me.username];
+      const u = state.users[state.me.username] || state.me;
       set(ref(db, `presence/${clientId}`), {
         cid: clientId,
         username: state.me.username,
@@ -451,25 +452,27 @@
     function renderAll() {
       if (!state.me) return;
       const u = state.users[state.me.username];
-      if (!u || isBannedUser(state.me.username)) { alert("Hesabın yasaklandı veya bulunamadı."); logout(); return; }
-      state.me.isAdmin = Boolean(u.isAdmin);
+      if (usersLoaded && !u) { alert("Hesabın bulunamadı."); logout(); return; }
+      if (isBannedUser(state.me.username)) { alert("Hesabın yasaklandı."); logout(); return; }
+      const activeUser = u || state.me;
+      state.me.isAdmin = Boolean(activeUser.isAdmin);
 
-      el("meName").textContent = u.displayName || u.username;
-      el("meRole").textContent = `@${u.username} • ${u.isAdmin ? "Yönetici" : "Üye"}`;
-      setAvatarImg(el("meAvatar"), u.avatar, (u.displayName || u.username)[0]?.toUpperCase());
-      setAvatarImg(el("profilePreview"), u.avatar, (u.displayName || u.username)[0]?.toUpperCase());
-      if (document.activeElement !== el("displayNameInput")) el("displayNameInput").value = u.displayName || u.username;
+      el("meName").textContent = activeUser.displayName || state.me.username;
+      el("meRole").textContent = `@${state.me.username} • ${activeUser.isAdmin ? "Yönetici" : "Üye"}`;
+      setAvatarImg(el("meAvatar"), activeUser.avatar, (activeUser.displayName || state.me.username)[0]?.toUpperCase());
+      setAvatarImg(el("profilePreview"), activeUser.avatar, (activeUser.displayName || state.me.username)[0]?.toUpperCase());
+      if (document.activeElement !== el("displayNameInput")) el("displayNameInput").value = activeUser.displayName || state.me.username;
       el("soundPrefSelect").value = state.soundEnabled ? "on" : "off";
 
-      el("navAdminBtn").classList.toggle("hidden", !u.isAdmin);
-      el("adminRequestsBox").classList.toggle("hidden", !u.isAdmin);
-      el("adminRoomCreate").classList.toggle("hidden", !u.isAdmin);
-      el("memberRoomHint").classList.toggle("hidden", u.isAdmin);
+      el("navAdminBtn").classList.toggle("hidden", !activeUser.isAdmin);
+      el("adminRequestsBox").classList.toggle("hidden", !activeUser.isAdmin);
+      el("adminRoomCreate").classList.toggle("hidden", !activeUser.isAdmin);
+      el("memberRoomHint").classList.toggle("hidden", activeUser.isAdmin);
       el("micBtn").textContent = `Mikrofon: ${state.micEnabled ? "Açık" : "Kapalı"}`;
       el("camBtn").textContent = `Kamera: ${state.camEnabled ? "Açık" : "Kapalı"}`;
 
       const roomsEntries = Object.entries(state.rooms || {});
-      if (!roomsEntries.some(([id]) => id === "genel") && u.isAdmin) set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
+      if (!roomsEntries.some(([id]) => id === "genel") && activeUser.isAdmin) set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
       el("roomsList").innerHTML = roomsEntries.map(([id, r]) => `
         <div class="item">
           <div class="row" style="justify-content:space-between;">
@@ -478,7 +481,7 @@
           </div>
           <div class="row">
             <button class="secondary small" onclick="window.__joinRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "Onay İste"}</button>
-            ${u.isAdmin && id !== "genel" ? `<button class="secondary small" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
+            ${activeUser.isAdmin && id !== "genel" ? `<button class="secondary small" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -501,7 +504,7 @@
           </div>`;
       }).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
 
-      if (u.isAdmin) {
+      if (activeUser.isAdmin) {
         const reqs = Object.entries(state.requests || {});
         el("requestsList").innerHTML = reqs.map(([key, req]) => `
           <div class="item">
@@ -541,35 +544,88 @@
       renderRemoteVideos();
     }
 
+    function setAuthMode(mode, keepMessages = false) {
+      authMode = mode;
+      el("tabLogin").className = mode === "login" ? "ok" : "secondary";
+      el("tabRegister").className = mode === "register" ? "ok" : "secondary";
+      el("authDisplay").classList.toggle("hidden", mode !== "register");
+      el("authSubmit").textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
+      el("authHint").textContent = mode === "login"
+        ? "Kayıtlı kullanıcı adı ve şifrenle giriş yap."
+        : "Yeni üyelik aç. İlk kayıt olan hesap otomatik yönetici olur.";
+      if (!keepMessages) { el("authError").textContent = ""; el("authSuccess").textContent = ""; }
+    }
+
+    async function completeLogin(uname, userObj) {
+      state.me = { username: uname, displayName: userObj.displayName || uname, isAdmin: Boolean(userObj.isAdmin), avatar: userObj.avatar || "" };
+      state.users[uname] = userObj;
+      sessionStorage.setItem("kira_user", uname);
+      el("authError").textContent = "";
+      el("loginView").classList.add("hidden");
+      el("appView").classList.remove("hidden");
+      switchTab("rooms");
+      bindSignals();
+      syncPresence();
+      playTone(660, 0.1);
+      renderAll();
+      scheduleMeshSync();
+    }
+
     // Auth
-    el("tabLogin").onclick = () => { authMode = "login"; el("tabLogin").className = "ok"; el("tabRegister").className = "secondary"; el("authDisplay").classList.add("hidden"); el("authSubmit").textContent = "Giriş Yap"; el("authHint").textContent = "Kayıtlı kullanıcı adı ve şifrenle giriş yap."; };
-    el("tabRegister").onclick = () => { authMode = "register"; el("tabRegister").className = "ok"; el("tabLogin").className = "secondary"; el("authDisplay").classList.remove("hidden"); el("authSubmit").textContent = "Kayıt Ol"; el("authHint").textContent = "Yeni üyelik aç. İlk kayıt olan hesap otomatik yönetici olur."; };
+    el("tabLogin").onclick = () => setAuthMode("login");
+    el("tabRegister").onclick = () => setAuthMode("register");
 
     el("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const uname = normUser(el("authUser").value);
       const pass = el("authPass").value;
       const disp = el("authDisplay").value.trim() || uname;
-      if (uname.length < 2 || pass.length < 4) return;
-      if (isBannedUser(uname)) { el("authError").textContent = "Bu kullanıcı yasaklandı."; return; }
+      el("authError").textContent = "";
+      el("authSuccess").textContent = "";
 
-      const snap = await get(ref(db, `users/${uname}`));
-      if (authMode === "register") {
-        if (snap.exists()) { el("authError").textContent = "Bu kullanıcı adı zaten alınmış."; return; }
-        const allUsersSnap = await get(ref(db, "users"));
-        const isFirstUser = !allUsersSnap.exists();
-        await set(ref(db, `users/${uname}`), { username: uname, displayName: disp, password: pass, isAdmin: isFirstUser, avatar: "", createdAt: Date.now() });
-      } else {
-        if (!snap.exists()) { el("authError").textContent = "Kullanıcı bulunamadı. Kayıt Ol sekmesinden hesap aç."; return; }
-        const u = snap.val();
-        if (u.password !== pass) { el("authError").textContent = "Şifre hatalı."; return; }
+      if (uname.length < 2 || pass.length < 4) {
+        el("authError").textContent = "Kullanıcı adı en az 2, şifre en az 4 karakter olmalı.";
+        return;
+      }
+      if (isBannedUser(uname)) {
+        el("authError").textContent = "Bu kullanıcı yasaklandı.";
+        return;
       }
 
-      state.me = { username: uname };
-      sessionStorage.setItem("kira_user", uname);
-      el("authError").textContent = "";
-      el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
-      switchTab("rooms"); bindSignals(); syncPresence(); playTone(660, 0.1); renderAll(); scheduleMeshSync();
+      try {
+        const snap = await get(ref(db, `users/${uname}`));
+        if (authMode === "register") {
+          if (snap.exists()) {
+            el("authError").textContent = "Bu kullanıcı adı zaten alınmış.";
+            return;
+          }
+          const allUsersSnap = await get(ref(db, "users"));
+          const isFirstUser = !allUsersSnap.exists();
+          const newUser = { username: uname, displayName: disp, password: pass, isAdmin: isFirstUser, avatar: "", createdAt: Date.now() };
+          await set(ref(db, `users/${uname}`), newUser);
+
+          el("authSuccess").textContent = "Kaydınız başarıyla oluşturuldu, giriş yapılıyor...";
+          el("authUser").value = uname;
+          el("authPass").value = pass;
+          el("authDisplay").value = "";
+          setAuthMode("login", true);
+
+          setTimeout(() => { completeLogin(uname, newUser); }, 650);
+        } else {
+          if (!snap.exists()) {
+            el("authError").textContent = "Kullanıcı bulunamadı. Kayıt Ol sekmesinden hesap aç.";
+            return;
+          }
+          const u = snap.val();
+          if (u.password !== pass) {
+            el("authError").textContent = "Şifre hatalı.";
+            return;
+          }
+          await completeLogin(uname, u);
+        }
+      } catch (err) {
+        el("authError").textContent = "İşlem sırasında hata oluştu: " + (err?.message || err);
+      }
     });
 
     function logout() {
@@ -578,6 +634,7 @@
       remove(ref(db, `presence/${clientId}`));
       state.sessionApprovedRooms = new Set(["genel"]);
       state.me = null; sessionStorage.removeItem("kira_user");
+      setAuthMode("login");
       el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
     }
     el("logoutBtn").onclick = logout;
@@ -591,7 +648,7 @@
       const room = state.rooms[roomId];
       if (!room) return;
       if (room.locked && !isRoomApproved(roomId)) {
-        const u = state.users[state.me.username];
+        const u = state.users[state.me.username] || state.me;
         set(ref(db, `requests/${roomId}_${clientId}`), { cid: clientId, username: state.me.username, nick: u?.displayName || state.me.username, roomId, ts: Date.now() });
         alert("Tek seferlik giriş isteğin yöneticiye gönderildi.");
         return;
@@ -684,7 +741,7 @@
       const text = el("chatInput").value.trim();
       if (!text || !state.me || isBannedUser(state.me.username)) return;
       if (!isRoomApproved(state.activeRoom)) return alert("Bu odada yazmak için onay gerekli.");
-      const u = state.users[state.me.username];
+      const u = state.users[state.me.username] || state.me;
       push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u?.displayName || state.me.username, text, ts: Date.now() });
       playTone(780, 0.05);
       el("chatInput").value = "";
@@ -761,7 +818,7 @@
 
     // Firebase listeners
     onValue(ref(db, ".info/connected"), (s) => { el("dbStatus").textContent = s.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi"; });
-    onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; syncPresence(); renderAll(); });
+    onValue(ref(db, "users"), (s) => { usersLoaded = true; state.users = s.val() || {}; syncPresence(); renderAll(); });
     onValue(ref(db, "rooms"), (s) => { state.rooms = s.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
     onValue(ref(db, `roomGrants/${state.activeRoom}/${clientId}`), (s) => {
       if (s.val()) { state.sessionApprovedRooms.add(state.activeRoom); syncPresence(); renderAll(); scheduleMeshSync(); }
