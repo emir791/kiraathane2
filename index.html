@@ -42,7 +42,7 @@
       gap: 12px;
     }
     h1, h2, h3, p { margin: 0; }
-    input, button, select {
+    input, button {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -63,7 +63,7 @@
     button.ok { background: var(--accent-2); color: #10160d; }
     .app {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 290px 1fr;
       min-height: 100vh;
     }
     @media (max-width: 820px) {
@@ -113,14 +113,24 @@
     }
     .media-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
+    }
+    .tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
     }
     video {
       width: 100%;
       background: #000;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
     }
     .status { font-size: 13px; color: var(--muted); }
   </style>
@@ -130,9 +140,9 @@
     <form id="loginForm" class="card">
       <div class="row" style="justify-content:space-between;">
         <h1>Kıraathane</h1>
-        <span class="badge">Canlı DB</span>
+        <span class="badge">WebRTC + DB</span>
       </div>
-      <p class="meta">En az 2 karakterlik kullanıcı adı gir. Yönetici girişi için şifre: <b>cay</b></p>
+      <p class="meta">En az 2 karakterlik kullanıcı adı gir. Yönetici şifresi: <b>cay</b></p>
       <input id="nickInput" type="text" placeholder="Kullanıcı adın" required minlength="2" maxlength="24" />
       <input id="adminPassInput" type="password" placeholder="Yönetici şifresi (opsiyonel)" />
       <button type="submit">Giriş Yap</button>
@@ -156,15 +166,18 @@
       <div class="box">
         <h3>Odalar</h3>
         <div id="roomsList" class="list"></div>
-        <div class="row">
+        <div id="adminRoomCreate" class="row hidden">
           <input id="newRoomInput" type="text" placeholder="Yeni oda adı" />
           <button id="createRoomBtn" style="width:auto;">Aç</button>
         </div>
+        <div id="memberRoomHint" class="meta hidden">Yeni oda açma yetkisi yalnızca yöneticide.</div>
       </div>
 
       <div id="adminPanel" class="box hidden">
-        <h3>Yönetici Onayları</h3>
+        <h3>Giriş &amp; Oda Onayları</h3>
         <div id="requestsList" class="list"></div>
+        <h3>Aktif Üyeler</h3>
+        <div id="presenceList" class="list"></div>
         <h3>Yasaklılar</h3>
         <div id="bansList" class="list"></div>
       </div>
@@ -178,16 +191,17 @@
             <div id="activeRoomInfo" class="meta">Odadaki sohbet ve medya alanı</div>
           </div>
           <div class="row" style="width:auto;flex-wrap:wrap;">
-            <button id="micBtn" class="secondary" style="width:auto;">Mikrofon</button>
-            <button id="camBtn" class="secondary" style="width:auto;">Kamera</button>
-            <button id="screenBtn" class="secondary" style="width:auto;">Ekran</button>
+            <button id="micBtn" class="secondary" style="width:auto;">Mikrofon: Kapalı</button>
+            <button id="camBtn" class="secondary" style="width:auto;">Kamera: Kapalı</button>
+            <button id="screenBtn" class="secondary" style="width:auto;">Ekran Paylaş</button>
           </div>
         </div>
         <div class="media-grid">
-          <div>
+          <div class="tile">
             <div class="meta">Senin Akışın</div>
             <video id="localVideo" autoplay playsinline muted></video>
           </div>
+          <div id="remoteVideos" class="contents" style="display:contents;"></div>
         </div>
       </div>
 
@@ -205,7 +219,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
-      getDatabase, ref, set, push, remove, onValue, update
+      getDatabase, ref, set, push, remove, onValue, onChildAdded, update
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
@@ -223,6 +237,13 @@
     const db = getDatabase(app);
 
     const ADMIN_PASS = "cay";
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
 
@@ -232,9 +253,16 @@
       rooms: { genel: { name: "Genel Masa", locked: false } },
       approved: {},
       requests: {},
+      presence: {},
       bans: {},
       messages: {},
-      localStream: null
+      localStream: null,
+      screenTrack: null,
+      micEnabled: false,
+      camEnabled: false,
+      peers: new Map(),
+      remoteStreams: new Map(),
+      signalUnsub: null
     };
 
     const el = (id) => document.getElementById(id);
@@ -262,16 +290,139 @@
     function syncPresence() {
       if (!state.me) return;
       set(ref(db, `presence/${clientId}`), {
+        cid: clientId,
         nick: state.me.nick,
         isAdmin: state.me.isAdmin,
         room: state.activeRoom,
+        approved: isApproved(state.activeRoom),
         updatedAt: Date.now()
+      });
+    }
+
+    function closeAllPeers() {
+      for (const [, pc] of state.peers) pc.close();
+      state.peers.clear();
+      state.remoteStreams.clear();
+      el("remoteVideos").innerHTML = "";
+    }
+
+    async function ensureLocalStream() {
+      if (state.localStream) return state.localStream;
+      state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      state.localStream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
+      state.localStream.getVideoTracks().forEach((t) => { t.enabled = state.camEnabled; });
+      el("localVideo").srcObject = state.localStream;
+      return state.localStream;
+    }
+
+    function renderRemoteVideos() {
+      const container = el("remoteVideos");
+      const entries = Object.entries(state.presence || {}).filter(
+        ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
+      );
+      container.innerHTML = entries.map(([cid, p]) => `
+        <div class="tile" id="tile_${esc(cid)}">
+          <div class="meta">${esc(p.nick)} ${p.isAdmin ? "• Yönetici" : ""}</div>
+          <video id="vid_${esc(cid)}" autoplay playsinline></video>
+        </div>
+      `).join("");
+      for (const [cid, stream] of state.remoteStreams) {
+        const vid = document.getElementById(`vid_${cid}`);
+        if (vid && vid.srcObject !== stream) vid.srcObject = stream;
+      }
+    }
+
+    async function getOrCreatePeer(remoteCid, isInitiator) {
+      if (state.peers.has(remoteCid)) return state.peers.get(remoteCid);
+      const pc = new RTCPeerConnection(rtcConfig);
+      state.peers.set(remoteCid, pc);
+
+      const stream = await ensureLocalStream().catch(() => null);
+      if (stream) {
+        for (const track of stream.getTracks()) {
+          pc.addTrack(track, stream);
+        }
+      }
+
+      const remoteStream = new MediaStream();
+      state.remoteStreams.set(remoteCid, remoteStream);
+      pc.ontrack = (ev) => {
+        ev.streams[0]?.getTracks().forEach((t) => remoteStream.addTrack(t));
+        renderRemoteVideos();
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (!ev.candidate) return;
+        push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), {
+          from: clientId,
+          type: "ice",
+          candidate: ev.candidate.toJSON()
+        });
+      };
+
+      if (isInitiator) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), {
+          from: clientId,
+          type: "offer",
+          sdp: offer
+        });
+      }
+      return pc;
+    }
+
+    async function syncMeshPeers() {
+      if (!state.me || !isApproved(state.activeRoom)) return;
+      const peersInRoom = Object.entries(state.presence || {}).filter(
+        ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
+      );
+      const activeIds = new Set(peersInRoom.map(([cid]) => cid));
+
+      for (const [cid, pc] of [...state.peers.entries()]) {
+        if (!activeIds.has(cid)) {
+          pc.close();
+          state.peers.delete(cid);
+          state.remoteStreams.delete(cid);
+        }
+      }
+      renderRemoteVideos();
+
+      for (const [remoteCid] of peersInRoom) {
+        if (clientId < remoteCid && !state.peers.has(remoteCid)) {
+          await getOrCreatePeer(remoteCid, true);
+        }
+      }
+    }
+
+    function bindSignals() {
+      if (state.signalUnsub) state.signalUnsub();
+      const sigRef = ref(db, `signals/${state.activeRoom}/${clientId}`);
+      state.signalUnsub = onChildAdded(sigRef, async (snap) => {
+        const msg = snap.val();
+        if (!msg || !msg.from) return;
+        remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`));
+
+        const pc = await getOrCreatePeer(msg.from, false);
+        if (msg.type === "offer") {
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), {
+            from: clientId,
+            type: "answer",
+            sdp: answer
+          });
+        } else if (msg.type === "answer") {
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        } else if (msg.type === "ice" && msg.candidate) {
+          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+        }
       });
     }
 
     function renderAll() {
       if (!state.me) return;
-
       if (isBanned()) {
         alert("Bu kullanıcı adı veya cihaz yasaklandı.");
         logout();
@@ -281,23 +432,29 @@
       el("meName").textContent = state.me.nick;
       el("meRole").textContent = state.me.isAdmin ? "Yönetici" : "Üye";
       el("adminPanel").classList.toggle("hidden", !state.me.isAdmin);
+      el("adminRoomCreate").classList.toggle("hidden", !state.me.isAdmin);
+      el("memberRoomHint").classList.toggle("hidden", state.me.isAdmin);
 
-      // Odalar
+      el("micBtn").textContent = `Mikrofon: ${state.micEnabled ? "Açık" : "Kapalı"}`;
+      el("camBtn").textContent = `Kamera: ${state.camEnabled ? "Açık" : "Kapalı"}`;
+
       const roomsEntries = Object.entries(state.rooms || {});
-      if (!roomsEntries.some(([id]) => id === "genel")) {
+      if (!roomsEntries.some(([id]) => id === "genel") && state.me.isAdmin) {
         set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
       }
+
       el("roomsList").innerHTML = roomsEntries.map(([id, r]) => {
         const active = id === state.activeRoom ? " (aktif)" : "";
-        const lockTxt = r.locked ? " • Onaylı" : "";
+        const lockTxt = r.locked ? "Onaylı" : "Açık";
+        const approvedHere = isApproved(id);
         return `
           <div class="item">
             <div class="row" style="justify-content:space-between;">
               <strong>${esc(r.name)}${active}</strong>
-              <span class="meta">${lockTxt}</span>
+              <span class="badge">${lockTxt}</span>
             </div>
             <div class="row">
-              <button class="secondary" onclick="window.__joinRoom('${esc(id)}')">Gir</button>
+              <button class="secondary" onclick="window.__joinRoom('${esc(id)}')">${approvedHere ? "Gir" : "Onay İste"}</button>
               ${state.me.isAdmin && id !== "genel" ? `<button class="secondary" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
             </div>
           </div>
@@ -307,10 +464,9 @@
       const roomObj = state.rooms[state.activeRoom] || { name: "Genel Masa", locked: false };
       el("activeRoomTitle").textContent = roomObj.name;
       el("activeRoomInfo").textContent = isApproved(state.activeRoom)
-        ? "Canlı senkron aktif"
-        : "Bu oda için yönetici onayı bekleniyor";
+        ? "Canlı sohbet ve WebRTC yayın aktif"
+        : "Bu odaya katılmak için yönetici onayı bekleniyor";
 
-      // Mesajlar
       const roomMsgs = Object.values(state.messages?.[state.activeRoom] || {})
         .sort((a, b) => (a.ts || 0) - (b.ts || 0));
       el("messagesList").innerHTML = roomMsgs.map((m) => `
@@ -328,7 +484,6 @@
         </div>
       `).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
 
-      // Yönetici onay istekleri
       if (state.me.isAdmin) {
         const reqs = Object.entries(state.requests || {});
         el("requestsList").innerHTML = reqs.map(([key, req]) => `
@@ -341,6 +496,16 @@
           </div>
         `).join("") || `<div class="meta">Bekleyen istek yok.</div>`;
 
+        const presEntries = Object.entries(state.presence || {});
+        el("presenceList").innerHTML = presEntries.map(([cid, p]) => `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <span><strong>${esc(p.nick)}</strong> (${esc(state.rooms[p.room]?.name || p.room)})</span>
+              ${cid !== clientId ? `<button class="danger" style="width:auto;padding:4px 8px;font-size:12px;" onclick="window.__banUser('${esc(cid)}', '${esc(p.nick)}')">Yasakla</button>` : ""}
+            </div>
+          </div>
+        `).join("") || `<div class="meta">Aktif üye yok.</div>`;
+
         const banEntries = Object.entries(state.bans || {});
         el("bansList").innerHTML = banEntries.map(([k, info]) => `
           <div class="item">
@@ -351,6 +516,9 @@
           </div>
         `).join("") || `<div class="meta">Yasaklı yok.</div>`;
       }
+
+      renderRemoteVideos();
+      syncMeshPeers();
     }
 
     window.__joinRoom = (roomId) => {
@@ -367,35 +535,44 @@
         alert("Oda giriş isteğin yöneticiye gönderildi.");
         return;
       }
-      state.activeRoom = roomId;
+      if (state.activeRoom !== roomId) {
+        closeAllPeers();
+        state.activeRoom = roomId;
+        bindSignals();
+      }
       syncPresence();
       renderAll();
     };
 
     window.__toggleLock = (roomId, locked) => {
+      if (!state.me?.isAdmin) return;
       update(ref(db, `rooms/${roomId}`), { locked });
     };
 
     window.__approveReq = (reqKey, roomId, cid) => {
+      if (!state.me?.isAdmin) return;
       set(ref(db, `approved/${roomId}/${cid}`), true);
       remove(ref(db, `requests/${reqKey}`));
     };
 
     window.__denyReq = (reqKey) => {
+      if (!state.me?.isAdmin) return;
       remove(ref(db, `requests/${reqKey}`));
     };
 
     window.__banUser = (cid, nick) => {
-      if (!cid) return;
+      if (!state.me?.isAdmin || !cid) return;
       set(ref(db, `bans/${cid}`), { nick, ts: Date.now() });
       set(ref(db, `bans/${nick.toLowerCase()}`), { nick, ts: Date.now() });
     };
 
     window.__unban = (key) => {
+      if (!state.me?.isAdmin) return;
       remove(ref(db, `bans/${key}`));
     };
 
     function logout() {
+      closeAllPeers();
       remove(ref(db, `presence/${clientId}`));
       state.me = null;
       sessionStorage.removeItem("kira_me");
@@ -418,6 +595,7 @@
       el("loginError").textContent = "";
       el("loginView").classList.add("hidden");
       el("appView").classList.remove("hidden");
+      bindSignals();
       syncPresence();
       renderAll();
     });
@@ -425,12 +603,18 @@
     el("logoutBtn").addEventListener("click", logout);
 
     el("createRoomBtn").addEventListener("click", () => {
+      if (!state.me?.isAdmin) {
+        alert("Yeni oda açma yetkisi yalnızca yöneticide.");
+        return;
+      }
       const name = el("newRoomInput").value.trim();
       if (!name) return;
       const id = "oda_" + Date.now().toString(36);
-      set(ref(db, `rooms/${id}`), { name, locked: false, createdBy: state.me.nick });
+      set(ref(db, `rooms/${id}`), { name, locked: true, createdBy: state.me.nick });
       el("newRoomInput").value = "";
+      closeAllPeers();
       state.activeRoom = id;
+      bindSignals();
       syncPresence();
     });
 
@@ -452,24 +636,52 @@
       el("chatInput").value = "";
     });
 
+    async function replaceSenderTrack(kind, newTrack) {
+      for (const [, pc] of state.peers) {
+        const sender = pc.getSenders().find((s) => s.track?.kind === kind);
+        if (sender) await sender.replaceTrack(newTrack);
+      }
+    }
+
     async function toggleMedia(kind) {
+      if (!isApproved(state.activeRoom)) {
+        alert("Medya paylaşmak için önce oda onayı almalısın.");
+        return;
+      }
       try {
-        if (!state.localStream) {
-          state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-          el("localVideo").srcObject = state.localStream;
-        }
+        const stream = await ensureLocalStream();
         if (kind === "mic") {
-          const t = state.localStream.getAudioTracks()[0];
-          if (t) t.enabled = !t.enabled;
+          state.micEnabled = !state.micEnabled;
+          stream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
         } else if (kind === "cam") {
-          const t = state.localStream.getVideoTracks()[0];
-          if (t) t.enabled = !t.enabled;
+          state.camEnabled = !state.camEnabled;
+          const camTrack = stream.getVideoTracks()[0];
+          if (camTrack) camTrack.enabled = state.camEnabled;
+          if (state.camEnabled && state.screenTrack) {
+            state.screenTrack.stop();
+            state.screenTrack = null;
+            el("localVideo").srcObject = stream;
+            await replaceSenderTrack("video", camTrack);
+          }
         } else if (kind === "screen") {
-          const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-          el("localVideo").srcObject = scr;
+          if (state.screenTrack) {
+            state.screenTrack.stop();
+            state.screenTrack = null;
+            const camTrack = stream.getVideoTracks()[0];
+            el("localVideo").srcObject = stream;
+            if (camTrack) await replaceSenderTrack("video", camTrack);
+          } else {
+            const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+            const track = scr.getVideoTracks()[0];
+            state.screenTrack = track;
+            el("localVideo").srcObject = scr;
+            await replaceSenderTrack("video", track);
+            track.onended = () => { toggleMedia("screen"); };
+          }
         }
+        renderAll();
       } catch (err) {
-        alert("Medya izni alınamadı: " + (err?.message || err));
+        alert("Medya işlemi başarısız: " + (err?.message || err));
       }
     }
 
@@ -477,13 +689,13 @@
     el("camBtn").addEventListener("click", () => toggleMedia("cam"));
     el("screenBtn").addEventListener("click", () => toggleMedia("screen"));
 
-    // Realtime dinleyiciler
     onValue(ref(db, ".info/connected"), (snap) => {
       el("dbStatus").textContent = snap.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi";
     });
     onValue(ref(db, "rooms"), (snap) => { state.rooms = snap.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
-    onValue(ref(db, "approved"), (snap) => { state.approved = snap.val() || {}; renderAll(); });
+    onValue(ref(db, "approved"), (snap) => { state.approved = snap.val() || {}; syncPresence(); renderAll(); });
     onValue(ref(db, "requests"), (snap) => { state.requests = snap.val() || {}; renderAll(); });
+    onValue(ref(db, "presence"), (snap) => { state.presence = snap.val() || {}; renderAll(); });
     onValue(ref(db, "bans"), (snap) => { state.bans = snap.val() || {}; renderAll(); });
     onValue(ref(db, "messages"), (snap) => { state.messages = snap.val() || {}; renderAll(); });
 
@@ -492,6 +704,7 @@
       state.me = JSON.parse(saved);
       el("loginView").classList.add("hidden");
       el("appView").classList.remove("hidden");
+      bindSignals();
       syncPresence();
       renderAll();
     }
