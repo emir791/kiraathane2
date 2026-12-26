@@ -16,14 +16,15 @@
     .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
     .card { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 12px; }
     h1, h2, h3, p { margin: 0; }
-    input, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 15px; }
+    input, button, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; }
     button { cursor: pointer; background: var(--accent); color: #18110b; font-weight: 700; border: none; }
     button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: var(--danger); color: #fff; }
     button.ok { background: var(--accent-2); color: #10160d; }
-    .app { display: grid; grid-template-columns: 290px 1fr; min-height: 100vh; }
-    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } }
-    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: grid; gap: 14px; align-content: start; }
+    button.small { width: auto; padding: 6px 10px; font-size: 12px; }
+    .app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: grid; gap: 12px; align-content: start; }
     main { padding: 14px; display: grid; gap: 14px; align-content: start; }
     .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
     .row { display: flex; gap: 8px; align-items: center; }
@@ -31,24 +32,36 @@
     .item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
     .meta { font-size: 12px; color: var(--muted); }
     .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--accent); }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .avatar { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; background: var(--panel-2); border: 1px solid var(--border); flex: 0 0 auto; display: grid; place-items: center; font-weight: 700; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
     video { width: 100%; background: #000; border-radius: 8px; border: 1px solid var(--border); aspect-ratio: 16 / 9; object-fit: cover; }
+    .meter { height: 8px; background: #0d0b09; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .meter > div { height: 100%; width: 0%; background: var(--accent-2); transition: width 60ms linear; }
+    .emoji-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .emoji-bar button { width: auto; padding: 5px 8px; font-size: 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs button { flex: 1 1 auto; }
     .status { font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
   <section id="loginView" class="login-wrap">
-    <form id="loginForm" class="card">
+    <form id="authForm" class="card">
       <div class="row" style="justify-content:space-between;">
         <h1>Kıraathane</h1>
-        <span class="badge">WebRTC + DB</span>
+        <span class="badge">Üyelik</span>
       </div>
-      <p class="meta">En az 2 karakterlik kullanıcı adı gir. Yönetici şifresi: <b>cay</b></p>
-      <input id="nickInput" type="text" placeholder="Kullanıcı adın" required minlength="2" maxlength="24" />
-      <input id="adminPassInput" type="password" placeholder="Yönetici şifresi (opsiyonel)" />
-      <button type="submit">Giriş Yap</button>
-      <div id="loginError" class="status" style="color:#ff8b8b;"></div>
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="ok">Giriş Yap</button>
+        <button type="button" id="tabRegister" class="secondary">Kayıt Ol</button>
+      </div>
+      <p id="authHint" class="meta">Kayıtlı kullanıcı adı ve şifrenle giriş yap.</p>
+      <input id="authUser" type="text" placeholder="Kullanıcı adı (küçük harf/rakam, örn: emir)" required minlength="2" maxlength="24" />
+      <input id="authPass" type="password" placeholder="Şifre (en az 4 karakter)" required minlength="4" maxlength="64" />
+      <input id="authDisplay" class="hidden" type="text" placeholder="Görünen ad (opsiyonel)" maxlength="32" />
+      <button id="authSubmit" type="submit">Giriş Yap</button>
+      <div id="authError" class="status" style="color:#ff8b8b;"></div>
     </form>
   </section>
 
@@ -56,47 +69,57 @@
     <aside>
       <div class="box">
         <div class="row" style="justify-content:space-between;">
-          <div>
-            <strong id="meName"></strong>
-            <div id="meRole" class="meta"></div>
+          <div class="row">
+            <img id="meAvatar" class="avatar" alt="" />
+            <div>
+              <strong id="meName"></strong>
+              <div id="meRole" class="meta"></div>
+            </div>
           </div>
-          <button id="logoutBtn" class="secondary" style="width:auto;">Çıkış</button>
+          <button id="logoutBtn" class="secondary small">Çıkış</button>
         </div>
         <div id="dbStatus" class="status">Firebase bağlanıyor...</div>
       </div>
 
       <div class="box">
+        <button id="navRoomsBtn" class="ok">Odalar</button>
+        <button id="navSettingsBtn" class="secondary">Ayarlar &amp; Profil</button>
+        <button id="navAdminBtn" class="secondary hidden">Yönetim &amp; Şifreler</button>
+      </div>
+
+      <div id="roomsBox" class="box">
         <h3>Odalar</h3>
         <div id="roomsList" class="list"></div>
         <div id="adminRoomCreate" class="row hidden">
           <input id="newRoomInput" type="text" placeholder="Yeni oda adı" />
-          <button id="createRoomBtn" style="width:auto;">Aç</button>
+          <button id="createRoomBtn" class="small">Aç</button>
         </div>
-        <div id="memberRoomHint" class="meta hidden">Yeni oda açma yetkisi yalnızca yöneticide.</div>
+        <div id="memberRoomHint" class="meta hidden">Yeni oda açma yetkisi yöneticide.</div>
       </div>
 
-      <div id="adminPanel" class="box hidden">
-        <h3>Giriş &amp; Oda Onayları</h3>
+      <div id="adminRequestsBox" class="box hidden">
+        <h3>Oda Giriş İstekleri</h3>
         <div id="requestsList" class="list"></div>
-        <h3>Aktif Üyeler</h3>
-        <div id="presenceList" class="list"></div>
-        <h3>Yasaklılar</h3>
-        <div id="bansList" class="list"></div>
       </div>
     </aside>
 
     <main>
-      <div class="box">
+      <section id="roomView" class="box" style="gap:12px;">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
           <div>
             <h2 id="activeRoomTitle">Genel Masa</h2>
-            <div id="activeRoomInfo" class="meta">Odadaki sohbet ve medya alanı</div>
+            <div id="activeRoomInfo" class="meta"></div>
           </div>
           <div class="row" style="width:auto;flex-wrap:wrap;">
-            <button id="micBtn" class="secondary" style="width:auto;">Mikrofon: Kapalı</button>
-            <button id="camBtn" class="secondary" style="width:auto;">Kamera: Kapalı</button>
-            <button id="screenBtn" class="secondary" style="width:auto;">Ekran Paylaş</button>
+            <button id="micBtn" class="secondary small">Mikrofon: Kapalı</button>
+            <button id="camBtn" class="secondary small">Kamera: Kapalı</button>
+            <button id="screenBtn" class="secondary small">Ekran Paylaş</button>
+            <button id="micTestBtn" class="secondary small">Mikrofon Testi</button>
           </div>
+        </div>
+        <div class="row">
+          <span class="meta" style="min-width:95px;">Mikrofon seviyesi</span>
+          <div class="meter" style="flex:1;"><div id="micMeter"></div></div>
         </div>
         <div class="media-grid">
           <div class="tile">
@@ -105,24 +128,60 @@
           </div>
           <div id="remoteVideos" style="display:contents;"></div>
         </div>
-      </div>
 
-      <div class="box">
-        <h3>Sohbet</h3>
-        <div id="messagesList" class="list" style="max-height:360px;"></div>
-        <form id="chatForm" class="row">
-          <input id="chatInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
-          <button type="submit" style="width:auto;">Gönder</button>
-        </form>
-      </div>
+        <div class="box" style="background:var(--panel-2);">
+          <h3>Sohbet</h3>
+          <div id="messagesList" class="list" style="max-height:320px;"></div>
+          <div class="emoji-bar" id="emojiBar"></div>
+          <form id="chatForm" class="row">
+            <input id="chatInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
+            <button type="submit" class="small">Gönder</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="settingsView" class="box hidden">
+        <h2>Ayarlar &amp; Profil</h2>
+        <div class="row">
+          <img id="profilePreview" class="avatar" style="width:64px;height:64px;" alt="" />
+          <div style="flex:1;display:grid;gap:6px;">
+            <label class="meta">Profil Fotoğrafı (otomatik küçültülür)</label>
+            <input id="avatarInput" type="file" accept="image/*" />
+          </div>
+        </div>
+        <div class="row">
+          <input id="displayNameInput" type="text" placeholder="Görünen adın" maxlength="32" />
+          <button id="saveProfileBtn" class="ok small">İsmi Kaydet</button>
+        </div>
+        <div class="row">
+          <input id="newPassInput" type="password" placeholder="Yeni şifre (en az 4 karakter)" minlength="4" maxlength="64" />
+          <button id="savePassBtn" class="secondary small">Şifreyi Değiştir</button>
+        </div>
+        <div class="row">
+          <label class="meta" style="flex:1;">Ses efektleri (giriş/çıkış/mesaj)</label>
+          <select id="soundPrefSelect" style="width:auto;">
+            <option value="on">Açık</option>
+            <option value="off">Kapalı</option>
+          </select>
+        </div>
+        <div id="settingsMsg" class="status"></div>
+      </section>
+
+      <section id="adminView" class="box hidden">
+        <h2>Yönetim &amp; Kullanıcı Şifreleri</h2>
+        <p class="meta">Üyelere yöneticilik verebilir, alabilir, yasaklayabilir ve unutulan şifreleri görüntüleyebilirsin.</p>
+        <div id="usersAdminList" class="list" style="max-height:420px;"></div>
+        <h3>Aktif Odadakiler</h3>
+        <div id="presenceList" class="list"></div>
+        <h3>Yasaklılar</h3>
+        <div id="bansList" class="list"></div>
+      </section>
     </main>
   </section>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getDatabase, ref, set, push, remove, onValue, onChildAdded, update
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import { getDatabase, ref, set, get, push, remove, onValue, onChildAdded, update } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA276gBa6se2S_CyjKv-zgS-mFbNu6Z3Wk",
@@ -134,57 +193,82 @@
       appId: "1:519080391359:web:36717153e0e0236c254c0a",
       measurementId: "G-L3MNDHC4GP"
     };
-
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const ADMIN_PASS = "cay";
     const rtcConfig = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" }
-        // Farklı ağlarda şartsa TURN ekle:
-        // { urls: "turn:TURN_SUNUCU:3478", username: "KULLANICI", credential: "SIFRE" }
       ]
     };
 
+    const EMOJIS = ["😀", "😂", "☕", "🇹🇷", "👍", "👏", "🔥", "❤️", "🤔", "😮", "🎉", "🙏"];
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
 
     const pendingIce = new Map();
-    let meshTimer = null;
+    let meshTimer = null, authMode = "login", audioCtx = null, testAnalyser = null, testRaf = null, testStream = null;
 
     const state = {
-      me: null, activeRoom: "genel",
+      me: null, // { username, displayName, isAdmin, avatar }
+      activeTab: "rooms",
+      activeRoom: "genel",
+      sessionApprovedRooms: new Set(["genel"]),
       rooms: { genel: { name: "Genel Masa", locked: false } },
-      approved: {}, requests: {}, presence: {}, bans: {}, messages: {},
+      users: {}, requests: {}, presence: {}, bans: {}, messages: {},
+      volumes: JSON.parse(localStorage.getItem("kira_vols") || "{}"),
+      soundEnabled: localStorage.getItem("kira_sound") !== "off",
       localStream: null, screenTrack: null, micEnabled: false, camEnabled: false,
       peers: new Map(), remoteStreams: new Map(), signalUnsub: null
     };
 
     const el = (id) => document.getElementById(id);
+    const normUser = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const isBanned = () => state.me && Boolean(state.bans[clientId] || state.bans[state.me.nick.toLowerCase()]);
-    const isApproved = (roomId) => !state.me ? false : (state.me.isAdmin || !state.rooms[roomId]?.locked || Boolean(state.approved?.[roomId]?.[clientId]));
+
+    function playTone(freq = 520, dur = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.04;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function isBannedUser(u) {
+      const k = normUser(u);
+      return Boolean(state.bans?.[clientId] || (k && state.bans?.[k]));
+    }
+    function isRoomApproved(roomId) {
+      if (!state.me) return false;
+      if (state.me.isAdmin || !state.rooms[roomId]?.locked) return true;
+      return state.sessionApprovedRooms.has(roomId);
+    }
 
     function syncPresence() {
       if (!state.me) return;
+      const u = state.users[state.me.username];
       set(ref(db, `presence/${clientId}`), {
-        cid: clientId, nick: state.me.nick, isAdmin: state.me.isAdmin,
-        room: state.activeRoom, approved: isApproved(state.activeRoom), updatedAt: Date.now()
+        cid: clientId,
+        username: state.me.username,
+        nick: u?.displayName || state.me.username,
+        avatar: u?.avatar || "",
+        isAdmin: Boolean(u?.isAdmin),
+        room: state.activeRoom,
+        approved: isRoomApproved(state.activeRoom),
+        updatedAt: Date.now()
       });
     }
 
     async function resetPeer(remoteCid) {
       const old = state.peers.get(remoteCid);
-      if (old) {
-        old.onicecandidate = null; old.ontrack = null; old.onconnectionstatechange = null;
-        old.close(); state.peers.delete(remoteCid);
-      }
+      if (old) { old.onicecandidate = null; old.ontrack = null; old.onconnectionstatechange = null; old.close(); state.peers.delete(remoteCid); }
       pendingIce.delete(remoteCid);
       state.remoteStreams.delete(remoteCid);
     }
-
     function closeAllPeers() {
       for (const [cid] of state.peers) resetPeer(cid);
       el("remoteVideos").innerHTML = "";
@@ -196,7 +280,34 @@
       state.localStream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
       state.localStream.getVideoTracks().forEach((t) => { t.enabled = state.camEnabled; });
       el("localVideo").srcObject = state.localStream;
+      startMicMeter(state.localStream);
       return state.localStream;
+    }
+
+    function startMicMeter(stream) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const loop = () => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          el("micMeter").style.width = Math.min(100, Math.round((avg / 128) * 100)) + "%";
+          requestAnimationFrame(loop);
+        };
+        loop();
+      } catch {}
+    }
+
+    function applyVolume(cid, val) {
+      const v = Math.max(0, Math.min(1, Number(val)));
+      state.volumes[cid] = v;
+      localStorage.setItem("kira_vols", JSON.stringify(state.volumes));
+      const vid = document.getElementById(`vid_${cid}`);
+      if (vid) { vid.volume = v; vid.muted = v === 0; }
     }
 
     function renderRemoteVideos() {
@@ -204,61 +315,64 @@
       const entries = Object.entries(state.presence || {}).filter(
         ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
       );
-      container.innerHTML = entries.map(([cid, p]) => `
-        <div class="tile" id="tile_${esc(cid)}">
-          <div class="meta">${esc(p.nick)} ${p.isAdmin ? "• Yönetici" : ""} <span id="ice_${esc(cid)}"></span></div>
-          <video id="vid_${esc(cid)}" autoplay playsinline></video>
-        </div>
-      `).join("");
+      container.innerHTML = entries.map(([cid, p]) => {
+        const vol = state.volumes[cid] ?? 1;
+        return `
+          <div class="tile" id="tile_${esc(cid)}">
+            <div class="row" style="justify-content:space-between;">
+              <span class="meta">${esc(p.nick)} ${p.isAdmin ? "• Yönetici" : ""} <span id="ice_${esc(cid)}"></span></span>
+              <button class="secondary small" onclick="window.__toggleMutePeer('${esc(cid)}')">${vol === 0 ? "Sesi Aç" : "Sustur"}</button>
+            </div>
+            <video id="vid_${esc(cid)}" autoplay playsinline></video>
+            <div class="row">
+              <span class="meta">Ses</span>
+              <input type="range" min="0" max="100" value="${Math.round(vol * 100)}" oninput="window.__setPeerVol('${esc(cid)}', this.value)" />
+            </div>
+          </div>`;
+      }).join("");
       for (const [cid, stream] of state.remoteStreams) {
         const vid = document.getElementById(`vid_${cid}`);
-        if (vid && vid.srcObject !== stream) { vid.srcObject = stream; vid.play?.().catch(() => {}); }
+        if (vid) {
+          if (vid.srcObject !== stream) { vid.srcObject = stream; vid.play?.().catch(() => {}); }
+          const v = state.volumes[cid] ?? 1;
+          vid.volume = v; vid.muted = v === 0;
+        }
       }
     }
+
+    window.__setPeerVol = (cid, pct) => applyVolume(cid, Number(pct) / 100);
+    window.__toggleMutePeer = (cid) => {
+      const cur = state.volumes[cid] ?? 1;
+      applyVolume(cid, cur === 0 ? 1 : 0);
+      renderRemoteVideos();
+    };
 
     async function createPeer(remoteCid, isInitiator) {
       await resetPeer(remoteCid);
       const pc = new RTCPeerConnection(rtcConfig);
       state.peers.set(remoteCid, pc);
-
       const remoteStream = new MediaStream();
       state.remoteStreams.set(remoteCid, remoteStream);
-
-      if (state.localStream) {
-        state.localStream.getTracks().forEach((track) => pc.addTrack(track, state.localStream));
-      }
+      if (state.localStream) state.localStream.getTracks().forEach((t) => pc.addTrack(t, state.localStream));
 
       pc.ontrack = (ev) => {
-        if (ev.streams?.[0]) {
-          ev.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
-        } else if (ev.track) {
-          remoteStream.addTrack(ev.track);
-        }
+        if (ev.streams?.[0]) ev.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
+        else if (ev.track) remoteStream.addTrack(ev.track);
         const vid = document.getElementById(`vid_${remoteCid}`);
-        if (vid) { vid.srcObject = remoteStream; vid.play?.().catch(() => {}); }
+        if (vid) { vid.srcObject = remoteStream; vid.play?.().catch(() => {}); const v = state.volumes[remoteCid] ?? 1; vid.volume = v; vid.muted = v === 0; }
       };
-
       pc.onicecandidate = (ev) => {
-        if (!ev.candidate) return;
-        push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), {
-          from: clientId, type: "ice", candidate: ev.candidate.toJSON()
-        });
+        if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() });
       };
-
       pc.onconnectionstatechange = () => {
-        const badge = document.getElementById(`ice_${remoteCid}`);
-        if (badge) badge.textContent = `(${pc.connectionState})`;
-        if (pc.connectionState === "failed") {
-          resetPeer(remoteCid).then(() => scheduleMeshSync());
-        }
+        const b = document.getElementById(`ice_${remoteCid}`);
+        if (b) b.textContent = `(${pc.connectionState})`;
+        if (pc.connectionState === "failed") resetPeer(remoteCid).then(() => scheduleMeshSync());
       };
-
       if (isInitiator) {
         const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
         await pc.setLocalDescription(offer);
-        await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), {
-          from: clientId, type: "offer", sdp: offer
-        });
+        await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
       }
       return pc;
     }
@@ -268,9 +382,7 @@
         if (clientId < remoteCid && pc.signalingState === "stable") {
           const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
           await pc.setLocalDescription(offer);
-          await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), {
-            from: clientId, type: "offer", sdp: offer
-          });
+          await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
         }
       }
     }
@@ -278,19 +390,15 @@
     function scheduleMeshSync() {
       clearTimeout(meshTimer);
       meshTimer = setTimeout(async () => {
-        if (!state.me || !isApproved(state.activeRoom)) return;
+        if (!state.me || !isRoomApproved(state.activeRoom)) return;
         const peersInRoom = Object.entries(state.presence || {}).filter(
           ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
         );
-        const activeIds = new Set(peersInRoom.map(([cid]) => cid));
-        for (const [cid] of [...state.peers.entries()]) {
-          if (!activeIds.has(cid)) await resetPeer(cid);
-        }
+        const ids = new Set(peersInRoom.map(([cid]) => cid));
+        for (const [cid] of [...state.peers.entries()]) if (!ids.has(cid)) await resetPeer(cid);
         renderRemoteVideos();
         for (const [remoteCid] of peersInRoom) {
-          if (clientId < remoteCid && !state.peers.has(remoteCid)) {
-            await createPeer(remoteCid, true);
-          }
+          if (clientId < remoteCid && !state.peers.has(remoteCid)) await createPeer(remoteCid, true);
         }
       }, 250);
     }
@@ -302,173 +410,287 @@
         const msg = snap.val();
         if (!msg?.from) return;
         remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`));
-
         if (msg.type === "offer") {
           const pc = await createPeer(msg.from, false);
           await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          const queued = pendingIce.get(msg.from) || [];
-          for (const c of queued) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          for (const c of (pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
           pendingIce.delete(msg.from);
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), {
-            from: clientId, type: "answer", sdp: answer
-          });
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), { from: clientId, type: "answer", sdp: ans });
         } else if (msg.type === "answer") {
           const pc = state.peers.get(msg.from);
           if (pc?.signalingState === "have-local-offer") {
             await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-            const queued = pendingIce.get(msg.from) || [];
-            for (const c of queued) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+            for (const c of (pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
             pendingIce.delete(msg.from);
           }
         } else if (msg.type === "ice" && msg.candidate) {
           const pc = state.peers.get(msg.from);
-          if (pc?.remoteDescription) {
-            await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
-          } else {
-            const arr = pendingIce.get(msg.from) || [];
-            arr.push(msg.candidate);
-            pendingIce.set(msg.from, arr);
-          }
+          if (pc?.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+          else { const arr = pendingIce.get(msg.from) || []; arr.push(msg.candidate); pendingIce.set(msg.from, arr); }
         }
       });
     }
 
+    function setAvatarImg(imgEl, src, fallbackText) {
+      if (src) { imgEl.src = src; imgEl.style.objectFit = "cover"; }
+      else { imgEl.removeAttribute("src"); imgEl.alt = fallbackText || "?"; }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      el("roomView").classList.toggle("hidden", tab !== "rooms");
+      el("settingsView").classList.toggle("hidden", tab !== "settings");
+      el("adminView").classList.toggle("hidden", tab !== "admin");
+      el("navRoomsBtn").className = tab === "rooms" ? "ok" : "secondary";
+      el("navSettingsBtn").className = tab === "settings" ? "ok" : "secondary";
+      el("navAdminBtn").className = tab === "admin" ? "ok" : "secondary";
+    }
+
     function renderAll() {
       if (!state.me) return;
-      if (isBanned()) { alert("Bu kullanıcı adı veya cihaz yasaklandı."); logout(); return; }
+      const u = state.users[state.me.username];
+      if (!u || isBannedUser(state.me.username)) { alert("Hesabın yasaklandı veya bulunamadı."); logout(); return; }
+      state.me.isAdmin = Boolean(u.isAdmin);
 
-      el("meName").textContent = state.me.nick;
-      el("meRole").textContent = state.me.isAdmin ? "Yönetici" : "Üye";
-      el("adminPanel").classList.toggle("hidden", !state.me.isAdmin);
-      el("adminRoomCreate").classList.toggle("hidden", !state.me.isAdmin);
-      el("memberRoomHint").classList.toggle("hidden", state.me.isAdmin);
+      el("meName").textContent = u.displayName || u.username;
+      el("meRole").textContent = `@${u.username} • ${u.isAdmin ? "Yönetici" : "Üye"}`;
+      setAvatarImg(el("meAvatar"), u.avatar, (u.displayName || u.username)[0]?.toUpperCase());
+      setAvatarImg(el("profilePreview"), u.avatar, (u.displayName || u.username)[0]?.toUpperCase());
+      if (document.activeElement !== el("displayNameInput")) el("displayNameInput").value = u.displayName || u.username;
+      el("soundPrefSelect").value = state.soundEnabled ? "on" : "off";
+
+      el("navAdminBtn").classList.toggle("hidden", !u.isAdmin);
+      el("adminRequestsBox").classList.toggle("hidden", !u.isAdmin);
+      el("adminRoomCreate").classList.toggle("hidden", !u.isAdmin);
+      el("memberRoomHint").classList.toggle("hidden", u.isAdmin);
       el("micBtn").textContent = `Mikrofon: ${state.micEnabled ? "Açık" : "Kapalı"}`;
       el("camBtn").textContent = `Kamera: ${state.camEnabled ? "Açık" : "Kapalı"}`;
 
       const roomsEntries = Object.entries(state.rooms || {});
-      if (!roomsEntries.some(([id]) => id === "genel") && state.me.isAdmin) {
-        set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
-      }
+      if (!roomsEntries.some(([id]) => id === "genel") && u.isAdmin) set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
       el("roomsList").innerHTML = roomsEntries.map(([id, r]) => `
         <div class="item">
           <div class="row" style="justify-content:space-between;">
             <strong>${esc(r.name)}${id === state.activeRoom ? " (aktif)" : ""}</strong>
-            <span class="badge">${r.locked ? "Onaylı" : "Açık"}</span>
+            <span class="badge">${r.locked ? "Tek Sefer Onaylı" : "Açık"}</span>
           </div>
           <div class="row">
-            <button class="secondary" onclick="window.__joinRoom('${esc(id)}')">${isApproved(id) ? "Gir" : "Onay İste"}</button>
-            ${state.me.isAdmin && id !== "genel" ? `<button class="secondary" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
+            <button class="secondary small" onclick="window.__joinRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "Onay İste"}</button>
+            ${u.isAdmin && id !== "genel" ? `<button class="secondary small" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
           </div>
         </div>
       `).join("");
 
       const roomObj = state.rooms[state.activeRoom] || { name: "Genel Masa", locked: false };
       el("activeRoomTitle").textContent = roomObj.name;
-      el("activeRoomInfo").textContent = isApproved(state.activeRoom) ? "Canlı sohbet ve WebRTC yayın aktif" : "Bu odaya katılmak için yönetici onayı bekleniyor";
+      el("activeRoomInfo").textContent = isRoomApproved(state.activeRoom) ? "Canlı oda aktif" : "Bu odaya her girişte yönetici onayı gerekir";
 
-      const roomMsgs = Object.values(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      el("messagesList").innerHTML = roomMsgs.map((m) => `
-        <div class="item">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${esc(m.nick)} ${m.isAdmin ? '<span class="badge">Yönetici</span>' : ""}</strong>
-            <span class="meta">${new Date(m.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</span>
-          </div>
-          <div>${esc(m.text)}</div>
-          ${state.me.isAdmin && m.cid !== clientId ? `<div class="row"><button class="danger" style="width:auto;padding:5px 9px;font-size:12px;" onclick="window.__banUser('${esc(m.cid)}', '${esc(m.nick)}')">Yasakla</button></div>` : ""}
-        </div>
-      `).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
+      const msgs = Object.values(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      el("messagesList").innerHTML = msgs.map((m) => {
+        const mu = state.users[m.username];
+        const nick = mu?.displayName || m.nick || m.username;
+        return `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${esc(nick)} <span class="meta">@${esc(m.username || "")}</span> ${mu?.isAdmin ? '<span class="badge">Yönetici</span>' : ""}</strong>
+              <span class="meta">${new Date(m.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</span>
+            </div>
+            <div>${esc(m.text)}</div>
+          </div>`;
+      }).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
 
-      if (state.me.isAdmin) {
+      if (u.isAdmin) {
         const reqs = Object.entries(state.requests || {});
         el("requestsList").innerHTML = reqs.map(([key, req]) => `
           <div class="item">
-            <div><strong>${esc(req.nick)}</strong> → ${esc(state.rooms[req.roomId]?.name || req.roomId)}</div>
+            <div><strong>${esc(req.nick)}</strong> (@${esc(req.username)}) → ${esc(state.rooms[req.roomId]?.name || req.roomId)}</div>
             <div class="row">
-              <button class="ok" onclick="window.__approveReq('${esc(key)}', '${esc(req.roomId)}', '${esc(req.cid)}')">Onayla</button>
-              <button class="danger" onclick="window.__denyReq('${esc(key)}')">Reddet</button>
+              <button class="ok small" onclick="window.__approveReq('${esc(key)}', '${esc(req.roomId)}', '${esc(req.cid)}')">Onayla (1 kez)</button>
+              <button class="danger small" onclick="window.__denyReq('${esc(key)}')">Reddet</button>
             </div>
           </div>
         `).join("") || `<div class="meta">Bekleyen istek yok.</div>`;
 
-        el("presenceList").innerHTML = Object.entries(state.presence || {}).map(([cid, p]) => `
+        el("usersAdminList").innerHTML = Object.entries(state.users || {}).map(([uname, info]) => `
           <div class="item">
-            <div class="row" style="justify-content:space-between;">
-              <span><strong>${esc(p.nick)}</strong> (${esc(state.rooms[p.room]?.name || p.room)})</span>
-              ${cid !== clientId ? `<button class="danger" style="width:auto;padding:4px 8px;font-size:12px;" onclick="window.__banUser('${esc(cid)}', '${esc(p.nick)}')">Yasakla</button>` : ""}
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+              <div>
+                <strong>${esc(info.displayName || uname)}</strong> <span class="meta">@${esc(uname)}</span>
+                <div class="meta">Şifre: <code>${esc(info.password || "")}</code> ${info.isAdmin ? "• Yönetici" : "• Üye"}</div>
+              </div>
+              <div class="row" style="width:auto;">
+                ${uname !== state.me.username ? `
+                  <button class="secondary small" onclick="window.__toggleAdmin('${esc(uname)}', ${!info.isAdmin})">${info.isAdmin ? "Yöneticiliği Al" : "Yönetici Yap"}</button>
+                  <button class="danger small" onclick="window.__banUser('${esc(uname)}', '')">Yasakla</button>
+                ` : `<span class="badge">Sen</span>`}
+              </div>
             </div>
           </div>
+        `).join("") || `<div class="meta">Kayıtlı kullanıcı yok.</div>`;
+
+        el("presenceList").innerHTML = Object.entries(state.presence || {}).map(([cid, p]) => `
+          <div class="item"><strong>${esc(p.nick)}</strong> <span class="meta">@${esc(p.username || "")} • ${esc(state.rooms[p.room]?.name || p.room)}</span></div>
         `).join("") || `<div class="meta">Aktif üye yok.</div>`;
 
-        el("bansList").innerHTML = Object.entries(state.bans || {}).map(([k, info]) => `
-          <div class="item">
-            <div class="row" style="justify-content:space-between;">
-              <span>${esc(info?.nick || k)}</span>
-              <button class="secondary" style="width:auto;padding:4px 8px;" onclick="window.__unban('${esc(k)}')">Kaldır</button>
-            </div>
-          </div>
+        el("bansList").innerHTML = Object.entries(state.bans || {}).map(([k, v]) => `
+          <div class="item"><div class="row" style="justify-content:space-between;"><span>${esc(v?.username || k)}</span><button class="secondary small" onclick="window.__unban('${esc(k)}')">Kaldır</button></div></div>
         `).join("") || `<div class="meta">Yasaklı yok.</div>`;
       }
       renderRemoteVideos();
     }
 
+    // Auth
+    el("tabLogin").onclick = () => { authMode = "login"; el("tabLogin").className = "ok"; el("tabRegister").className = "secondary"; el("authDisplay").classList.add("hidden"); el("authSubmit").textContent = "Giriş Yap"; el("authHint").textContent = "Kayıtlı kullanıcı adı ve şifrenle giriş yap."; };
+    el("tabRegister").onclick = () => { authMode = "register"; el("tabRegister").className = "ok"; el("tabLogin").className = "secondary"; el("authDisplay").classList.remove("hidden"); el("authSubmit").textContent = "Kayıt Ol"; el("authHint").textContent = "Yeni üyelik aç. İlk kayıt olan hesap otomatik yönetici olur."; };
+
+    el("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uname = normUser(el("authUser").value);
+      const pass = el("authPass").value;
+      const disp = el("authDisplay").value.trim() || uname;
+      if (uname.length < 2 || pass.length < 4) return;
+      if (isBannedUser(uname)) { el("authError").textContent = "Bu kullanıcı yasaklandı."; return; }
+
+      const snap = await get(ref(db, `users/${uname}`));
+      if (authMode === "register") {
+        if (snap.exists()) { el("authError").textContent = "Bu kullanıcı adı zaten alınmış."; return; }
+        const allUsersSnap = await get(ref(db, "users"));
+        const isFirstUser = !allUsersSnap.exists();
+        await set(ref(db, `users/${uname}`), { username: uname, displayName: disp, password: pass, isAdmin: isFirstUser, avatar: "", createdAt: Date.now() });
+      } else {
+        if (!snap.exists()) { el("authError").textContent = "Kullanıcı bulunamadı. Kayıt Ol sekmesinden hesap aç."; return; }
+        const u = snap.val();
+        if (u.password !== pass) { el("authError").textContent = "Şifre hatalı."; return; }
+      }
+
+      state.me = { username: uname };
+      sessionStorage.setItem("kira_user", uname);
+      el("authError").textContent = "";
+      el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
+      switchTab("rooms"); bindSignals(); syncPresence(); playTone(660, 0.1); renderAll(); scheduleMeshSync();
+    });
+
+    function logout() {
+      closeAllPeers();
+      if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
+      remove(ref(db, `presence/${clientId}`));
+      state.sessionApprovedRooms = new Set(["genel"]);
+      state.me = null; sessionStorage.removeItem("kira_user");
+      el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
+    }
+    el("logoutBtn").onclick = logout;
+
+    el("navRoomsBtn").onclick = () => switchTab("rooms");
+    el("navSettingsBtn").onclick = () => switchTab("settings");
+    el("navAdminBtn").onclick = () => switchTab("admin");
+
+    // Rooms & Admin
     window.__joinRoom = (roomId) => {
       const room = state.rooms[roomId];
       if (!room) return;
-      if (room.locked && !isApproved(roomId)) {
-        set(ref(db, `requests/${roomId}_${clientId}`), { cid: clientId, nick: state.me.nick, roomId, ts: Date.now() });
-        alert("Oda giriş isteğin yöneticiye gönderildi.");
+      if (room.locked && !isRoomApproved(roomId)) {
+        const u = state.users[state.me.username];
+        set(ref(db, `requests/${roomId}_${clientId}`), { cid: clientId, username: state.me.username, nick: u?.displayName || state.me.username, roomId, ts: Date.now() });
+        alert("Tek seferlik giriş isteğin yöneticiye gönderildi.");
         return;
       }
-      if (state.activeRoom !== roomId) { closeAllPeers(); state.activeRoom = roomId; bindSignals(); }
+      if (state.activeRoom !== roomId) {
+        state.sessionApprovedRooms.delete(state.activeRoom);
+        closeAllPeers(); state.activeRoom = roomId; bindSignals();
+      }
       syncPresence(); renderAll(); scheduleMeshSync();
     };
-    window.__toggleLock = (roomId, locked) => state.me?.isAdmin && update(ref(db, `rooms/${roomId}`), { locked });
-    window.__approveReq = (reqKey, roomId, cid) => { if (!state.me?.isAdmin) return; set(ref(db, `approved/${roomId}/${cid}`), true); remove(ref(db, `requests/${reqKey}`)); };
-    window.__denyReq = (reqKey) => state.me?.isAdmin && remove(ref(db, `requests/${reqKey}`));
-    window.__banUser = (cid, nick) => { if (!state.me?.isAdmin || !cid) return; set(ref(db, `bans/${cid}`), { nick, ts: Date.now() }); set(ref(db, `bans/${nick.toLowerCase()}`), { nick, ts: Date.now() }); };
-    window.__unban = (key) => state.me?.isAdmin && remove(ref(db, `bans/${key}`));
+    window.__toggleLock = (roomId, locked) => state.users[state.me.username]?.isAdmin && update(ref(db, `rooms/${roomId}`), { locked });
+    window.__approveReq = (reqKey, roomId, cid) => {
+      if (!state.users[state.me.username]?.isAdmin) return;
+      set(ref(db, `roomGrants/${roomId}/${cid}`), Date.now());
+      remove(ref(db, `requests/${reqKey}`));
+    };
+    window.__denyReq = (reqKey) => state.users[state.me.username]?.isAdmin && remove(ref(db, `requests/${reqKey}`));
+    window.__toggleAdmin = (uname, isAdmin) => state.users[state.me.username]?.isAdmin && update(ref(db, `users/${uname}`), { isAdmin });
+    window.__banUser = (uname, cid) => {
+      if (!state.users[state.me.username]?.isAdmin) return;
+      set(ref(db, `bans/${uname}`), { username: uname, ts: Date.now() });
+      if (cid) set(ref(db, `bans/${cid}`), { username: uname, ts: Date.now() });
+    };
+    window.__unban = (key) => state.users[state.me.username]?.isAdmin && remove(ref(db, `bans/${key}`));
 
-    function logout() {
-      closeAllPeers(); remove(ref(db, `presence/${clientId}`));
-      state.me = null; sessionStorage.removeItem("kira_me");
-      el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
-    }
-
-    el("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nick = el("nickInput").value.trim();
-      const pass = el("adminPassInput").value;
-      if (nick.length < 2) return;
-      if (pass && pass !== ADMIN_PASS) { el("loginError").textContent = "Yönetici şifresi hatalı."; return; }
-      state.me = { nick, isAdmin: pass === ADMIN_PASS };
-      sessionStorage.setItem("kira_me", JSON.stringify(state.me));
-      el("loginError").textContent = "";
-      el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
-      bindSignals(); syncPresence(); renderAll(); scheduleMeshSync();
-    });
-    el("logoutBtn").addEventListener("click", logout);
-
-    el("createRoomBtn").addEventListener("click", () => {
-      if (!state.me?.isAdmin) return alert("Yeni oda açma yetkisi yalnızca yöneticide.");
+    el("createRoomBtn").onclick = () => {
+      if (!state.users[state.me.username]?.isAdmin) return;
       const name = el("newRoomInput").value.trim();
       if (!name) return;
       const id = "oda_" + Date.now().toString(36);
-      set(ref(db, `rooms/${id}`), { name, locked: true, createdBy: state.me.nick });
+      set(ref(db, `rooms/${id}`), { name, locked: true, createdBy: state.me.username });
       el("newRoomInput").value = "";
+      state.sessionApprovedRooms.add(id);
       closeAllPeers(); state.activeRoom = id; bindSignals(); syncPresence(); scheduleMeshSync();
+    };
+
+    // Profile & Settings
+    el("avatarInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !state.me) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const s = 160; canvas.width = s; canvas.height = s;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, s, s);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          update(ref(db, `users/${state.me.username}`), { avatar: dataUrl }).then(() => {
+            el("settingsMsg").textContent = "Profil fotoğrafı güncellendi.";
+            syncPresence();
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     });
+
+    el("saveProfileBtn").onclick = () => {
+      const name = el("displayNameInput").value.trim();
+      if (!name || !state.me) return;
+      update(ref(db, `users/${state.me.username}`), { displayName: name }).then(() => {
+        el("settingsMsg").textContent = "İsim güncellendi.";
+        syncPresence();
+      });
+    };
+
+    el("savePassBtn").onclick = () => {
+      const pass = el("newPassInput").value;
+      if (pass.length < 4 || !state.me) return alert("Şifre en az 4 karakter olmalı.");
+      update(ref(db, `users/${state.me.username}`), { password: pass }).then(() => {
+        el("newPassInput").value = "";
+        el("settingsMsg").textContent = "Şifre değiştirildi.";
+      });
+    };
+
+    el("soundPrefSelect").onchange = (e) => {
+      state.soundEnabled = e.target.value === "on";
+      localStorage.setItem("kira_sound", state.soundEnabled ? "on" : "off");
+    };
+
+    // Emoji & Chat
+    el("emojiBar").innerHTML = EMOJIS.map((em) => `<button type="button" onclick="window.__addEmoji('${em}')">${em}</button>`).join("");
+    window.__addEmoji = (em) => { el("chatInput").value += em; el("chatInput").focus(); };
 
     el("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = el("chatInput").value.trim();
-      if (!text || !state.me || isBanned()) return;
-      if (!isApproved(state.activeRoom)) return alert("Bu odada mesaj yazmak için yönetici onayı gerekli.");
-      push(ref(db, `messages/${state.activeRoom}`), { cid: clientId, nick: state.me.nick, isAdmin: state.me.isAdmin, text, ts: Date.now() });
+      if (!text || !state.me || isBannedUser(state.me.username)) return;
+      if (!isRoomApproved(state.activeRoom)) return alert("Bu odada yazmak için onay gerekli.");
+      const u = state.users[state.me.username];
+      push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u?.displayName || state.me.username, text, ts: Date.now() });
+      playTone(780, 0.05);
       el("chatInput").value = "";
     });
 
+    // Media & Mic Test
     async function replaceSenderTrack(kind, newTrack) {
       for (const [, pc] of state.peers) {
         const sender = pc.getSenders().find((s) => s.track?.kind === kind);
@@ -478,7 +700,7 @@
     }
 
     async function toggleMedia(kind) {
-      if (!isApproved(state.activeRoom)) return alert("Medya paylaşmak için önce oda onayı almalısın.");
+      if (!isRoomApproved(state.activeRoom)) return alert("Medya için önce oda onayı almalısın.");
       try {
         const stream = await ensureLocalStream();
         if (kind === "mic") {
@@ -489,46 +711,71 @@
           state.camEnabled = !state.camEnabled;
           const camTrack = stream.getVideoTracks()[0];
           if (camTrack) camTrack.enabled = state.camEnabled;
-          if (state.camEnabled && state.screenTrack) {
-            state.screenTrack.stop(); state.screenTrack = null; el("localVideo").srcObject = stream;
-          }
+          if (state.camEnabled && state.screenTrack) { state.screenTrack.stop(); state.screenTrack = null; el("localVideo").srcObject = stream; }
           await replaceSenderTrack("video", camTrack || null);
         } else if (kind === "screen") {
           if (state.screenTrack) {
             state.screenTrack.stop(); state.screenTrack = null;
-            const camTrack = stream.getVideoTracks()[0];
             el("localVideo").srcObject = stream;
-            await replaceSenderTrack("video", camTrack || null);
+            await replaceSenderTrack("video", stream.getVideoTracks()[0] || null);
           } else {
             const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
             const track = scr.getVideoTracks()[0];
             state.screenTrack = track; el("localVideo").srcObject = scr;
             await replaceSenderTrack("video", track);
-            track.onended = () => { toggleMedia("screen"); };
+            track.onended = () => toggleMedia("screen");
           }
         }
         await renegotiateAll();
         renderAll();
-      } catch (err) { alert("Medya işlemi başarısız: " + (err?.message || err)); }
+      } catch (err) { alert("Medya hatası: " + (err?.message || err)); }
     }
 
-    el("micBtn").addEventListener("click", () => toggleMedia("mic"));
-    el("camBtn").addEventListener("click", () => toggleMedia("cam"));
-    el("screenBtn").addEventListener("click", () => toggleMedia("screen"));
+    el("micBtn").onclick = () => toggleMedia("mic");
+    el("camBtn").onclick = () => toggleMedia("cam");
+    el("screenBtn").onclick = () => toggleMedia("screen");
 
-    onValue(ref(db, ".info/connected"), (snap) => { el("dbStatus").textContent = snap.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi"; });
-    onValue(ref(db, "rooms"), (snap) => { state.rooms = snap.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
-    onValue(ref(db, "approved"), (snap) => { state.approved = snap.val() || {}; syncPresence(); renderAll(); scheduleMeshSync(); });
-    onValue(ref(db, "requests"), (snap) => { state.requests = snap.val() || {}; renderAll(); });
-    onValue(ref(db, "presence"), (snap) => { state.presence = snap.val() || {}; renderAll(); scheduleMeshSync(); });
-    onValue(ref(db, "bans"), (snap) => { state.bans = snap.val() || {}; renderAll(); });
-    onValue(ref(db, "messages"), (snap) => { state.messages = snap.val() || {}; renderAll(); });
+    el("micTestBtn").onclick = async () => {
+      if (testStream) {
+        testStream.getTracks().forEach((t) => t.stop()); testStream = null;
+        cancelAnimationFrame(testRaf); el("micTestBtn").textContent = "Mikrofon Testi"; el("micMeter").style.width = "0%";
+        return;
+      }
+      try {
+        testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(testStream);
+        testAnalyser = audioCtx.createAnalyser(); testAnalyser.fftSize = 256;
+        src.connect(testAnalyser);
+        const data = new Uint8Array(testAnalyser.frequencyBinCount);
+        el("micTestBtn").textContent = "Testi Durdur";
+        const tick = () => {
+          testAnalyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          el("micMeter").style.width = Math.min(100, Math.round((avg / 128) * 100)) + "%";
+          testRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (err) { alert("Mikrofon testi açılamadı: " + (err?.message || err)); }
+    };
 
-    const saved = sessionStorage.getItem("kira_me");
-    if (saved) {
-      state.me = JSON.parse(saved);
+    // Firebase listeners
+    onValue(ref(db, ".info/connected"), (s) => { el("dbStatus").textContent = s.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi"; });
+    onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; syncPresence(); renderAll(); });
+    onValue(ref(db, "rooms"), (s) => { state.rooms = s.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
+    onValue(ref(db, `roomGrants/${state.activeRoom}/${clientId}`), (s) => {
+      if (s.val()) { state.sessionApprovedRooms.add(state.activeRoom); syncPresence(); renderAll(); scheduleMeshSync(); }
+    });
+    onValue(ref(db, "requests"), (s) => { state.requests = s.val() || {}; renderAll(); });
+    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; scheduleMeshSync(); });
+    onValue(ref(db, "bans"), (s) => { state.bans = s.val() || {}; renderAll(); });
+    onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
+
+    const savedUser = sessionStorage.getItem("kira_user");
+    if (savedUser) {
+      state.me = { username: savedUser };
       el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
-      bindSignals(); syncPresence(); renderAll(); scheduleMeshSync();
+      switchTab("rooms"); bindSignals(); syncPresence(); renderAll(); scheduleMeshSync();
     }
   </script>
 </body>
