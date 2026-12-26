@@ -6,536 +6,494 @@
   <title>Kıraathane</title>
   <style>
     :root {
-      --bg: #111613;
-      --panel: #18201c;
-      --panel-2: #202b25;
-      --border: #2c3b33;
-      --text: #eef3ef;
-      --muted: #9eb0a5;
-      --accent: #38a169;
-      --accent-hover: #2f855a;
-      --gold: #d69e2e;
-      --danger: #e53e3e;
+      --bg: #12100e;
+      --panel: #1c1815;
+      --panel-2: #26201c;
+      --text: #f3eadf;
+      --muted: #b7a899;
+      --accent: #d98a3c;
+      --accent-2: #7c9a68;
+      --danger: #c94a4a;
+      --border: #3a3028;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; }
-
-    /* Giriş Ekranı */
-    #login-screen {
-      position: fixed; inset: 0; background: var(--bg);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
     }
-    .login-card {
-      width: 100%; max-width: 380px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 16px; padding: 24px;
-      display: flex; flex-direction: column; gap: 14px;
+    .hidden { display: none !important; }
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
     }
-    .login-card h1 { font-size: 1.6rem; color: var(--gold); text-align: center; }
-    .login-card p { font-size: 0.9rem; color: var(--muted); text-align: center; }
-    input, button {
-      border-radius: 10px; border: 1px solid var(--border); padding: 11px 12px;
-      font-size: 0.95rem; outline: none;
-    }
-    input { background: var(--bg); color: var(--text); width: 100%; }
-    button { background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; border: none; }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    button.danger { background: var(--danger); }
-    button.gold { background: var(--gold); color: #111; }
-    button.small { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
-    .err { color: #fc8181; font-size: 0.85rem; min-height: 18px; text-align: center; }
-
-    /* Ana Uygulama */
-    #app { display: none; height: 100dvh; flex-direction: column; }
-    header {
-      height: 56px; background: var(--panel); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
-    }
-    .brand { font-weight: 700; color: var(--gold); font-size: 1.15rem; }
-    .user-info { font-size: 0.88rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-    .badge { padding: 2px 7px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; background: var(--gold); color: #111; }
-
-    /* Mobil Sekmeler */
-    .mobile-tabs { display: none; background: var(--panel); border-bottom: 1px solid var(--border); }
-    .mobile-tabs button { flex: 1; border-radius: 0; background: transparent; color: var(--muted); border-bottom: 2px solid transparent; }
-    .mobile-tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
-
-    /* 2 Sütunlu Düzen: Sol Odalar + Kişiler, Sağ Genel Sohbet */
-    main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
-    .col { display: flex; flex-direction: column; overflow: hidden; border-right: 1px solid var(--border); }
-    .col:last-child { border-right: none; }
-    .section-title {
-      padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border);
-      font-size: 0.85rem; font-weight: 700; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .scroll-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-      display: flex; flex-direction: column; gap: 8px;
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
     }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-
-    /* Aktif Oda & Medya */
-    #active-room-box {
-      background: #141c17; border-top: 1px solid var(--border); padding: 10px 12px;
-      display: none; flex-direction: column; gap: 8px;
+    h1, h2, h3, p { margin: 0; }
+    input, button, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
     }
-    .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    video { width: 100%; max-height: 150px; background: #000; border-radius: 8px; object-fit: cover; }
-    .media-controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    .media-controls button { flex: 1; padding: 8px; font-size: 0.82rem; }
-
-    /* Sohbet */
-    .msg { background: var(--panel); border: 1px solid var(--border); padding: 8px 11px; border-radius: 10px; font-size: 0.92rem; }
-    .msg .sender { font-weight: 700; font-size: 0.8rem; color: var(--gold); margin-bottom: 2px; }
-    .chat-input { display: flex; gap: 8px; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); }
-
-    /* Toast */
-    #toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #222e27; border: 1px solid var(--accent); color: #fff;
-      padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; display: none; z-index: 200;
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #18110b;
+      font-weight: 700;
+      border: none;
     }
-
-    @media (max-width: 768px) {
-      .mobile-tabs { display: flex; }
-      main { grid-template-columns: 1fr; }
-      .col { display: none; border-right: none; }
-      .col.mobile-active { display: flex; }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--accent-2); color: #10160d; }
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
     }
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    main {
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .list { display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .meta { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    video {
+      width: 100%;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .status { font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
-
-  <!-- Giriş Ekranı -->
-  <div id="login-screen">
-    <div class="login-card">
-      <h1>☕ Kıraathane</h1>
-      <p>Devam etmek için bir isim yazmalısın. Yönetici girişi için şifre alanını doldur.</p>
-      <input id="name-input" type="text" placeholder="Kullanıcı adın (zorunlu)" maxlength="24" />
-      <input id="pass-input" type="password" placeholder="Yönetici şifresi (sadece kurucu: cay)" />
-      <button type="button" id="login-btn">Kıraathaneye Gir</button>
-      <div class="err" id="login-err"></div>
-    </div>
-  </div>
-
-  <!-- Ana Uygulama -->
-  <div id="app">
-    <header>
-      <div class="brand">☕ Kıraathane</div>
-      <div class="user-info">
-        <span id="me-name"></span>
-        <span id="me-badge" class="badge" style="display:none;">YÖNETİCİ</span>
-        <button type="button" class="secondary small" id="logout-btn">Çıkış</button>
+  <section id="loginView" class="login-wrap">
+    <form id="loginForm" class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h1>Kıraathane</h1>
+        <span class="badge">Canlı DB</span>
       </div>
-    </header>
+      <p class="meta">En az 2 karakterlik kullanıcı adı gir. Yönetici girişi için şifre: <b>cay</b></p>
+      <input id="nickInput" type="text" placeholder="Kullanıcı adın" required minlength="2" maxlength="24" />
+      <input id="adminPassInput" type="password" placeholder="Yönetici şifresi (opsiyonel)" />
+      <button type="submit">Giriş Yap</button>
+      <div id="loginError" class="status" style="color:#ff8b8b;"></div>
+    </form>
+  </section>
 
-    <div class="mobile-tabs">
-      <button type="button" class="active" data-tab="left">Odalar & Kişiler</button>
-      <button type="button" data-tab="right">Genel Sohbet</button>
-    </div>
+  <section id="appView" class="app hidden">
+    <aside>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong id="meName"></strong>
+            <div id="meRole" class="meta"></div>
+          </div>
+          <button id="logoutBtn" class="secondary" style="width:auto;">Çıkış</button>
+        </div>
+        <div id="dbStatus" class="status">Firebase bağlanıyor...</div>
+      </div>
+
+      <div class="box">
+        <h3>Odalar</h3>
+        <div id="roomsList" class="list"></div>
+        <div class="row">
+          <input id="newRoomInput" type="text" placeholder="Yeni oda adı" />
+          <button id="createRoomBtn" style="width:auto;">Aç</button>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="box hidden">
+        <h3>Yönetici Onayları</h3>
+        <div id="requestsList" class="list"></div>
+        <h3>Yasaklılar</h3>
+        <div id="bansList" class="list"></div>
+      </div>
+    </aside>
 
     <main>
-      <!-- Sol: Odalar, Onaylar, Kişiler & Yasaklılar -->
-      <div class="col mobile-active" id="col-left">
-        <div class="section-title">
-          <span>Sohbet Odaları</span>
-          <button type="button" class="small gold" id="new-room-btn" style="display:none;">+ Oda Oluştur</button>
-        </div>
-        <div class="scroll-area">
-          <div id="rooms-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-          <div class="card" id="requests-box" style="display:none;">
-            <strong style="font-size:0.88rem; color:var(--gold);">Oda Katılma İstekleri</strong>
-            <div id="requests-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+          <div>
+            <h2 id="activeRoomTitle">Genel Masa</h2>
+            <div id="activeRoomInfo" class="meta">Odadaki sohbet ve medya alanı</div>
           </div>
-
-          <div class="card">
-            <strong style="font-size:0.88rem;">Çevrimiçi Kişiler</strong>
-            <div id="users-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-          </div>
-
-          <div class="card" id="banned-box" style="display:none;">
-            <strong style="font-size:0.88rem; color:#fc8181;">Yasaklılar Listesi</strong>
-            <div id="banned-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div class="row" style="width:auto;flex-wrap:wrap;">
+            <button id="micBtn" class="secondary" style="width:auto;">Mikrofon</button>
+            <button id="camBtn" class="secondary" style="width:auto;">Kamera</button>
+            <button id="screenBtn" class="secondary" style="width:auto;">Ekran</button>
           </div>
         </div>
-
-        <!-- Aktif Oda Medya Paneli -->
-        <div id="active-room-box">
-          <div class="row">
-            <strong id="active-room-name">Oda</strong>
-            <button type="button" class="danger small" id="leave-room-btn">Odadan Çık</button>
-          </div>
-          <div class="media-grid">
-            <video id="local-video" autoplay muted playsinline></video>
-            <video id="screen-video" autoplay muted playsinline></video>
-          </div>
-          <div class="media-controls">
-            <button type="button" class="secondary" id="mic-btn">🎤 Mikrofon Aç</button>
-            <button type="button" class="secondary" id="cam-btn">📷 Kamera Aç</button>
-            <button type="button" class="secondary" id="screen-btn">🖥️ Ekran Paylaş</button>
+        <div class="media-grid">
+          <div>
+            <div class="meta">Senin Akışın</div>
+            <video id="localVideo" autoplay playsinline muted></video>
           </div>
         </div>
       </div>
 
-      <!-- Sağ: Herkese Açık Genel Sohbet -->
-      <div class="col" id="col-right">
-        <div class="section-title"><span>Genel Sohbet (Herkese Açık)</span></div>
-        <div class="scroll-area" id="chat-list"></div>
-        <div class="chat-input">
-          <input id="chat-input" type="text" placeholder="Bir mesaj yaz..." />
-          <button type="button" id="send-btn">Gönder</button>
-        </div>
+      <div class="box">
+        <h3>Sohbet</h3>
+        <div id="messagesList" class="list" style="max-height:360px;"></div>
+        <form id="chatForm" class="row">
+          <input id="chatInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
+          <button type="submit" style="width:auto;">Gönder</button>
+        </form>
       </div>
     </main>
-  </div>
+  </section>
 
-  <div id="toast"></div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase, ref, set, push, remove, onValue, update
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-  <script>
-    const FOUNDER_PASS = "cay";
-    let currentUser = null;
-    let activeRoomId = null;
-
-    let localAudioStream = null;
-    let localVideoStream = null;
-    let screenStream = null;
-
-    const state = {
-      rooms: [
-        { id: 1, name: "Çay Ocağı (Ana Oda)", members: [] },
-        { id: 2, name: "Okey Masası", members: [] }
-      ],
-      users: [],       // { name, isAdmin }
-      requests: [],    // { id, roomId, roomName, userName }
-      banned: [],      // string[]
-      messages: [
-        { sender: "Sistem", text: "Kıraathaneye hoş geldiniz! Sohbet herkese açıktır." }
-      ]
+    const firebaseConfig = {
+      apiKey: "AIzaSyA276gBa6se2S_CyjKv-zgS-mFbNu6Z3Wk",
+      authDomain: "kiraathane-b2e9b.firebaseapp.com",
+      databaseURL: "https://kiraathane-b2e9b-default-rtdb.firebaseio.com",
+      projectId: "kiraathane-b2e9b",
+      storageBucket: "kiraathane-b2e9b.firebasestorage.app",
+      messagingSenderId: "519080391359",
+      appId: "1:519080391359:web:36717153e0e0236c254c0a",
+      measurementId: "G-L3MNDHC4GP"
     };
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3200);
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const ADMIN_PASS = "cay";
+    const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+    localStorage.setItem("kira_cid", clientId);
+
+    const state = {
+      me: null,
+      activeRoom: "genel",
+      rooms: { genel: { name: "Genel Masa", locked: false } },
+      approved: {},
+      requests: {},
+      bans: {},
+      messages: {},
+      localStream: null
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
     }
 
-    function isAdmin(name) {
-      const u = state.users.find(x => x.name === name);
-      return !!(u && u.isAdmin);
+    function isBanned() {
+      if (!state.me) return false;
+      const key = state.me.nick.toLowerCase();
+      return Boolean(state.bans[clientId] || state.bans[key]);
     }
 
-    // Giriş
-    document.getElementById("login-btn").addEventListener("click", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("name-input").value.trim();
-      const pass = document.getElementById("pass-input").value.trim();
-      const err = document.getElementById("login-err");
+    function isApproved(roomId) {
+      if (!state.me) return false;
+      if (state.me.isAdmin) return true;
+      const room = state.rooms[roomId];
+      if (!room || !room.locked) return true;
+      return Boolean(state.approved?.[roomId]?.[clientId]);
+    }
 
-      if (name.length < 2) {
-        err.textContent = "Lütfen en az 2 karakterli bir isim yaz.";
-        return;
-      }
-      if (state.banned.includes(name.toLowerCase())) {
-        err.textContent = "Bu isim sunucudan yasaklanmış.";
-        return;
-      }
-
-      const adminFlag = (pass === FOUNDER_PASS);
-      currentUser = { name, isAdmin: adminFlag };
-      if (!state.users.some(u => u.name === name)) {
-        state.users.push({ name, isAdmin: adminFlag });
-      } else if (adminFlag) {
-        state.users.find(u => u.name === name).isAdmin = true;
-      }
-
-      err.textContent = "";
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("app").style.display = "flex";
-      render();
-    });
-
-    // Çıkış
-    document.getElementById("logout-btn").addEventListener("click", (e) => {
-      e.preventDefault();
-      stopAllMedia();
-      activeRoomId = null;
-      currentUser = null;
-      document.getElementById("app").style.display = "none";
-      document.getElementById("login-screen").style.display = "flex";
-    });
-
-    // Mobil sekmeler
-    document.querySelectorAll(".mobile-tabs button").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        document.querySelectorAll(".mobile-tabs button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        document.getElementById("col-left").classList.toggle("mobile-active", tab === "left");
-        document.getElementById("col-right").classList.toggle("mobile-active", tab === "right");
+    function syncPresence() {
+      if (!state.me) return;
+      set(ref(db, `presence/${clientId}`), {
+        nick: state.me.nick,
+        isAdmin: state.me.isAdmin,
+        room: state.activeRoom,
+        updatedAt: Date.now()
       });
-    });
-
-    // Oda Oluşturma (Sadece yöneticiler)
-    document.getElementById("new-room-btn").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!currentUser?.isAdmin) return;
-      const name = prompt("Yeni oda adı:");
-      if (!name || name.trim().length < 2) return;
-      state.rooms.push({ id: Date.now(), name: name.trim(), members: [] });
-      render();
-      showToast("Yeni oda oluşturuldu.");
-    });
-
-    // Odaya Gir / İstek Gönder
-    function joinOrRequest(roomId) {
-      const room = state.rooms.find(r => r.id === roomId);
-      if (!room || !currentUser) return;
-
-      if (currentUser.isAdmin || room.members.includes(currentUser.name)) {
-        if (!room.members.includes(currentUser.name)) room.members.push(currentUser.name);
-        activeRoomId = roomId;
-        render();
-        showToast(`${room.name} odasına girildi.`);
-      } else {
-        const exists = state.requests.some(q => q.roomId === roomId && q.userName === currentUser.name);
-        if (!exists) {
-          state.requests.push({ id: Date.now(), roomId, roomName: room.name, userName: currentUser.name });
-          showToast("Katılma isteği yöneticilere gönderildi.");
-          render();
-        } else {
-          showToast("Zaten onay bekliyorsun.");
-        }
-      }
     }
 
-    // Odadan Çık
-    document.getElementById("leave-room-btn").addEventListener("click", (e) => {
-      e.preventDefault();
-      stopAllMedia();
-      activeRoomId = null;
-      render();
-    });
+    function renderAll() {
+      if (!state.me) return;
 
-    // Sohbet Gönder
-    function sendMessage() {
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-      state.messages.push({ sender: currentUser.name, text });
-      input.value = "";
-      renderChat();
-    }
-    document.getElementById("send-btn").addEventListener("click", (e) => { e.preventDefault(); sendMessage(); });
-    document.getElementById("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
-
-    // Medya Kontrolleri (Güvenli try/catch)
-    document.getElementById("mic-btn").addEventListener("click", async (e) => {
-      e.preventDefault();
-      if (localAudioStream) {
-        localAudioStream.getTracks().forEach(t => t.stop());
-        localAudioStream = null;
-        e.currentTarget.textContent = "🎤 Mikrofon Aç";
-        showToast("Mikrofon kapatıldı.");
+      if (isBanned()) {
+        alert("Bu kullanıcı adı veya cihaz yasaklandı.");
+        logout();
         return;
       }
-      try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        e.currentTarget.textContent = "🔇 Mikrofon Kapat";
-        showToast("Mikrofon açıldı.");
-      } catch (err) {
-        showToast("Mikrofon izni alınamadı veya cihaz bulunamadı.");
-      }
-    });
 
-    document.getElementById("cam-btn").addEventListener("click", async (e) => {
-      e.preventDefault();
-      const vid = document.getElementById("local-video");
-      if (localVideoStream) {
-        localVideoStream.getTracks().forEach(t => t.stop());
-        localVideoStream = null;
-        vid.srcObject = null;
-        e.currentTarget.textContent = "📷 Kamera Aç";
-        showToast("Kamera kapatıldı.");
-        return;
-      }
-      try {
-        localVideoStream = await navigator.mediaDevices.getUserMedia({ video: true });
-        vid.srcObject = localVideoStream;
-        e.currentTarget.textContent = "🚫 Kamera Kapat";
-        showToast("Kamera açıldı.");
-      } catch (err) {
-        showToast("Kamera izni alınamadı veya cihaz bulunamadı.");
-      }
-    });
-
-    document.getElementById("screen-btn").addEventListener("click", async (e) => {
-      e.preventDefault();
-      const vid = document.getElementById("screen-video");
-      if (screenStream) {
-        screenStream.getTracks().forEach(t => t.stop());
-        screenStream = null;
-        vid.srcObject = null;
-        e.currentTarget.textContent = "🖥️ Ekran Paylaş";
-        showToast("Ekran paylaşımı durduruldu.");
-        return;
-      }
-      try {
-        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-        vid.srcObject = screenStream;
-        e.currentTarget.textContent = "⏹️ Paylaşımı Durdur";
-        showToast("Ekran paylaşılıyor.");
-      } catch (err) {
-        showToast("Ekran paylaşımı desteklenmiyor veya iptal edildi.");
-      }
-    });
-
-    function stopAllMedia() {
-      if (localAudioStream) { localAudioStream.getTracks().forEach(t => t.stop()); localAudioStream = null; }
-      if (localVideoStream) { localVideoStream.getTracks().forEach(t => t.stop()); localVideoStream = null; }
-      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
-      document.getElementById("local-video").srcObject = null;
-      document.getElementById("screen-video").srcObject = null;
-      document.getElementById("mic-btn").textContent = "🎤 Mikrofon Aç";
-      document.getElementById("cam-btn").textContent = "📷 Kamera Aç";
-      document.getElementById("screen-btn").textContent = "🖥️ Ekran Paylaş";
-    }
-
-    function renderChat() {
-      const list = document.getElementById("chat-list");
-      list.innerHTML = "";
-      state.messages.forEach(m => {
-        const div = document.createElement("div");
-        div.className = "msg";
-        div.innerHTML = `<div class="sender">${m.sender}</div><div>${m.text}</div>`;
-        list.appendChild(div);
-      });
-      list.scrollTop = list.scrollHeight;
-    }
-
-    function render() {
-      if (!currentUser) return;
-      document.getElementById("me-name").textContent = currentUser.name;
-      document.getElementById("me-badge").style.display = currentUser.isAdmin ? "inline-block" : "none";
-      document.getElementById("new-room-btn").style.display = currentUser.isAdmin ? "inline-block" : "none";
-      document.getElementById("requests-box").style.display = currentUser.isAdmin ? "flex" : "none";
-      document.getElementById("banned-box").style.display = currentUser.isAdmin ? "flex" : "none";
+      el("meName").textContent = state.me.nick;
+      el("meRole").textContent = state.me.isAdmin ? "Yönetici" : "Üye";
+      el("adminPanel").classList.toggle("hidden", !state.me.isAdmin);
 
       // Odalar
-      const roomsEl = document.getElementById("rooms-list");
-      roomsEl.innerHTML = "";
-      state.rooms.forEach(r => {
-        const div = document.createElement("div");
-        div.className = "card";
-        const canEnter = currentUser.isAdmin || r.members.includes(currentUser.name);
-        div.innerHTML = `
-          <div class="row">
-            <strong>${r.name}</strong>
-            <button type="button" class="small ${canEnter ? "" : "secondary"}">${canEnter ? "Gir" : "İstek Gönder"}</button>
-          </div>
-          <div class="muted">${r.members.length} onaylı üye</div>
-        `;
-        div.querySelector("button").addEventListener("click", (e) => { e.preventDefault(); joinOrRequest(r.id); });
-        roomsEl.appendChild(div);
-      });
-
-      // İstekler
-      const reqEl = document.getElementById("requests-list");
-      reqEl.innerHTML = state.requests.length ? "" : '<div class="muted">Bekleyen istek yok.</div>';
-      state.requests.forEach(q => {
-        const div = document.createElement("div");
-        div.className = "row";
-        div.innerHTML = `
-          <span class="muted"><strong>${q.userName}</strong> → ${q.roomName}</span>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="small">Onayla</button>
-            <button type="button" class="small danger">Reddet</button>
-          </div>
-        `;
-        const [okBtn, noBtn] = div.querySelectorAll("button");
-        okBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          const room = state.rooms.find(r => r.id === q.roomId);
-          if (room && !room.members.includes(q.userName)) room.members.push(q.userName);
-          state.requests = state.requests.filter(x => x.id !== q.id);
-          render();
-          showToast(`${q.userName} onaylandı.`);
-        });
-        noBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          state.requests = state.requests.filter(x => x.id !== q.id);
-          render();
-        });
-        reqEl.appendChild(div);
-      });
-
-      // Kişiler
-      const usersEl = document.getElementById("users-list");
-      usersEl.innerHTML = "";
-      state.users.forEach(u => {
-        const div = document.createElement("div");
-        div.className = "row";
-        const controls = (currentUser.isAdmin && u.name !== currentUser.name) ? `
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="small secondary">${u.isAdmin ? "Yetki Al" : "Yönetici Yap"}</button>
-            <button type="button" class="small danger">Yasakla</button>
-          </div>
-        ` : "";
-        div.innerHTML = `<span>${u.name} ${u.isAdmin ? '<span class="badge">YÖNETİCİ</span>' : ""}</span>${controls}`;
-        if (currentUser.isAdmin && u.name !== currentUser.name) {
-          const [roleBtn, banBtn] = div.querySelectorAll("button");
-          roleBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            u.isAdmin = !u.isAdmin;
-            render();
-          });
-          banBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            state.banned.push(u.name.toLowerCase());
-            state.users = state.users.filter(x => x.name !== u.name);
-            state.rooms.forEach(r => { r.members = r.members.filter(m => m !== u.name); });
-            render();
-            showToast(`${u.name} yasaklandı.`);
-          });
-        }
-        usersEl.appendChild(div);
-      });
-
-      // Yasaklılar
-      const bannedEl = document.getElementById("banned-list");
-      bannedEl.innerHTML = state.banned.length ? "" : '<div class="muted">Yasaklı kullanıcı yok.</div>';
-      state.banned.forEach(bName => {
-        const div = document.createElement("div");
-        div.className = "row";
-        div.innerHTML = `<span class="muted">${bName}</span><button type="button" class="small secondary">Yasağı Kaldır</button>`;
-        div.querySelector("button").addEventListener("click", (e) => {
-          e.preventDefault();
-          state.banned = state.banned.filter(x => x !== bName);
-          render();
-          showToast(`${bName} yasağı kaldırıldı.`);
-        });
-        bannedEl.appendChild(div);
-      });
-
-      // Aktif oda
-      const box = document.getElementById("active-room-box");
-      if (activeRoomId) {
-        const r = state.rooms.find(x => x.id === activeRoomId);
-        if (r) {
-          box.style.display = "flex";
-          document.getElementById("active-room-name").textContent = r.name;
-        }
-      } else {
-        box.style.display = "none";
+      const roomsEntries = Object.entries(state.rooms || {});
+      if (!roomsEntries.some(([id]) => id === "genel")) {
+        set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
       }
+      el("roomsList").innerHTML = roomsEntries.map(([id, r]) => {
+        const active = id === state.activeRoom ? " (aktif)" : "";
+        const lockTxt = r.locked ? " • Onaylı" : "";
+        return `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${esc(r.name)}${active}</strong>
+              <span class="meta">${lockTxt}</span>
+            </div>
+            <div class="row">
+              <button class="secondary" onclick="window.__joinRoom('${esc(id)}')">Gir</button>
+              ${state.me.isAdmin && id !== "genel" ? `<button class="secondary" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
 
-      renderChat();
+      const roomObj = state.rooms[state.activeRoom] || { name: "Genel Masa", locked: false };
+      el("activeRoomTitle").textContent = roomObj.name;
+      el("activeRoomInfo").textContent = isApproved(state.activeRoom)
+        ? "Canlı senkron aktif"
+        : "Bu oda için yönetici onayı bekleniyor";
+
+      // Mesajlar
+      const roomMsgs = Object.values(state.messages?.[state.activeRoom] || {})
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      el("messagesList").innerHTML = roomMsgs.map((m) => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(m.nick)} ${m.isAdmin ? '<span class="badge">Yönetici</span>' : ""}</strong>
+            <span class="meta">${new Date(m.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</span>
+          </div>
+          <div>${esc(m.text)}</div>
+          ${state.me.isAdmin && m.cid !== clientId ? `
+            <div class="row">
+              <button class="danger" style="width:auto;padding:5px 9px;font-size:12px;" onclick="window.__banUser('${esc(m.cid)}', '${esc(m.nick)}')">Yasakla</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
+
+      // Yönetici onay istekleri
+      if (state.me.isAdmin) {
+        const reqs = Object.entries(state.requests || {});
+        el("requestsList").innerHTML = reqs.map(([key, req]) => `
+          <div class="item">
+            <div><strong>${esc(req.nick)}</strong> → ${esc(state.rooms[req.roomId]?.name || req.roomId)}</div>
+            <div class="row">
+              <button class="ok" onclick="window.__approveReq('${esc(key)}', '${esc(req.roomId)}', '${esc(req.cid)}')">Onayla</button>
+              <button class="danger" onclick="window.__denyReq('${esc(key)}')">Reddet</button>
+            </div>
+          </div>
+        `).join("") || `<div class="meta">Bekleyen istek yok.</div>`;
+
+        const banEntries = Object.entries(state.bans || {});
+        el("bansList").innerHTML = banEntries.map(([k, info]) => `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <span>${esc(info?.nick || k)}</span>
+              <button class="secondary" style="width:auto;padding:4px 8px;" onclick="window.__unban('${esc(k)}')">Kaldır</button>
+            </div>
+          </div>
+        `).join("") || `<div class="meta">Yasaklı yok.</div>`;
+      }
+    }
+
+    window.__joinRoom = (roomId) => {
+      const room = state.rooms[roomId];
+      if (!room) return;
+      if (room.locked && !isApproved(roomId)) {
+        const reqKey = `${roomId}_${clientId}`;
+        set(ref(db, `requests/${reqKey}`), {
+          cid: clientId,
+          nick: state.me.nick,
+          roomId,
+          ts: Date.now()
+        });
+        alert("Oda giriş isteğin yöneticiye gönderildi.");
+        return;
+      }
+      state.activeRoom = roomId;
+      syncPresence();
+      renderAll();
+    };
+
+    window.__toggleLock = (roomId, locked) => {
+      update(ref(db, `rooms/${roomId}`), { locked });
+    };
+
+    window.__approveReq = (reqKey, roomId, cid) => {
+      set(ref(db, `approved/${roomId}/${cid}`), true);
+      remove(ref(db, `requests/${reqKey}`));
+    };
+
+    window.__denyReq = (reqKey) => {
+      remove(ref(db, `requests/${reqKey}`));
+    };
+
+    window.__banUser = (cid, nick) => {
+      if (!cid) return;
+      set(ref(db, `bans/${cid}`), { nick, ts: Date.now() });
+      set(ref(db, `bans/${nick.toLowerCase()}`), { nick, ts: Date.now() });
+    };
+
+    window.__unban = (key) => {
+      remove(ref(db, `bans/${key}`));
+    };
+
+    function logout() {
+      remove(ref(db, `presence/${clientId}`));
+      state.me = null;
+      sessionStorage.removeItem("kira_me");
+      el("appView").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+    }
+
+    el("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nick = el("nickInput").value.trim();
+      const pass = el("adminPassInput").value;
+      if (nick.length < 2) return;
+      if (pass && pass !== ADMIN_PASS) {
+        el("loginError").textContent = "Yönetici şifresi hatalı.";
+        return;
+      }
+      const isAdmin = pass === ADMIN_PASS;
+      state.me = { nick, isAdmin };
+      sessionStorage.setItem("kira_me", JSON.stringify(state.me));
+      el("loginError").textContent = "";
+      el("loginView").classList.add("hidden");
+      el("appView").classList.remove("hidden");
+      syncPresence();
+      renderAll();
+    });
+
+    el("logoutBtn").addEventListener("click", logout);
+
+    el("createRoomBtn").addEventListener("click", () => {
+      const name = el("newRoomInput").value.trim();
+      if (!name) return;
+      const id = "oda_" + Date.now().toString(36);
+      set(ref(db, `rooms/${id}`), { name, locked: false, createdBy: state.me.nick });
+      el("newRoomInput").value = "";
+      state.activeRoom = id;
+      syncPresence();
+    });
+
+    el("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = el("chatInput").value.trim();
+      if (!text || !state.me || isBanned()) return;
+      if (!isApproved(state.activeRoom)) {
+        alert("Bu odada mesaj yazmak için yönetici onayı gerekli.");
+        return;
+      }
+      push(ref(db, `messages/${state.activeRoom}`), {
+        cid: clientId,
+        nick: state.me.nick,
+        isAdmin: state.me.isAdmin,
+        text,
+        ts: Date.now()
+      });
+      el("chatInput").value = "";
+    });
+
+    async function toggleMedia(kind) {
+      try {
+        if (!state.localStream) {
+          state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          el("localVideo").srcObject = state.localStream;
+        }
+        if (kind === "mic") {
+          const t = state.localStream.getAudioTracks()[0];
+          if (t) t.enabled = !t.enabled;
+        } else if (kind === "cam") {
+          const t = state.localStream.getVideoTracks()[0];
+          if (t) t.enabled = !t.enabled;
+        } else if (kind === "screen") {
+          const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          el("localVideo").srcObject = scr;
+        }
+      } catch (err) {
+        alert("Medya izni alınamadı: " + (err?.message || err));
+      }
+    }
+
+    el("micBtn").addEventListener("click", () => toggleMedia("mic"));
+    el("camBtn").addEventListener("click", () => toggleMedia("cam"));
+    el("screenBtn").addEventListener("click", () => toggleMedia("screen"));
+
+    // Realtime dinleyiciler
+    onValue(ref(db, ".info/connected"), (snap) => {
+      el("dbStatus").textContent = snap.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi";
+    });
+    onValue(ref(db, "rooms"), (snap) => { state.rooms = snap.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
+    onValue(ref(db, "approved"), (snap) => { state.approved = snap.val() || {}; renderAll(); });
+    onValue(ref(db, "requests"), (snap) => { state.requests = snap.val() || {}; renderAll(); });
+    onValue(ref(db, "bans"), (snap) => { state.bans = snap.val() || {}; renderAll(); });
+    onValue(ref(db, "messages"), (snap) => { state.messages = snap.val() || {}; renderAll(); });
+
+    const saved = sessionStorage.getItem("kira_me");
+    if (saved) {
+      state.me = JSON.parse(saved);
+      el("loginView").classList.add("hidden");
+      el("appView").classList.remove("hidden");
+      syncPresence();
+      renderAll();
     }
   </script>
 </body>
