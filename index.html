@@ -51,21 +51,110 @@
     .room-item.active { outline: 2px solid var(--accent); }
     .room-slot-empty { border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--muted); text-align: center; }
 
-    .center-stage { position: relative; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
-    .stage-surface { position: relative; min-height: 450px; border-radius: 8px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--border); }
+    .center-stage { position: relative; min-height: 580px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+    .stage-surface { position: relative; min-height: 500px; border-radius: 8px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--border); }
     .media-grid { display: grid; width: 100%; height: 100%; gap: 6px; padding: 6px; }
     .media-tile { position: relative; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); min-height: 180px; }
     .media-tile.zoomed { position: fixed; inset: 70px 16px 16px 16px; z-index: 60; box-shadow: 0 12px 40px rgba(0,0,0,.7); }
     .media-tile video { width: 100%; height: 100%; object-fit: cover; }
     .tile-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #fff; }
 
-    .game-board { padding: 12px; display: grid; gap: 10px; height: 100%; align-content: space-between; }
-    .seats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .seat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 5px; }
-    .hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .card-btn { width: auto; padding: 6px 10px; background: #f8f3e6; color: #151515; border-radius: 6px; }
-    .card-btn.red { color: #b81d24; }
-    .card-btn:disabled { opacity: .4; cursor: not-allowed; }
+    /* Batak Masası & Gerçek Kart Animasyonları */
+    .game-board { padding: 10px; display: grid; gap: 10px; height: 100%; align-content: space-between; }
+    .table-felt {
+      position: relative;
+      height: 290px;
+      border-radius: 140px;
+      background: radial-gradient(circle at center, #257a45 0%, #17542e 68%, #0e361d 100%);
+      border: 9px solid #4e2f19;
+      box-shadow: inset 0 0 28px rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.45);
+      overflow: hidden;
+    }
+    .table-seat {
+      position: absolute;
+      background: rgba(15, 15, 15, 0.72);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 10px;
+      padding: 5px 9px;
+      min-width: 120px;
+      display: grid;
+      gap: 3px;
+      z-index: 5;
+      color: #f6f4e8;
+      font-size: 11px;
+    }
+    .table-seat.active-turn { border-color: #f3c65f; box-shadow: 0 0 12px rgba(243,198,95,.55); }
+    .table-seat.pos-0 { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .table-seat.pos-1 { left: 10px; top: 50%; transform: translateY(-50%); }
+    .table-seat.pos-2 { top: 8px; left: 50%; transform: translateX(-50%); }
+    .table-seat.pos-3 { right: 10px; top: 50%; transform: translateY(-50%); }
+    .table-seat button { padding: 2px 6px; font-size: 10px; }
+
+    .trick-arena { position: absolute; inset: 0; pointer-events: none; }
+    .trick-slot { position: absolute; left: 50%; top: 50%; width: 58px; height: 84px; }
+    .trick-slot.pos-0 { transform: translate(-50%, -8%); }
+    .trick-slot.pos-1 { transform: translate(-115%, -50%); }
+    .trick-slot.pos-2 { transform: translate(-50%, -92%); }
+    .trick-slot.pos-3 { transform: translate(15%, -50%); }
+
+    .playing-card {
+      width: 58px; height: 84px;
+      background: linear-gradient(155deg, #ffffff 0%, #f4efe3 100%);
+      border: 1px solid #bfb6a3;
+      border-radius: 7px;
+      color: #181818;
+      padding: 4px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,.38);
+      user-select: none;
+      font-family: Georgia, serif;
+    }
+    .playing-card.red { color: #c41e2a; }
+    .playing-card .corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.95;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .playing-card .corner.tl { top: 3px; left: 4px; }
+    .playing-card .corner.br { bottom: 3px; right: 4px; transform: rotate(180deg); }
+    .playing-card .center-pip { font-size: 26px; line-height: 1; }
+
+    .throw-0 { animation: throwFromBottom 0.36s cubic-bezier(.22,.85,.35,1) both; }
+    .throw-1 { animation: throwFromLeft 0.36s cubic-bezier(.22,.85,.35,1) both; }
+    .throw-2 { animation: throwFromTop 0.36s cubic-bezier(.22,.85,.35,1) both; }
+    .throw-3 { animation: throwFromRight 0.36s cubic-bezier(.22,.85,.35,1) both; }
+
+    @keyframes throwFromBottom {
+      from { opacity: .4; transform: translate(0, 120px) rotate(-14deg) scale(1.18); }
+      to   { opacity: 1;  transform: translate(0, 0) rotate(-3deg) scale(1); }
+    }
+    @keyframes throwFromLeft {
+      from { opacity: .4; transform: translate(-150px, 0) rotate(-22deg) scale(1.18); }
+      to   { opacity: 1;  transform: translate(0, 0) rotate(6deg) scale(1); }
+    }
+    @keyframes throwFromTop {
+      from { opacity: .4; transform: translate(0, -120px) rotate(14deg) scale(1.18); }
+      to   { opacity: 1;  transform: translate(0, 0) rotate(4deg) scale(1); }
+    }
+    @keyframes throwFromRight {
+      from { opacity: .4; transform: translate(150px, 0) rotate(22deg) scale(1.18); }
+      to   { opacity: 1;  transform: translate(0, 0) rotate(-6deg) scale(1); }
+    }
+
+    .hand-row { display: flex; flex-wrap: nowrap; justify-content: center; overflow-x: auto; padding: 10px 6px 4px; gap: 0; min-height: 104px; }
+    .card-btn {
+      width: auto; padding: 0; background: transparent; border: none;
+      margin-left: -14px; transition: transform .16s ease, filter .16s ease;
+    }
+    .card-btn:first-child { margin-left: 0; }
+    .card-btn:not(:disabled):hover { transform: translateY(-14px); z-index: 10; }
+    .card-btn:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(25%); }
 
     .play-launcher { position: relative; display: flex; justify-content: flex-end; gap: 8px; }
     .play-menu { position: absolute; right: 0; bottom: 115%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: grid; gap: 4px; min-width: 170px; z-index: 25; }
@@ -174,10 +263,15 @@
                 <button type="button" id="endGameBtn" class="danger small">Oyunu Bitir</button>
               </div>
             </div>
-            <div id="seatsGrid" class="seats-grid"></div>
-            <div id="bidControls" class="row hidden" style="flex-wrap:wrap;"></div>
-            <div id="trumpControls" class="row hidden" style="flex-wrap:wrap;"></div>
-            <div id="trickInfo" class="meta"></div>
+
+            <div class="table-felt">
+              <div id="seatsLayer"></div>
+              <div id="trickArena" class="trick-arena"></div>
+            </div>
+
+            <div id="bidControls" class="row hidden" style="flex-wrap:wrap;justify-content:center;"></div>
+            <div id="trumpControls" class="row hidden" style="flex-wrap:wrap;justify-content:center;"></div>
+            <div id="trickInfo" class="meta" style="text-align:center;"></div>
             <div id="myHand" class="hand-row"></div>
           </div>
         </div>
@@ -301,8 +395,21 @@
     const el = (id) => document.getElementById(id);
     const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const fmtCard = (c) => `${RANK_LABELS[c.r] || c.r}${c.s}`;
+    const rankText = (r) => RANK_LABELS[r] || r;
+    const isRedSuit = (s) => s === "♥" || s === "♦";
     const cleanFirebase = (obj) => JSON.parse(JSON.stringify(obj, (_, v) => (v === undefined ? null : v)));
+
+    function cardHTML(c, extraClass = "") {
+      const red = isRedSuit(c.s) ? "red" : "";
+      const r = rankText(c.r);
+      return `
+        <div class="playing-card ${red} ${extraClass}">
+          <div class="corner tl"><span>${r}</span><span>${c.s}</span></div>
+          <div class="center-pip">${c.s}</div>
+          <div class="corner br"><span>${r}</span><span>${c.s}</span></div>
+        </div>
+      `;
+    }
 
     const state = {
       authMode: "login", me: null, users: {},
@@ -317,7 +424,7 @@
       signalUnsub: null, gameUnsub: null, grantUnsub: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, botBusy = false, gameSeq = 0;
 
     function applyTheme(t) {
       state.theme = t; document.body.dataset.theme = t;
@@ -425,7 +532,7 @@
     }
 
     function bindRoom() {
-      clearTimeout(botTimer); botBusy = false;
+      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false;
       if (state.signalUnsub) state.signalUnsub();
       if (state.gameUnsub) state.gameUnsub();
       if (state.grantUnsub) state.grantUnsub();
@@ -471,7 +578,7 @@
             gameSeq = Math.max(gameSeq, Number(normVal.seq || 0));
             el("syncNotice").textContent = "";
             renderStage();
-            scheduleBotTick(300);
+            scheduleBotTick(320);
           }
         } else if (!state.activeGame?._localOnly) {
           state.activeGame = null;
@@ -549,7 +656,7 @@
         type: "batak", seq: ++gameSeq, phase: "bidding", difficulty, round, maxRounds,
         bidTurn: 0, bids: [null,null,null,null], highestBid: 0, bidWinner: null,
         trump: null, turn: 0, leadSuit: null, trick: [], tricksWon: [0,0,0,0],
-        scores, hands, seats, winner: null, updatedAt: Date.now()
+        scores, hands, seats, winner: null, trickPause: false, updatedAt: Date.now()
       });
     }
 
@@ -606,19 +713,18 @@
       } catch (err) {
         next._localOnly = true;
         el("syncNotice").textContent = "Yerel mod (Firebase yazma izni yok)";
-        console.warn("Firebase game write:", err?.message || err);
       }
-      scheduleBotTick(250);
+      scheduleBotTick(280);
     }
 
-    function scheduleBotTick(delay = 450) {
+    function scheduleBotTick(delay = 480) {
       clearTimeout(botTimer);
       botTimer = setTimeout(async () => {
         if (botBusy) { scheduleBotTick(300); return; }
         botBusy = true;
         try {
           const cur = normalizeGame(state.activeGame);
-          if (!cur || cur.phase === "finished" || !state.me) return;
+          if (!cur || cur.phase === "finished" || cur.trickPause || !state.me) return;
 
           const mySeat = mySeatIdx();
           const firstHuman = cur.seats.findIndex((s) => s.type === "human");
@@ -664,17 +770,15 @@
             if (!pick) return;
             await applyCardPlay(t, pick.id);
           }
-        } catch (err) {
-          console.error("Bot tick error:", err);
         } finally {
           botBusy = false;
           const latest = normalizeGame(state.activeGame);
-          if (latest && latest.phase !== "finished") {
+          if (latest && latest.phase !== "finished" && !latest.trickPause) {
             const isBotTurn =
               (latest.phase === "bidding" && latest.seats[latest.bidTurn]?.type === "bot") ||
               (latest.phase === "trump" && latest.seats[latest.bidWinner]?.type === "bot") ||
               (latest.phase === "playing" && latest.seats[latest.turn]?.type === "bot");
-            if (isBotTurn) scheduleBotTick(500);
+            if (isBotTurn) scheduleBotTick(520);
           }
         }
       }, delay);
@@ -682,7 +786,7 @@
 
     async function applyCardPlay(seat, cardId) {
       const g = normalizeGame(state.activeGame);
-      if (!g || g.phase !== "playing" || g.turn !== seat) return;
+      if (!g || g.phase !== "playing" || g.trickPause || g.turn !== seat) return;
       const legalIds = new Set(getLegalCards(g, seat).map((c) => c.id));
       if (!legalIds.has(cardId)) return;
 
@@ -692,25 +796,37 @@
       const card = hands[seat].splice(idx, 1)[0];
       const leadSuit = g.trick.length === 0 ? card.s : g.leadSuit;
       const trick = [...g.trick, { seat, card }];
-      let tricksWon = [...g.tricksWon], scores = [...g.scores], nextTurn = (seat + 1) % 4, nextTrick = trick, nextLead = leadSuit;
 
-      if (trick.length === 4) {
-        const scoreCard = (e) => (e.card.s === g.trump ? 100 + e.card.r : e.card.s === leadSuit ? e.card.r : e.card.r - 20);
-        const win = trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
+      if (trick.length < 4) {
+        await commitGame({ hands, trick, leadSuit, turn: (seat + 1) % 4 });
+        return;
+      }
+
+      // 4. kart masaya düştü: animasyonun görünmesi için 1.1 sn bekle
+      await commitGame({ hands, trick, leadSuit, trickPause: true });
+
+      clearTimeout(clearTrickTimer);
+      clearTrickTimer = setTimeout(async () => {
+        const cur = normalizeGame(state.activeGame);
+        if (!cur || !cur.trickPause) return;
+        const scoreCard = (e) => (e.card.s === cur.trump ? 100 + e.card.r : e.card.s === cur.leadSuit ? e.card.r : e.card.r - 20);
+        const win = cur.trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
+        const tricksWon = [...cur.tricksWon];
         tricksWon[win.seat] += 1;
-        nextTurn = win.seat; nextTrick = []; nextLead = null;
-        if (hands.every((h) => h.length === 0)) {
-          scores = scores.map((sc, i) => sc + (tricksWon[i] >= (g.bids[i] || 4) ? tricksWon[i] * 10 : -(g.bids[i] || 4) * 10));
-          if (g.round >= g.maxRounds) {
+        let scores = [...cur.scores];
+
+        if (cur.hands.every((h) => h.length === 0)) {
+          scores = scores.map((sc, i) => sc + (tricksWon[i] >= (cur.bids[i] || 4) ? tricksWon[i] * 10 : -(cur.bids[i] || 4) * 10));
+          if (cur.round >= cur.maxRounds) {
             const maxSc = Math.max(...scores);
-            await commitGame({ hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
+            await commitGame({ trick: [], leadSuit: null, trickPause: false, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
             return;
           }
-          await commitGame(dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty), true);
+          await commitGame(dealBatak(cur.seats, cur.maxRounds, cur.round + 1, scores, cur.difficulty), true);
           return;
         }
-      }
-      await commitGame({ hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+        await commitGame({ trick: [], leadSuit: null, trickPause: false, tricksWon, scores, turn: win.seat });
+      }, 1100);
     }
 
     el("npcPingBtn").onclick = () => {
@@ -741,10 +857,11 @@
 
     el("newGameBtn").onclick = async () => {
       if (!state.activeGame) return;
+      clearTimeout(clearTrickTimer);
       await commitGame(dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value), true);
     };
     el("endGameBtn").onclick = async () => {
-      clearTimeout(botTimer); botBusy = false; state.activeGame = null; renderStage();
+      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; state.activeGame = null; renderStage();
       await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {});
     };
 
@@ -755,7 +872,6 @@
       const seats = g.seats.map((s) => ({ ...s }));
       const u = state.users[state.me.username] || state.me;
       const nick = u.displayName || state.me.username;
-
       if (oldIdx !== -1) {
         const fb = seats[oldIdx].botFallback || `Bot ${oldIdx + 1}`;
         seats[oldIdx] = { type: "bot", username: `bot_${oldIdx + 1}`, name: fb, botFallback: fb };
@@ -837,18 +953,31 @@
       const mySeat = mySeatIdx();
       const diffLabel = { easy: "Kolay", medium: "Orta", hard: "Zor" }[g.difficulty] || "Orta";
       el("gameStatusText").textContent = ` • Mod: ${diffLabel} • Aşama: ${g.phase} • İhale: ${g.highestBid || 4} • Koz: ${g.trump || "-"}`;
-      el("seatsGrid").innerHTML = g.seats.map((s, i) => `
-        <div class="seat-card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${esc(s.name)} ${g.phase === "playing" && g.turn === i ? "🎯" : g.phase === "bidding" && g.bidTurn === i ? "💬" : ""}</strong>
-            <span class="meta">Puan: ${g.scores[i] || 0} | İhale: ${g.bids[i] ?? "-"} | El: ${g.tricksWon[i] || 0}</span>
+
+      // Koltukları oyuncuyu hep alt (0) pozisyonda görecek şekilde hizala
+      const offset = mySeat >= 0 ? mySeat : 0;
+      const relPos = (seatIdx) => (seatIdx - offset + 4) % 4;
+
+      el("seatsLayer").innerHTML = g.seats.map((s, i) => {
+        const pos = relPos(i);
+        const isActive = (g.phase === "playing" && g.turn === i && !g.trickPause) || (g.phase === "bidding" && g.bidTurn === i);
+        return `
+          <div class="table-seat pos-${pos} ${isActive ? "active-turn" : ""}">
+            <div class="row" style="justify-content:space-between;gap:6px;">
+              <strong>${esc(s.name)} ${isActive ? "🎯" : ""}</strong>
+              <span>${g.scores[i] || 0}p</span>
+            </div>
+            <div>İhale: ${g.bids[i] ?? "-"} • El: ${g.tricksWon[i] || 0}</div>
+            ${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Otur</button>` : ""}
+            ${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Kalk</button>` : ""}
           </div>
-          <div class="row">
-            ${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Bu Koltuğa Otur</button>` : ""}
-            ${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Masadan Kalk (Bota Bırak)</button>` : ""}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      el("trickArena").innerHTML = (g.trick || []).map((t) => {
+        const pos = relPos(t.seat);
+        return `<div class="trick-slot pos-${pos}">${cardHTML(t.card, `throw-${pos}`)}</div>`;
+      }).join("");
 
       const isMyBid = g.phase === "bidding" && mySeat === g.bidTurn;
       el("bidControls").classList.toggle("hidden", !isMyBid);
@@ -867,14 +996,13 @@
 
       el("trickInfo").textContent = g.phase === "finished"
         ? `Oyun bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}`
-        : `Ortadaki kartlar: ${g.trick.map((t) => `${g.seats[t.seat].name}: ${fmtCard(t.card)}`).join(" | ") || "Yok"}`;
+        : g.trickPause ? "El toplanıyor..." : (g.leadSuit ? `İlk atılan renk: ${g.leadSuit} • Koz: ${g.trump || "-"}` : `Sıra: ${g.seats[g.phase === "bidding" ? g.bidTurn : g.turn]?.name || "-"}`);
 
       const hand = mySeat >= 0 ? (g.hands[mySeat] || []) : [];
       const legalIds = new Set(getLegalCards(g, mySeat).map((c) => c.id));
       el("myHand").innerHTML = hand.map((c) => {
-        const canPlay = g.phase === "playing" && g.turn === mySeat && legalIds.has(c.id);
-        const red = c.s === "♥" || c.s === "♦" ? "red" : "";
-        return `<button type="button" class="card-btn ${red}" ${canPlay ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${fmtCard(c)}</button>`;
+        const canPlay = g.phase === "playing" && !g.trickPause && g.turn === mySeat && legalIds.has(c.id);
+        return `<button type="button" class="card-btn" ${canPlay ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${cardHTML(c)}</button>`;
       }).join("");
     }
 
@@ -1010,7 +1138,7 @@
     }
 
     el("logoutBtn").onclick = () => {
-      clearTimeout(botTimer); botBusy = false; stopScreenShareNow();
+      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; stopScreenShareNow();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user"); state.me = null;
