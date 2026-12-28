@@ -8,7 +8,7 @@
     :root {
       --bg: #0b0b0b; --panel: #88c456; --panel-2: #76b246;
       --text: #f6f4e8; --muted: #e6e2cf; --accent: #d9b37c;
-      --danger: #b83b3b; --border: #1b1b1b; --topbar-h: 62px;
+      --danger: #b83b3b; --border: #1b1b1b; --topbar-h: 68px;
     }
     body[data-theme="siyah-bej"] { --bg:#0d0c0b; --panel:#1a1816; --panel-2:#262320; --text:#efe3cf; --muted:#c7b8a1; --accent:#d6b485; --border:#3b352f; }
     body[data-theme="kahverengi-yesil"] { --bg:#2b1e16; --panel:#3d2b20; --panel-2:#4f392b; --text:#cbe8b8; --muted:#a6c893; --accent:#78b85c; --border:#664c3b; }
@@ -31,17 +31,74 @@
     .meta { font-size: 12px; color: var(--muted); }
     .avatar { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; font-weight: 700; flex: 0 0 auto; }
 
-    .topbar { height: var(--topbar-h); display: grid; grid-template-columns: 240px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; background: var(--bg); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 30; }
+    .topbar { min-height: var(--topbar-h); display: grid; grid-template-columns: 240px minmax(280px, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 10px; background: var(--bg); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 30; }
     .member-box { background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; height: 100%; overflow: hidden; }
-    .brand-title { text-align: center; font-size: 22px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; }
+
+    .brand-banner { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; overflow: visible; }
+    .brand-title { font-size: 21px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; }
+    .tea-scene { width: 255px; height: 54px; flex: 0 0 auto; overflow: visible; }
+
+    .teapot-tilt { transform-origin: 42px 34px; animation: teapotPour 3.8s ease-in-out infinite; }
+    @keyframes teapotPour {
+      0%, 14% { transform: rotate(0deg); }
+      26%, 78% { transform: rotate(-16deg); }
+      92%, 100% { transform: rotate(0deg); }
+    }
+
+    .tea-stream-line {
+      stroke-dasharray: 18 10;
+      stroke-dashoffset: 0;
+      opacity: 0;
+      animation: streamFlow 0.55s linear infinite, streamFade 3.8s ease-in-out infinite;
+    }
+    @keyframes streamFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    @keyframes streamFade {
+      0%, 18% { opacity: 0; }
+      28%, 76% { opacity: 0.96; }
+      88%, 100% { opacity: 0; }
+    }
+
+    .tea-drop {
+      opacity: 0;
+      animation: dropFall 0.95s ease-in infinite, streamFade 3.8s ease-in-out infinite;
+    }
+    @keyframes dropFall {
+      0% { transform: translate(0px, 0px) scale(0.8); }
+      100% { transform: translate(42px, 14px) scale(1.1); }
+    }
+
+    .tea-fill {
+      transform-origin: 218px 47px;
+      animation: teaLevelRise 3.8s ease-in-out infinite;
+    }
+    @keyframes teaLevelRise {
+      0%, 24% { transform: scaleY(0.28); }
+      78%, 94% { transform: scaleY(1); }
+      100% { transform: scaleY(0.28); }
+    }
+
+    .tea-steam {
+      stroke-dasharray: 14;
+      stroke-dashoffset: 14;
+      animation: steamRise 2.4s ease-out infinite;
+    }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(3px); stroke-dashoffset: 14; }
+      45% { opacity: 0.65; }
+      100% { opacity: 0; transform: translateY(-7px); stroke-dashoffset: 0; }
+    }
+
     .media-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .top-actions { display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; }
     .top-actions button { padding: 2px 8px; font-size: 11px; height: 22px; }
 
     .workspace { display: grid; grid-template-columns: 240px minmax(0, 1fr) 290px; gap: 14px; padding: 12px 10px; min-height: calc(100vh - var(--topbar-h)); }
-    @media (max-width: 1020px) {
+    @media (max-width: 1080px) {
       .topbar { grid-template-columns: 1fr auto; height: auto; }
-      .brand-title { grid-column: 1 / -1; order: -1; font-size: 18px; }
+      .brand-banner { grid-column: 1 / -1; order: -1; flex-wrap: wrap; }
+      .brand-title { font-size: 18px; }
       .workspace { grid-template-columns: 1fr; }
     }
 
@@ -64,32 +121,17 @@
     .media-tile video { width: 100%; height: 100%; object-fit: cover; }
     .tile-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #fff; }
 
-    /* Oyun Masası & Kart/Taş/Tavla Stilleri */
     .game-board { padding: 10px; display: grid; gap: 10px; height: 100%; align-content: space-between; }
     .table-felt {
-      position: relative;
-      min-height: 295px;
-      border-radius: 120px;
+      position: relative; min-height: 295px; border-radius: 120px;
       background: radial-gradient(circle at center, #257a45 0%, #17542e 68%, #0e361d 100%);
-      border: 9px solid #4e2f19;
-      box-shadow: inset 0 0 28px rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.45);
-      overflow: hidden;
-      padding: 12px;
-      display: grid;
-      place-items: center;
+      border: 9px solid #4e2f19; box-shadow: inset 0 0 28px rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.45);
+      overflow: hidden; padding: 12px; display: grid; place-items: center;
     }
     .table-seat {
-      position: absolute;
-      background: rgba(15, 15, 15, 0.76);
-      border: 1px solid rgba(255,255,255,.22);
-      border-radius: 10px;
-      padding: 5px 9px;
-      min-width: 124px;
-      display: grid;
-      gap: 3px;
-      z-index: 5;
-      color: #f6f4e8;
-      font-size: 11px;
+      position: absolute; background: rgba(15, 15, 15, 0.76); border: 1px solid rgba(255,255,255,.22);
+      border-radius: 10px; padding: 5px 9px; min-width: 124px; display: grid; gap: 3px; z-index: 5;
+      color: #f6f4e8; font-size: 11px;
     }
     .table-seat.active-turn { border-color: #f3c65f; box-shadow: 0 0 12px rgba(243,198,95,.55); }
     .table-seat.pos-0 { bottom: 8px; left: 50%; transform: translateX(-50%); }
@@ -106,11 +148,9 @@
     .trick-slot.pos-3 { transform: translate(15%, -50%); }
 
     .playing-card {
-      width: 58px; height: 84px;
-      background: linear-gradient(155deg, #ffffff 0%, #f4efe3 100%);
-      border: 1px solid #bfb6a3; border-radius: 7px; color: #181818;
-      padding: 4px; position: relative; display: grid; place-items: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,.38); user-select: none; font-family: Georgia, serif;
+      width: 58px; height: 84px; background: linear-gradient(155deg, #ffffff 0%, #f4efe3 100%);
+      border: 1px solid #bfb6a3; border-radius: 7px; color: #181818; padding: 4px; position: relative;
+      display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0,0,0,.38); user-select: none; font-family: Georgia, serif;
     }
     .playing-card.red { color: #c41e2a; }
     .playing-card .corner { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: 0.95; font-size: 11px; font-weight: 800; }
@@ -133,21 +173,17 @@
     .card-btn:not(:disabled):hover { transform: translateY(-14px); z-index: 10; }
     .card-btn:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(25%); }
 
-    /* Okey & Domino Taşları */
     .tile-piece {
       width: auto; min-width: 40px; height: 54px; padding: 4px 6px;
-      background: linear-gradient(180deg, #fffdf7 0%, #ede3cf 100%);
-      color: #161616; border: 1px solid #9d8b6a; border-radius: 6px;
-      box-shadow: 0 3px 0 #7b6949, 0 5px 10px rgba(0,0,0,.35);
-      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; line-height: 1.05;
+      background: linear-gradient(180deg, #fffdf7 0%, #ede3cf 100%); color: #161616;
+      border: 1px solid #9d8b6a; border-radius: 6px; box-shadow: 0 3px 0 #7b6949, 0 5px 10px rgba(0,0,0,.35);
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; line-height: 1.05;
     }
     .tile-piece.red { color: #c41e2a; }
     .tile-piece.blue { color: #1956b3; }
     .tile-piece.okey-glow { outline: 2px solid #f3c65f; box-shadow: 0 0 12px rgba(243,198,95,.85); }
     .chain-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; max-width: 68%; z-index: 3; }
 
-    /* Tavla Tahtası */
     .backgammon-board { width: 100%; max-width: 640px; background: #6b3d1e; border: 4px solid #3a1f0e; border-radius: 8px; padding: 8px; display: grid; gap: 8px; z-index: 3; }
     .bg-half { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; background: #d6b485; padding: 4px; border-radius: 4px; min-height: 82px; }
     .bg-point { background: rgba(78, 47, 25, 0.25); border-radius: 3px; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; border: 1px solid rgba(0,0,0,.15); min-height: 74px; }
@@ -198,7 +234,50 @@
           <div id="meMeta" class="meta"></div>
         </div>
       </div>
-      <div class="brand-title">KIRAATHANE</div>
+
+      <div class="brand-banner">
+        <svg class="tea-scene" viewBox="0 0 255 54" aria-hidden="true">
+          <defs>
+            <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f2be82" />
+              <stop offset="48%" stop-color="#c47539" />
+              <stop offset="100%" stop-color="#6b3412" />
+            </linearGradient>
+            <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b84414" />
+              <stop offset="100%" stop-color="#4d1404" />
+            </linearGradient>
+            <clipPath id="teaGlassClip">
+              <path d="M204 20 L232 20 C228 28 228 33 233 46 C234 49 231 51 227 51 L209 51 C205 51 202 49 203 46 C208 33 208 28 204 20 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Bakır çaydanlık (yazının sol tarafı) -->
+          <g class="teapot-tilt">
+            <path d="M26 20 Q28 11 38 11 Q48 11 50 20" fill="none" stroke="#d99a5b" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="38" cy="10" r="2.5" fill="#f2be82" />
+            <path d="M55 24 C65 23 68 35 57 40" fill="none" stroke="#b86b33" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M23 21 L53 21 L57 43 C57 47 52 49 38 49 C24 49 19 47 19 43 Z" fill="url(#copperGrad)" stroke="#3d1e0c" stroke-width="1.3" />
+            <path d="M20 31 L56 31" stroke="#5c2c10" stroke-width="1.4" />
+            <path d="M23 27 L67 16 L71 21 L25 34 Z" fill="url(#copperGrad)" stroke="#3d1e0c" stroke-width="1.2" />
+          </g>
+
+          <!-- Bağımsız akan çay çizgisi ve damlalar -->
+          <path class="tea-stream-line" d="M71 19 Q124 12 217 31" fill="none" stroke="#a6360e" stroke-width="3.1" stroke-linecap="round" />
+          <circle class="tea-drop" cx="92" cy="17" r="2.2" fill="#cf4a17" />
+
+          <!-- Çay bardağı (yazının sağ tarafı) -->
+          <ellipse cx="218" cy="52" rx="19" ry="2.4" fill="#a8622c" stroke="#3d1e0c" stroke-width="1" />
+          <g clip-path="url(#teaGlassClip)">
+            <rect class="tea-fill" x="200" y="25" width="36" height="27" fill="url(#teaGrad)" />
+          </g>
+          <path d="M204 20 L232 20 C228 28 228 33 233 46 C234 49 231 51 227 51 L209 51 C205 51 202 49 203 46 C208 33 208 28 204 20 Z" fill="rgba(255,255,255,0.12)" stroke="#e5eef5" stroke-width="1.5" />
+          <path class="tea-steam" d="M213 15 Q210 10 214 5" fill="none" stroke="#f5f5f5" stroke-width="1.6" stroke-linecap="round" />
+          <path class="tea-steam" d="M223 16 Q226 11 222 6" fill="none" stroke="#f5f5f5" stroke-width="1.6" stroke-linecap="round" style="animation-delay:.9s;" />
+        </svg>
+        <div class="brand-title">KIRAATHANE</div>
+      </div>
+
       <div class="media-controls">
         <button type="button" id="micBtn" class="secondary small">Mikrofon: Kapalı</button>
         <button type="button" id="camBtn" class="secondary small">Kamera: Kapalı</button>
@@ -633,7 +712,6 @@
     el("cancelShareBtn").onclick = () => el("confirmShareModal").classList.add("hidden");
     el("confirmShareBtn").onclick = async () => { el("confirmShareModal").classList.add("hidden"); await startScreenShareNow(); };
 
-    // Ortak Oyun Yardımcıları
     function shuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -671,7 +749,6 @@
       scheduleBotTick(340);
     }
 
-    // Batak Kurucusu
     function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = "medium") {
       const deck = shuffle(SUITS.flatMap((s) => RANKS.map((r) => ({ s, r, id: `${r}${s}` }))));
       const hands = [0,1,2,3].map((i) => deck.slice(i * 13, i * 13 + 13).sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || a.r - b.r));
@@ -683,7 +760,6 @@
       });
     }
 
-    // Okey Kurucusu
     function dealOkey(seats) {
       const tiles = [];
       for (const color of OKEY_COLORS) {
@@ -705,7 +781,6 @@
       });
     }
 
-    // Domino Kurucusu
     function dealDomino(seats) {
       const tiles = [];
       for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) tiles.push({ a, b, id: `${a}-${b}` });
@@ -718,7 +793,6 @@
       });
     }
 
-    // Tavla Kurucusu
     function dealTavla(seats) {
       const points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }));
       const setPt = (idx, owner, count) => { points[idx] = { owner, count }; };
@@ -737,7 +811,6 @@
       return dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
     }
 
-    // Bot Motoru (Batak, Okey, Domino, Tavla)
     function scheduleBotTick(delay = 520) {
       clearTimeout(botTimer);
       botTimer = setTimeout(async () => {
@@ -850,8 +923,7 @@
       const move = hand.find((d) => g.chain.length === 0 || d.a === g.leftEnd || d.b === g.leftEnd || d.a === g.rightEnd || d.b === g.rightEnd);
       if (move) await playDominoTile(t, move.id, "right");
       else if (g.boneyard.length) {
-        const hands = g.hands.map((h) => [...h]);
-        const boneyard = [...g.boneyard];
+        const hands = g.hands.map((h) => [...h]); const boneyard = [...g.boneyard];
         hands[t].push(boneyard.pop());
         await commitGame({ hands, boneyard });
       } else {
@@ -870,7 +942,6 @@
       const tile = hands[seat].splice(idx, 1)[0];
       const chain = [...g.chain];
       let leftEnd = g.leftEnd, rightEnd = g.rightEnd;
-
       if (!chain.length) { chain.push(tile); leftEnd = tile.a; rightEnd = tile.b; }
       else if (side === "left" && (tile.b === leftEnd || tile.a === leftEnd)) {
         const placed = tile.b === leftEnd ? tile : { a: tile.b, b: tile.a, id: tile.id };
@@ -882,7 +953,6 @@
         const placed = tile.b === leftEnd ? tile : { a: tile.b, b: tile.a, id: tile.id };
         chain.unshift(placed); leftEnd = placed.a;
       } else { hands[seat].splice(idx, 0, tile); return; }
-
       const winner = hands[seat].length === 0 ? seat : null;
       await commitGame({ hands, chain, leftEnd, rightEnd, passes: 0, phase: winner !== null ? "finished" : "playing", winner, turn: (seat + 1) % 4 });
     }
@@ -892,8 +962,7 @@
       if (g.seats[t]?.type !== "bot") return;
       if (g.phase === "roll") {
         const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
-        const rem = d1 === d2 ? [d1,d1,d1,d1] : [d1,d2];
-        await commitGame({ dice: [d1,d2], remainingDice: rem, phase: "move" });
+        await commitGame({ dice: [d1,d2], remainingDice: d1 === d2 ? [d1,d1,d1,d1] : [d1,d2], phase: "move" });
         return;
       }
       const rem = [...(g.remainingDice || [])];
@@ -920,7 +989,6 @@
       }
     }
 
-    // Oyun Menüsü ve Aksiyonlar
     el("npcPingBtn").onclick = () => {
       if (!state.me || !isRoomApproved(state.activeRoom)) return;
       push(ref(db, `messages/${state.activeRoom}`), { username: "bot_sarhos", nick: "Sarhoş Rıza", isBot: true, text: RIZA_LINES[Math.floor(Math.random() * RIZA_LINES.length)], ts: Date.now() }).catch(() => {});
@@ -1056,7 +1124,6 @@
 
     window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
 
-    // Ekran Render
     function renderStage() {
       const g = normalizeGame(state.activeGame);
       const sharers = Object.entries(state.presence || {}).filter(([cid, p]) => isPresenceFresh(p) && p.room === state.activeRoom && p.screenOn);
@@ -1182,7 +1249,6 @@
       el("trickInfo").textContent = g.phase === "finished" ? `Tavla bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}` : `Sıra: ${g.seats[g.turn]?.name} (Önce kendi puluna, sonra hedef haneye tıkla)`;
     }
 
-    // Üst Bar, Odalar, Sohbet, Ayarlar
     function renderTopBar() {
       if (!state.me) return;
       const u = state.users[state.me.username] || state.me;
