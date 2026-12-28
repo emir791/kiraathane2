@@ -162,20 +162,6 @@
     .card-btn:not(:disabled):hover { transform: translateY(-14px); z-index: 10; }
     .card-btn:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(25%); }
 
-    .tile-piece { width: auto; min-width: 40px; height: 54px; padding: 4px 6px; background: linear-gradient(180deg, #fffdf7 0%, #ede3cf 100%); color: #161616; border: 1px solid #9d8b6a; border-radius: 6px; box-shadow: 0 3px 0 #7b6949, 0 5px 10px rgba(0,0,0,.35); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; line-height: 1.05; }
-    .tile-piece.red { color: #c41e2a; }
-    .tile-piece.blue { color: #1956b3; }
-    .tile-piece.okey-glow { outline: 2px solid #f3c65f; box-shadow: 0 0 12px rgba(243,198,95,.85); }
-    .chain-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; max-width: 68%; z-index: 3; }
-
-    .backgammon-board { width: 100%; max-width: 640px; background: #6b3d1e; border: 4px solid #3a1f0e; border-radius: 8px; padding: 8px; display: grid; gap: 8px; z-index: 3; }
-    .bg-half { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; background: #d6b485; padding: 4px; border-radius: 4px; min-height: 82px; }
-    .bg-point { background: rgba(78, 47, 25, 0.25); border-radius: 3px; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; border: 1px solid rgba(0,0,0,.15); min-height: 74px; }
-    .bg-point.selected { outline: 2px solid #1b5e20; background: rgba(255, 240, 150, 0.55); }
-    .checker { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #111; flex: 0 0 auto; }
-    .checker.p0 { background: #f8f5ec; }
-    .checker.p1 { background: #222; }
-
     .play-launcher { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 10px; }
     .radio-deck { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .radio-deck select { width: auto; min-width: 170px; padding: 5px 9px; font-size: 12px; }
@@ -395,6 +381,10 @@
         <span id="micTestLevel" class="meta">Seviye: %0</span>
       </div>
       <div class="row" style="justify-content:space-between;">
+        <span class="meta">Ses Yumuşatma (EQ + Kompresör)</span>
+        <input id="voicePolishToggle" type="checkbox" checked style="width:auto;" />
+      </div>
+      <div class="row" style="justify-content:space-between;">
         <span class="meta">Ses Yükseltme</span>
         <select id="boostSelect" style="width:auto;"><option value="1">1x</option><option value="1.6">1.6x</option><option value="2.2">2.2x</option></select>
       </div>
@@ -442,7 +432,6 @@
     const OKEY_COLORS = ["red","black","blue","yellow"];
     const DEFAULT_ROOMS = { oda_1: { name: "ODA 1" }, gulnarlilar_kahvesi: { name: "Gülnarlılar Kahvesi" } };
 
-    // Kendi origin altındaki yönlendirme/proxy yolları (Virgin Radio çıkarıldı)
     const RADIO_STREAMS = Object.freeze({
       trt_radyo_1: { label: "TRT Radyo 1", path: "/radio/trt-radyo-1" },
       trt_turku: { label: "TRT Türkü", path: "/radio/trt-turku" },
@@ -464,23 +453,23 @@
 
     const state = {
       authMode: "login", me: null, users: {}, rooms: { ...DEFAULT_ROOMS }, activeRoom: "oda_1",
-      presence: {}, messages: {}, activeGame: null, selectedPoint: null,
+      presence: {}, messages: {}, activeGame: null,
       radio: {
         station: localStorage.getItem("kira_radio_station") || "trt_turku",
         localListening: localStorage.getItem("kira_radio_listen") === "1",
         muted: localStorage.getItem("kira_radio_muted") === "1",
-        volume: Number(localStorage.getItem("kira_radio_vol") || "45"),
-        roomHost: null
+        volume: Number(localStorage.getItem("kira_radio_vol") || "45")
       },
       theme: THEMES.includes(localStorage.getItem("kira_theme")) ? localStorage.getItem("kira_theme") : "siyah-bej",
       boost: Number(localStorage.getItem("kira_boost") || "1"),
-      zoomedId: null, micStream: null, camStream: null, screenStream: null,
+      voicePolish: localStorage.getItem("kira_voice_polish") !== "0",
+      zoomedId: null, rawMicStream: null, micStream: null, camStream: null, screenStream: null,
       micOn: false, camOn: false, screenOn: false,
       peers: new Map(), remoteStreams: new Map(), pendingIce: new Map(), lastPeerSig: "",
       signalUnsub: null, gameUnsub: null, radioUnsub: null
     };
 
-    let audioCtx = null, testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, micAudioCtx = null, testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
     const radioAudio = new Audio();
     radioAudio.preload = "none";
 
@@ -489,6 +478,7 @@
       state.theme = safe; document.body.dataset.theme = safe; localStorage.setItem("kira_theme", safe); el("themeSelect").value = safe;
     }
     applyTheme(state.theme);
+    el("voicePolishToggle").checked = state.voicePolish;
 
     function applyRadioVolume() {
       radioAudio.volume = state.radio.muted ? 0 : Math.min(1, (state.radio.volume / 100) * Math.min(1.5, state.boost));
@@ -520,39 +510,23 @@
     }
 
     function syncRadioRoom(station) {
-      set(ref(db, `radios/${state.activeRoom}`), {
-        station,
-        updatedBy: clientId,
-        updatedAt: Date.now()
-      }).catch(() => {});
+      set(ref(db, `radios/${state.activeRoom}`), { station, updatedBy: clientId, updatedAt: Date.now() }).catch(() => {});
     }
 
     el("radioSelect").onchange = (e) => {
-      state.radio.station = e.target.value;
-      state.radio.muted = false;
-      state.radio.localListening = true;
-      localStorage.setItem("kira_radio_station", state.radio.station);
-      localStorage.setItem("kira_radio_muted", "0");
-      localStorage.setItem("kira_radio_listen", "1");
-      syncRadioRoom(state.radio.station);
-      startRadioPlayback();
+      state.radio.station = e.target.value; state.radio.muted = false; state.radio.localListening = true;
+      localStorage.setItem("kira_radio_station", state.radio.station); localStorage.setItem("kira_radio_muted", "0"); localStorage.setItem("kira_radio_listen", "1");
+      syncRadioRoom(state.radio.station); startRadioPlayback();
     };
     el("radioListenBtn").onclick = () => {
-      state.radio.localListening = true;
-      state.radio.muted = false;
-      localStorage.setItem("kira_radio_listen", "1");
-      localStorage.setItem("kira_radio_muted", "0");
-      startRadioPlayback();
+      state.radio.localListening = true; state.radio.muted = false;
+      localStorage.setItem("kira_radio_listen", "1"); localStorage.setItem("kira_radio_muted", "0"); startRadioPlayback();
     };
     el("radioMuteBtn").onclick = () => {
-      state.radio.muted = !state.radio.muted;
-      localStorage.setItem("kira_radio_muted", state.radio.muted ? "1" : "0");
-      startRadioPlayback();
+      state.radio.muted = !state.radio.muted; localStorage.setItem("kira_radio_muted", state.radio.muted ? "1" : "0"); startRadioPlayback();
     };
     el("radioVolume").oninput = (e) => {
-      state.radio.volume = Number(e.target.value);
-      localStorage.setItem("kira_radio_vol", String(state.radio.volume));
-      applyRadioVolume();
+      state.radio.volume = Number(e.target.value); localStorage.setItem("kira_radio_vol", String(state.radio.volume)); applyRadioVolume();
     };
 
     function playIntroChime() {
@@ -590,10 +564,7 @@
     function syncPresence(onlyHeartbeat = false) {
       if (!state.me) return;
       const pRef = ref(db, `presence/${clientId}`);
-      if (onlyHeartbeat) {
-        update(pRef, { updatedAt: Date.now() }).catch(() => {});
-        return;
-      }
+      if (onlyHeartbeat) { update(pRef, { updatedAt: Date.now() }).catch(() => {}); return; }
       const u = state.users[state.me.username] || state.me;
       onDisconnect(pRef).remove().catch(() => {});
       set(pRef, cleanFirebase({
@@ -603,40 +574,94 @@
       })).catch(() => {});
     }
 
-    function getOutgoingTracks() {
-      const tracks = [];
-      const micTrack = state.micStream?.getAudioTracks()?.[0];
-      if (micTrack) { micTrack.enabled = state.micOn; tracks.push(micTrack); }
-      const videoTrack = state.screenOn
-        ? state.screenStream?.getVideoTracks()?.[0]
-        : (state.camOn ? state.camStream?.getVideoTracks()?.[0] : null);
-      if (videoTrack) tracks.push(videoTrack);
-      return tracks;
+    async function rebuildMicGraph() {
+      if (!state.rawMicStream) return null;
+      if (micAudioCtx) { await micAudioCtx.close().catch(() => {}); micAudioCtx = null; }
+      const srcTrack = state.rawMicStream.getAudioTracks()?.[0];
+      if (!srcTrack) return null;
+      if (!state.voicePolish) {
+        state.micStream = new MediaStream([srcTrack]);
+        state.micStream.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+        return state.micStream;
+      }
+      micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (micAudioCtx.state === "suspended") await micAudioCtx.resume().catch(() => {});
+      const src = micAudioCtx.createMediaStreamSource(new MediaStream([srcTrack]));
+      const hp = micAudioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 90;
+      const presence = micAudioCtx.createBiquadFilter(); presence.type = "peaking"; presence.frequency.value = 3000; presence.Q.value = 1.2; presence.gain.value = 2.0;
+      const softHigh = micAudioCtx.createBiquadFilter(); softHigh.type = "highshelf"; softHigh.frequency.value = 7200; softHigh.gain.value = -3.5;
+      const comp = micAudioCtx.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 24; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.18;
+      const gain = micAudioCtx.createGain(); gain.gain.value = 1.15;
+      const dest = micAudioCtx.createMediaStreamDestination();
+      src.connect(hp); hp.connect(presence); presence.connect(softHigh); softHigh.connect(comp); comp.connect(gain); gain.connect(dest);
+      state.micStream = dest.stream;
+      state.micStream.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+      return state.micStream;
+    }
+
+    async function ensureMic() {
+      if (state.micStream) return state.micStream;
+      state.rawMicStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 },
+        video: false
+      });
+      return rebuildMicGraph();
+    }
+
+    async function ensureCam() {
+      if (state.camStream) return state.camStream;
+      state.camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      state.camStream.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
+      return state.camStream;
+    }
+
+    function syncRemoteAudio() {
+      let holder = document.getElementById("remoteAudioPool");
+      if (!holder) {
+        holder = document.createElement("div"); holder.id = "remoteAudioPool"; holder.style.display = "none"; document.body.appendChild(holder);
+      }
+      for (const [cid, stream] of state.remoteStreams) {
+        const p = state.presence?.[cid];
+        const active = Boolean(p && isFresh(p) && p.room === state.activeRoom);
+        let aud = document.getElementById(`aud_${cid}`);
+        if (!active) { if (aud) aud.remove(); continue; }
+        if (!aud) { aud = document.createElement("audio"); aud.id = `aud_${cid}`; aud.autoplay = true; aud.playsInline = true; holder.appendChild(aud); }
+        const audioTracks = stream.getAudioTracks();
+        if (audioTracks.length) {
+          const aStream = new MediaStream(audioTracks);
+          if (aud.srcObject !== aStream) aud.srcObject = aStream;
+          aud.play().catch(() => {});
+        }
+      }
     }
 
     async function resetPeer(cid) {
       const pc = state.peers.get(cid);
       if (pc) { pc.close(); state.peers.delete(cid); }
       state.pendingIce.delete(cid); state.remoteStreams.delete(cid);
+      const aud = document.getElementById(`aud_${cid}`); if (aud) aud.remove();
     }
 
     async function createPeer(remoteCid, isInit) {
       if (state.peers.has(remoteCid)) return state.peers.get(remoteCid);
       const pc = new RTCPeerConnection(rtcConfig); state.peers.set(remoteCid, pc);
       const stream = new MediaStream(); state.remoteStreams.set(remoteCid, stream);
-      const outStream = new MediaStream();
-      getOutgoingTracks().forEach((t) => pc.addTrack(t, outStream));
+      const audioTransceiver = pc.addTransceiver("audio", { direction: "sendrecv" });
+      const micTrack = state.micStream?.getAudioTracks()?.[0] || null;
+      if (micTrack) { micTrack.enabled = state.micOn; await audioTransceiver.sender.replaceTrack(micTrack).catch(() => {}); }
+      const videoTrack = state.screenOn ? state.screenStream?.getVideoTracks()?.[0] : (state.camOn ? state.camStream?.getVideoTracks()?.[0] : null);
+      if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
       pc.ontrack = (ev) => {
         (ev.streams?.[0]?.getTracks() || (ev.track ? [ev.track] : [])).forEach((t) => {
           if (!stream.getTracks().some((x) => x.id === t.id)) stream.addTrack(t);
         });
-        renderStage();
+        syncRemoteAudio(); renderStage();
       };
       pc.onicecandidate = (ev) => {
         if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() }).catch(() => {});
       };
       if (isInit) {
-        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+        const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
       }
@@ -644,19 +669,18 @@
     }
 
     async function syncOutgoingTracks() {
-      const tracks = getOutgoingTracks();
-      const audioTrack = tracks.find((t) => t.kind === "audio") || null;
-      const videoTrack = tracks.find((t) => t.kind === "video") || null;
+      const micTrack = state.micStream?.getAudioTracks()?.[0] || null;
+      if (micTrack) micTrack.enabled = state.micOn;
+      const videoTrack = state.screenOn ? state.screenStream?.getVideoTracks()?.[0] || null : (state.camOn ? state.camStream?.getVideoTracks()?.[0] || null : null);
       for (const [cid, pc] of state.peers) {
         const senders = pc.getSenders();
-        const aSender = senders.find((s) => s.track?.kind === "audio");
+        const aSender = senders.find((s) => s.track?.kind === "audio") || pc.getTransceivers().find((t) => t.receiver.track?.kind === "audio")?.sender;
+        if (aSender) await aSender.replaceTrack(micTrack).catch(() => {});
         const vSender = senders.find((s) => s.track?.kind === "video");
-        if (aSender) await aSender.replaceTrack(audioTrack).catch(() => {});
-        else if (audioTrack) pc.addTrack(audioTrack, new MediaStream([audioTrack]));
         if (vSender) await vSender.replaceTrack(videoTrack).catch(() => {});
         else if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
         if (clientId < cid && pc.signalingState === "stable") {
-          const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+          const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           await push(ref(db, `signals/${state.activeRoom}/${cid}`), { from: clientId, type: "offer", sdp: offer });
         }
@@ -669,15 +693,14 @@
         if (!state.me) return;
         const peerIds = Object.entries(state.presence || {})
           .filter(([cid, p]) => cid !== clientId && isFresh(p) && p.room === state.activeRoom)
-          .map(([cid]) => cid)
-          .sort();
+          .map(([cid]) => cid).sort();
         const sig = `${state.activeRoom}:${peerIds.join(",")}`;
         if (sig === state.lastPeerSig) return;
         state.lastPeerSig = sig;
         const idSet = new Set(peerIds);
         for (const [cid] of [...state.peers.keys()]) if (!idSet.has(cid)) await resetPeer(cid);
         for (const cid of peerIds) if (clientId < cid && !state.peers.has(cid)) await createPeer(cid, true);
-        renderStage();
+        syncRemoteAudio(); renderStage();
       }, 220);
     }
 
@@ -707,7 +730,6 @@
           else { const a = state.pendingIce.get(msg.from) || []; a.push(msg.candidate); state.pendingIce.set(msg.from, a); }
         }
       });
-
       state.gameUnsub = onValue(ref(db, `games/${state.activeRoom}/active`), (s) => {
         const val = s.val();
         if (val) {
@@ -718,33 +740,16 @@
           }
         } else if (!state.activeGame?._localOnly) { state.activeGame = null; renderStage(); }
       });
-
       state.radioUnsub = onValue(ref(db, `radios/${state.activeRoom}`), (s) => {
         const r = s.val(); if (!r?.station || !RADIO_STREAMS[r.station]) return;
-        state.radio.station = r.station;
-        state.radio.roomHost = r.updatedBy || null;
-        el("radioSelect").value = r.station;
-        const cfg = RADIO_STREAMS[r.station];
-        if (!state.radio.localListening) el("radioStatus").textContent = `${cfg.label} • Odada aktif (Dinle'ye bas)`;
+        state.radio.station = r.station; el("radioSelect").value = r.station;
+        if (!state.radio.localListening) el("radioStatus").textContent = `${RADIO_STREAMS[r.station].label} • Odada aktif (Dinle'ye bas)`;
       });
     }
 
-    async function ensureMic() {
-      if (state.micStream) return state.micStream;
-      state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      state.micStream.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
-      return state.micStream;
-    }
-    async function ensureCam() {
-      if (state.camStream) return state.camStream;
-      state.camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
-      state.camStream.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
-      return state.camStream;
-    }
-
     el("micBtn").onclick = async () => {
-      const s = await ensureMic(); state.micOn = !state.micOn;
-      s.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+      await ensureMic(); state.micOn = !state.micOn;
+      state.micStream?.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
       await syncOutgoingTracks(); syncPresence(); renderAll();
     };
     el("camBtn").onclick = async () => {
@@ -762,8 +767,7 @@
     }
     async function stopScreenShareNow() {
       if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
-      state.screenOn = false;
-      await syncOutgoingTracks(); syncPresence(); renderAll();
+      state.screenOn = false; await syncOutgoingTracks(); syncPresence(); renderAll();
     }
     el("screenBtn").onclick = async () => { if (state.screenOn) return stopScreenShareNow(); if (state.activeGame) { el("confirmShareModal").classList.remove("hidden"); return; } await startScreenShareNow(); };
     el("stopScreenBtn").onclick = stopScreenShareNow;
@@ -928,9 +932,7 @@
           const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, tiles.length))));
           grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
           grid.style.gridTemplateRows = "";
-        } else {
-          grid.style.gridTemplateColumns = "";
-        }
+        } else { grid.style.gridTemplateColumns = ""; }
         grid.innerHTML = tiles.map((t) => `<div class="media-tile ${state.zoomedId === t.id ? "zoomed" : ""}"><video id="v_${esc(t.id)}" autoplay playsinline ${t.muted ? "muted" : ""}></video><div class="tile-bar"><span>${esc(t.name)}</span><button type="button" class="secondary small" onclick="window.__toggleZoom('${esc(t.id)}')">Büyüt</button></div></div>`).join("") || `<div class="meta" style="padding:16px;">Aktif görüntü yok.</div>`;
         tiles.forEach((t) => { const v = document.getElementById(`v_${t.id}`); if (v && v.srcObject !== t.stream) v.srcObject = t.stream; });
         return;
@@ -968,7 +970,7 @@
       el("clearChatBtn").classList.toggle("hidden", !u.isAdmin);
       const msgs = Object.entries(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
       el("chatMessages").innerHTML = msgs.map(([k, m]) => `<div class="msg"><div class="row" style="justify-content:space-between;"><strong class="msg-author">${esc(m.nick || m.username)}</strong>${u.isAdmin ? `<button type="button" class="danger small" onclick="window.__delMsg('${esc(k)}')">Sil</button>` : ""}</div><div>${esc(m.text)}</div></div>`).join("") || `<div class="meta">Mesaj yok.</div>`;
-      renderStage();
+      syncRemoteAudio(); renderStage();
     }
 
     window.__selectRoom = (id) => { if (!state.rooms[id]) return; state.activeRoom = id; bindRoom(); syncPresence(); renderAll(); scheduleMesh(); };
@@ -1005,16 +1007,18 @@
 
     el("logoutBtn").onclick = () => {
       radioAudio.pause(); clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); stopScreenShareNow();
-      [state.micStream, state.camStream].forEach((s) => s && s.getTracks().forEach((t) => t.stop()));
-      state.micStream = state.camStream = null;
+      [state.rawMicStream, state.micStream, state.camStream].forEach((s) => s && s.getTracks().forEach((t) => t.stop()));
+      state.rawMicStream = state.micStream = state.camStream = null;
+      if (micAudioCtx) { micAudioCtx.close().catch(() => {}); micAudioCtx = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user"); state.me = null;
       el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
     };
 
-    el("openSettingsBtn").onclick = () => { const u = state.users[state.me.username] || state.me; el("settingsNickInput").value = u.displayName || state.me.username; if (u.avatar) el("settingsAvatarPreview").src = u.avatar; el("boostSelect").value = String(state.boost); el("settingsModal").classList.remove("hidden"); };
+    el("openSettingsBtn").onclick = () => { const u = state.users[state.me.username] || state.me; el("settingsNickInput").value = u.displayName || state.me.username; if (u.avatar) el("settingsAvatarPreview").src = u.avatar; el("boostSelect").value = String(state.boost); el("voicePolishToggle").checked = state.voicePolish; el("settingsModal").classList.remove("hidden"); };
     el("closeSettingsBtn").onclick = () => { if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; cancelAnimationFrame(testRaf); } el("settingsModal").classList.add("hidden"); };
     el("themeSelect").onchange = (e) => applyTheme(e.target.value);
+    el("voicePolishToggle").onchange = async (e) => { state.voicePolish = e.target.checked; localStorage.setItem("kira_voice_polish", state.voicePolish ? "1" : "0"); await rebuildMicGraph(); await syncOutgoingTracks(); };
     el("boostSelect").onchange = (e) => { state.boost = Number(e.target.value); localStorage.setItem("kira_boost", String(state.boost)); applyRadioVolume(); };
     el("settingsAvatarInput").onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; const avatar = await resizeAvatar(f); await update(ref(db, `users/${state.me.username}`), { avatar }); el("settingsAvatarPreview").src = avatar; syncPresence(); };
     el("saveNickBtn").onclick = async () => { const displayName = el("settingsNickInput").value.trim(); if (!displayName) return; await update(ref(db, `users/${state.me.username}`), { displayName }); syncPresence(); };
