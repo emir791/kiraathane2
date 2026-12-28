@@ -215,7 +215,6 @@
       </div>
 
       <div class="brand-banner">
-        <!-- Sol: Çay bardağı + yukarıdan bağımsız çay akışı + dolum -->
         <svg class="glass-box" viewBox="0 0 68 68" aria-hidden="true">
           <defs>
             <linearGradient id="teaLiquid" x1="0" y1="0" x2="0" y2="1">
@@ -237,7 +236,6 @@
           <path class="glass-steam" d="M39 21 Q43 14 38 8" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round" style="animation-delay:1.1s;" />
         </svg>
 
-        <!-- Orta: Karizmatik KIRAATHANE + sigara dumanı -->
         <div class="brand-title-wrap">
           <svg class="smoke-svg" viewBox="0 0 220 36" aria-hidden="true">
             <path class="smoke-puff" d="M36 30 Q26 20 38 12 Q48 5 40 0" />
@@ -247,7 +245,6 @@
           <div class="brand-title">KIRAATHANE</div>
         </div>
 
-        <!-- Sağ: Ucu sola bakan bakır çaydanlık + bağımsız çay akışı -->
         <svg class="teapot-box" viewBox="0 0 96 66" aria-hidden="true">
           <defs>
             <radialGradient id="copperBody" cx="35%" cy="30%" r="70%">
@@ -348,6 +345,7 @@
         </div>
 
         <div class="play-launcher">
+          <button type="button" id="ahmetListenBtn" class="secondary small">Ahmet'e Sesle Söyle</button>
           <button type="button" id="ahmetVoiceBtn" class="secondary small">Ahmet Ses: Açık</button>
           <button type="button" id="npcPingBtn" class="secondary small">Sarhoş Rıza Seslensin</button>
           <button type="button" id="playMenuBtn" class="small">Oyun oyna</button>
@@ -473,6 +471,7 @@
     ];
 
     const AHMET_BIO = "Benim hikaye öyle ağlamaklı değil be gardaş. Gülnar'ın sıcağında keçinin peşinde büyüdük, askerde kamyon şoförlüğü yaptık, terhis olunca iki çuval un, bir kahve ocağı derken bu masalara düştük.";
+    const AHMET_SLANG = ["s*ktir", "lan", "gavat", "hıyar", "eşek sıpası"];
 
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
@@ -499,6 +498,8 @@
       selectedPoint: null,
       ahmetVoiceEnabled: localStorage.getItem("kira_ahmet_voice") !== "0",
       ahmetGreetedRoom: null,
+      ahmetMood: 0, // 0: yoklama, 1: alay, 2: sert/kavga, 3: özürlü (sadece istenince)
+      ahmetTurns: 0,
       theme: localStorage.getItem("kira_theme") || "siyah-bej",
       boost: Number(localStorage.getItem("kira_boost") || "1"),
       zoomedId: null, localStream: null, screenStream: null,
@@ -507,7 +508,7 @@
       signalUnsub: null, gameUnsub: null, grantUnsub: null, msgUnsub: null, lastSeenMsgKey: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, ahmetSeqTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0, speechRec = null;
 
     function applyTheme(t) {
       state.theme = t; document.body.dataset.theme = t;
@@ -515,18 +516,37 @@
     }
     applyTheme(state.theme);
 
-    // Sarıların Ahmet Yörük Ses & Diyalog Motoru
+    // Daha doğal, tok ve yavaş konuşan Türkçe ses seçimi
+    function pickTurkishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const tr = voices.filter((v) => /tr(-|_|$)/i.test(v.lang));
+      if (!tr.length) return null;
+      const preferred = tr.find((v) => /ahmet|emre|yusuf|kerem|burak|male|erkek|natural|neural/i.test(v.name));
+      return preferred || tr[0];
+    }
+
     function speakAhmet(text) {
       if (!state.ahmetVoiceEnabled || state.activeRoom !== GULNAR_ROOM_ID) return;
       try {
         if (!("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "tr-TR";
-        u.rate = 0.96;
-        u.pitch = 0.86;
-        u.volume = Math.min(1, 0.9 * state.boost);
-        window.speechSynthesis.speak(u);
+        const chunks = String(text || "")
+          .split(/(?<=[.!?…])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const voice = pickTurkishVoice();
+        chunks.forEach((part, idx) => {
+          const u = new SpeechSynthesisUtterance(part);
+          if (voice) u.voice = voice;
+          u.lang = "tr-TR";
+          // Hızı düşürüp tonu toklaştırarak robotik ivmeyi azaltıyoruz
+          u.rate = state.ahmetMood >= 2 ? 0.88 : 0.78;
+          u.pitch = state.ahmetMood >= 2 ? 0.76 : 0.82;
+          u.volume = Math.min(1, 0.95 * state.boost);
+          if (idx > 0) u.onstart = null;
+          window.speechSynthesis.speak(u);
+        });
       } catch {}
     }
 
@@ -545,40 +565,99 @@
       return names.length ? names : ["misafir"];
     }
 
+    // Girişte tek seferlik kısa yoklama; hemen özür dilemez
     function triggerAhmetEntrySequence() {
       if (state.activeRoom !== GULNAR_ROOM_ID || state.ahmetGreetedRoom === GULNAR_ROOM_ID) return;
       state.ahmetGreetedRoom = GULNAR_ROOM_ID;
-      clearTimeout(ahmetSeqTimer);
+      state.ahmetMood = 0;
+      state.ahmetTurns = 0;
       const who = getRoomNames().join(", ");
-      sendAhmetLine(`Hoş geldin la ${who}, Gülnar'ın dağ yelini getirdin mi? Kaç lira borcun var bakıyım?`, true);
+      sendAhmetLine(`Hele bak ${who} gelmiş... Gülnar'ın dağ yelini mi getirdin, yoksa boş cebi mi?`, true);
+    }
 
-      ahmetSeqTimer = setTimeout(() => {
-        if (state.activeRoom !== GULNAR_ROOM_ID) return;
-        sendAhmetLine(`${who}, şu tipinize bakınca okey taşı bile yerinden kaçıyor ulan, eşek sıpaları!`, true);
-      }, 3600);
+    function buildAhmetReply(who, rawText) {
+      const txt = String(rawText || "").toLowerCase().trim();
+      state.ahmetTurns += 1;
 
-      ahmetSeqTimer = setTimeout(() => {
-        if (state.activeRoom !== GULNAR_ROOM_ID) return;
-        sendAhmetLine(`Tamam lan ${who}, kusura bakmayın, dilim biraz kuru çıktı. ${AHMET_BIO}`, true);
-      }, 7800);
+      if (/(hikaye|hayat|kimsin|nerelisin|geçmiş|anlat)/.test(txt)) {
+        return `Bak ${who}, uzatmadan diyim: ${AHMET_BIO} Şimdi sen anlat, ne iş tutuyon?`;
+      }
+      if (/(özür|kusura bakma|sakin|ayıp|tamam|barış)/.test(txt)) {
+        state.ahmetMood = 0;
+        return `Hadi ${who}, bu seferlik üstüne gelmeyim. Ama bi daha o masada boş kesersen gene saydırırım.`;
+      }
+      if (/(kavga|küfür|saydır|söv|hodri|gel bakalım)/.test(txt)) {
+        state.ahmetMood = 2;
+        return `Ulan ${who}, ${AHMET_SLANG[0]} ordan! Sen kimsin de bana racon kesiyon, yaylada keçi güdemezsin sen.`;
+      }
+      if (txt.includes("?") || /(soru|ne haber|nasıl|kaç|kim|nerede|niye|neden)/.test(txt)) {
+        state.ahmetMood = Math.min(2, state.ahmetMood + 1);
+        return `Soru soruyon da ${who}, cevabı duymaya yüreğin var mı? Çay soğudu, net konuş.`;
+      }
+
+      // Kademeli kıraathane atışması (erken özür yok)
+      if (state.ahmetTurns === 1) {
+        state.ahmetMood = 1;
+        return `${who}, "${rawText}" he mi? Vay be, ne derin laf ettin öyle. Bir bardak çay daha iç de kendine gel.`;
+      }
+      if (state.ahmetTurns === 2) {
+        state.ahmetMood = 2;
+        return `Bak ${who}, iyice ${AHMET_SLANG[2]} bağladın ha. Şu oturmandan belli, eline koz alsan şaşırırsın.`;
+      }
+      return `${who}, hâlâ aynı telden çalıyon. Söyle bakalım, hayatında hiç doğru düzgün iş yaptın mı?`;
     }
 
     function replyAhmetToChat(msg) {
       if (state.activeRoom !== GULNAR_ROOM_ID || msg.username === "bot_ahmet" || msg.isBot) return;
       const who = msg.nick || msg.username || "gardaş";
-      const txt = String(msg.text || "").toLowerCase();
-      let reply = "";
-      if (txt.includes("hikaye") || txt.includes("hayat") || txt.includes("kimsin")) {
-        reply = `${who}, bak anlatıyım: ${AHMET_BIO}`;
-      } else if (txt.includes("özür") || txt.includes("kavga") || txt.includes("küfür")) {
-        reply = `He ${who}, ben de özür diledim ya, uzatma artık şu çayı koy.`;
-      } else if (txt.includes("soru") || txt.endsWith("?")) {
-        reply = `Ne soruyon ${who}? Benim kafam Gülnar yaylası gibi, dümdüz cevap veririm: he ya da yok.`;
-      } else {
-        reply = `${who}, boş yapma da söyle bakalım, masada kim kime çakıyor şimdi?`;
-      }
-      setTimeout(() => sendAhmetLine(reply, true), 550);
+      const reply = buildAhmetReply(who, msg.text || "");
+      setTimeout(() => sendAhmetLine(reply, true), 650);
     }
+
+    function startAhmetVoiceInput() {
+      if (state.activeRoom !== GULNAR_ROOM_ID) {
+        alert("Sesli iletişim için önce Gülnarlılar Kahvesi odasına gir.");
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Bu tarayıcı ses tanımayı desteklemiyor; sohbetten yazabilirsin.");
+        return;
+      }
+      if (speechRec) {
+        speechRec.stop();
+        speechRec = null;
+        el("ahmetListenBtn").textContent = "Ahmet'e Sesle Söyle";
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "tr-TR";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      speechRec = rec;
+      el("ahmetListenBtn").textContent = "Dinliyorum...";
+      rec.onresult = (ev) => {
+        const spoken = ev.results?.[0]?.[0]?.transcript?.trim();
+        if (!spoken || !state.me) return;
+        const u = state.users[state.me.username] || state.me;
+        const nick = u.displayName || state.me.username;
+        push(ref(db, `messages/${GULNAR_ROOM_ID}`), {
+          username: state.me.username, nick, text: `🎤 ${spoken}`, ts: Date.now()
+        }).catch(() => {});
+        const reply = buildAhmetReply(nick, spoken);
+        setTimeout(() => sendAhmetLine(reply, true), 300);
+      };
+      rec.onend = () => {
+        speechRec = null;
+        el("ahmetListenBtn").textContent = "Ahmet'e Sesle Söyle";
+      };
+      rec.onerror = () => {
+        speechRec = null;
+        el("ahmetListenBtn").textContent = "Ahmet'e Sesle Söyle";
+      };
+      rec.start();
+    }
+    el("ahmetListenBtn").onclick = startAhmetVoiceInput;
 
     function toggleAhmetVoice() {
       state.ahmetVoiceEnabled = !state.ahmetVoiceEnabled;
@@ -694,7 +773,7 @@
     }
 
     function bindRoom() {
-      clearTimeout(botTimer); clearTimeout(clearTrickTimer); clearTimeout(ahmetSeqTimer); botBusy = false;
+      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false;
       if (state.activeRoom !== GULNAR_ROOM_ID) {
         state.ahmetGreetedRoom = null;
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -1426,7 +1505,8 @@
     }
 
     el("logoutBtn").onclick = () => {
-      clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); clearTimeout(ahmetSeqTimer); botBusy = false; stopScreenShareNow();
+      clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; stopScreenShareNow();
+      if (speechRec) { speechRec.stop(); speechRec = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
@@ -1471,6 +1551,10 @@
     onValue(ref(db, "requests"), (s) => { state.requests = s.val() || {}; renderAll(); });
     onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; renderAll(); scheduleMesh(); });
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => pickTurkishVoice();
+    }
 
     const saved = sessionStorage.getItem("kira_user");
     if (saved) get(ref(db, `users/${saved}`)).then((s) => { if (s.exists()) enterApp(saved, s.val()); });
