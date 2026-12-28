@@ -403,7 +403,7 @@
         screenOn: state.screenOn,
         camOn: state.camOn,
         updatedAt: Date.now()
-      });
+      }).catch((e) => console.error("Presence sync:", e));
     }
 
     async function resetPeer(cid) {
@@ -447,7 +447,7 @@
         renderStage();
       };
       pc.onicecandidate = (ev) => {
-        if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() });
+        if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() }).catch(() => {});
       };
       if (isInit) {
         const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
@@ -484,6 +484,7 @@
     }
 
     function bindRoom() {
+      clearTimeout(botActionTimer);
       if (state.signalUnsub) state.signalUnsub();
       if (state.gameUnsub) state.gameUnsub();
       if (state.grantUnsub) state.grantUnsub();
@@ -491,7 +492,7 @@
       state.signalUnsub = onChildAdded(ref(db, `signals/${state.activeRoom}/${clientId}`), async (snap) => {
         const msg = snap.val();
         if (!msg?.from) return;
-        remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`));
+        remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`)).catch(() => {});
         if (msg.type === "offer") {
           const pc = await createPeer(msg.from, false);
           await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
@@ -517,7 +518,7 @@
       state.grantUnsub = onValue(ref(db, `roomGrants/${state.activeRoom}/${clientId}`), (s) => {
         if (s.val()) {
           state.approvedRooms.add(state.activeRoom);
-          remove(ref(db, `roomGrants/${state.activeRoom}/${clientId}`));
+          remove(ref(db, `roomGrants/${state.activeRoom}/${clientId}`)).catch(() => {});
           syncPresence(); renderAll(); scheduleMesh();
         }
       });
@@ -552,7 +553,7 @@
     };
 
     async function startScreenShareNow() {
-      if (state.activeGame) await remove(ref(db, `games/${state.activeRoom}/active`));
+      if (state.activeGame) await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {});
       const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       state.screenStream = scr;
       state.screenOn = true;
@@ -581,7 +582,6 @@
       await startScreenShareNow();
     };
 
-    // Batak
     function createDeck() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ s, r, id: `${r}${s}` });
@@ -679,13 +679,24 @@
       return state.activeGame.seats.findIndex((s) => s.type === "human" && s.username === state.me.username);
     }
 
+    async function saveGameState(roomId, gameData, isFullReplace = false) {
+      try {
+        if (isFullReplace) await set(ref(db, `games/${roomId}/active`), gameData);
+        else await update(ref(db, `games/${roomId}/active`), gameData);
+      } catch (err) {
+        console.error("Batak sync:", err);
+        state.activeGame = isFullReplace ? gameData : { ...(state.activeGame || {}), ...gameData };
+        renderStage();
+      }
+    }
+
     function maybeRunBotAction() {
       clearTimeout(botActionTimer);
       const g = state.activeGame;
       if (!g || g.phase === "finished" || !state.me) return;
       const mySeat = mySeatIdx();
       const firstHuman = g.seats.findIndex((s) => s.type === "human");
-      if (mySeat !== firstHuman && !state.me.isAdmin) return;
+      if (firstHuman !== -1 && mySeat !== firstHuman && !state.me.isAdmin) return;
 
       botActionTimer = setTimeout(async () => {
         const cur = state.activeGame;
@@ -709,10 +720,10 @@
 
           const nextTurn = cur.bidTurn + 1;
           if (nextTurn < 4) {
-            await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, bidTurn: nextTurn });
+            await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, bidTurn: nextTurn });
           } else {
             if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
-            await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+            await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
           }
           return;
         }
@@ -720,7 +731,7 @@
         if (cur.phase === "trump") {
           if (cur.seats[cur.bidWinner]?.type !== "bot") return;
           const { bestSuit } = evaluateHandPower(cur.hands[cur.bidWinner] || []);
-          await update(ref(db, `games/${state.activeRoom}/active`), { trump: bestSuit, phase: "playing", turn: cur.bidWinner });
+          await saveGameState(state.activeRoom, { trump: bestSuit, phase: "playing", turn: cur.bidWinner });
           return;
         }
 
@@ -746,14 +757,14 @@
               scores = scores.map((sc, i) => sc + (tricksWon[i] >= (cur.bids[i] || 4) ? tricksWon[i] * 10 : -(cur.bids[i] || 4) * 10));
               if (cur.round >= cur.maxRounds) {
                 const maxSc = Math.max(...scores);
-                await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
+                await saveGameState(state.activeRoom, { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
                 return;
               }
-              await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(cur.seats, cur.maxRounds, cur.round + 1, scores, cur.difficulty));
+              await saveGameState(state.activeRoom, dealBatak(cur.seats, cur.maxRounds, cur.round + 1, scores, cur.difficulty), true);
               return;
             }
           }
-          await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+          await saveGameState(state.activeRoom, { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
         }
       }, 650);
     }
@@ -761,6 +772,7 @@
     el("playMenuBtn").onclick = () => el("playMenu").classList.toggle("hidden");
     el("playMenu").querySelector('[data-game="batak"]').onclick = async () => {
       el("playMenu").classList.add("hidden");
+      if (!state.me) return alert("Önce giriş yapmalısın.");
       if (state.activeGame) return alert("Bu odada zaten aktif oyun var.");
       const u = state.users[state.me.username] || state.me;
       const seats = [
@@ -769,14 +781,29 @@
         { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
         { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" }
       ];
-      await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value));
+      const gameData = dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
+      try {
+        await set(ref(db, `games/${state.activeRoom}/active`), gameData);
+      } catch (err) {
+        console.error("Batak başlatılamadı:", err);
+        state.activeGame = gameData;
+        renderStage();
+        maybeRunBotAction();
+        alert("Firebase yazma izni/bağlantısı hatası: oyun yerel modda açıldı. (" + (err?.message || err) + ")");
+      }
     };
 
     el("newGameBtn").onclick = async () => {
       if (!state.activeGame) return;
-      await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value));
+      const fresh = dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
+      await saveGameState(state.activeRoom, fresh, true);
     };
-    el("endGameBtn").onclick = () => remove(ref(db, `games/${state.activeRoom}/active`));
+    el("endGameBtn").onclick = async () => {
+      clearTimeout(botActionTimer);
+      state.activeGame = null;
+      renderStage();
+      await remove(ref(db, `games/${state.activeRoom}/active`)).catch((e) => console.error("Batak bitir:", e));
+    };
 
     window.__takeSeat = async (idx) => {
       const g = state.activeGame;
@@ -784,7 +811,7 @@
       const seats = g.seats.map((s) => ({ ...s }));
       const u = state.users[state.me.username] || state.me;
       seats[idx] = { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: seats[idx].botFallback || `Bot ${idx}` };
-      await update(ref(db, `games/${state.activeRoom}/active`), { seats });
+      await saveGameState(state.activeRoom, { seats });
     };
 
     window.__leaveSeat = async (idx) => {
@@ -793,7 +820,7 @@
       const seats = g.seats.map((s) => ({ ...s }));
       const botName = seats[idx].botFallback || `Bot ${idx}`;
       seats[idx] = { type: "bot", username: `bot_${idx}`, name: botName, botFallback: botName };
-      await update(ref(db, `games/${state.activeRoom}/active`), { seats });
+      await saveGameState(state.activeRoom, { seats });
     };
 
     window.__submitBid = async (val) => {
@@ -804,17 +831,17 @@
       if (val === "pass") bids[g.bidTurn] = 0;
       else { const num = Number(val); bids[g.bidTurn] = num; highestBid = num; bidWinner = g.bidTurn; }
       const nextTurn = g.bidTurn + 1;
-      if (nextTurn < 4) await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, bidTurn: nextTurn });
+      if (nextTurn < 4) await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, bidTurn: nextTurn });
       else {
         if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
-        await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+        await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
       }
     };
 
     window.__pickTrump = async (suit) => {
       const g = state.activeGame;
       if (!g || g.phase !== "trump" || mySeatIdx() !== g.bidWinner) return;
-      await update(ref(db, `games/${state.activeRoom}/active`), { trump: suit, phase: "playing", turn: g.bidWinner });
+      await saveGameState(state.activeRoom, { trump: suit, phase: "playing", turn: g.bidWinner });
     };
 
     window.__playCard = async (cardId) => {
@@ -838,14 +865,14 @@
           scores = scores.map((sc, i) => sc + (tricksWon[i] >= (g.bids[i] || 4) ? tricksWon[i] * 10 : -(g.bids[i] || 4) * 10));
           if (g.round >= g.maxRounds) {
             const maxSc = Math.max(...scores);
-            await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
+            await saveGameState(state.activeRoom, { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
             return;
           }
-          await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty));
+          await saveGameState(state.activeRoom, dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty), true);
           return;
         }
       }
-      await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+      await saveGameState(state.activeRoom, { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
     };
 
     window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
@@ -1000,7 +1027,7 @@
       if (!r) return;
       if (r.locked && !isRoomApproved(id)) {
         const u = state.users[state.me.username] || state.me;
-        set(ref(db, `requests/${id}_${clientId}`), { cid: clientId, username: state.me.username, nick: u.displayName || state.me.username, roomId: id, ts: Date.now() });
+        set(ref(db, `requests/${id}_${clientId}`), { cid: clientId, username: state.me.username, nick: u.displayName || state.me.username, roomId: id, ts: Date.now() }).catch(() => {});
         alert("Oda giriş isteği gönderildi.");
         return;
       }
@@ -1009,23 +1036,23 @@
     };
     window.__renameRoom = (id) => {
       const name = prompt("Yeni oda adı:", state.rooms[id]?.name || "");
-      if (name?.trim()) update(ref(db, `rooms/${id}`), { name: name.trim() });
+      if (name?.trim()) update(ref(db, `rooms/${id}`), { name: name.trim() }).catch(() => {});
     };
     window.__deleteRoom = (id) => {
       if (Object.keys(state.rooms).length <= 1) return;
-      remove(ref(db, `rooms/${id}`));
+      remove(ref(db, `rooms/${id}`)).catch(() => {});
       if (state.activeRoom === id) { state.activeRoom = Object.keys(state.rooms).find((k) => k !== id) || "oda_1"; bindRoom(); syncPresence(); }
     };
-    window.__approveReq = (k, roomId, cid) => { set(ref(db, `roomGrants/${roomId}/${cid}`), Date.now()); remove(ref(db, `requests/${k}`)); };
-    window.__denyReq = (k) => remove(ref(db, `requests/${k}`));
-    window.__delMsg = (k) => remove(ref(db, `messages/${state.activeRoom}/${k}`));
-    el("clearChatBtn").onclick = () => remove(ref(db, `messages/${state.activeRoom}`));
+    window.__approveReq = (k, roomId, cid) => { set(ref(db, `roomGrants/${roomId}/${cid}`), Date.now()).catch(() => {}); remove(ref(db, `requests/${k}`)).catch(() => {}); };
+    window.__denyReq = (k) => remove(ref(db, `requests/${k}`)).catch(() => {});
+    window.__delMsg = (k) => remove(ref(db, `messages/${state.activeRoom}/${k}`)).catch(() => {});
+    el("clearChatBtn").onclick = () => remove(ref(db, `messages/${state.activeRoom}`)).catch(() => {});
 
     el("addRoomBtn").onclick = () => {
       const name = el("newRoomName").value.trim();
       if (!name) return;
       const id = "oda_" + Date.now().toString(36);
-      set(ref(db, `rooms/${id}`), { name, locked: false });
+      set(ref(db, `rooms/${id}`), { name, locked: false }).catch(() => {});
       el("newRoomName").value = "";
     };
 
@@ -1037,7 +1064,7 @@
       const text = el("chatInput").value.trim();
       if (!text || !state.me || !isRoomApproved(state.activeRoom)) return;
       const u = state.users[state.me.username] || state.me;
-      push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: Date.now() });
+      push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: Date.now() }).catch(() => {});
       el("chatInput").value = "";
     };
 
@@ -1080,9 +1107,10 @@
     }
 
     el("logoutBtn").onclick = () => {
+      clearTimeout(botActionTimer);
       stopScreenShareNow();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
-      remove(ref(db, `presence/${clientId}`));
+      remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user");
       state.me = null;
       el("appView").classList.add("hidden");
