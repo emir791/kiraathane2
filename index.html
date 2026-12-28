@@ -51,6 +51,11 @@
     .room-item.active { outline: 2px solid var(--accent); }
     .room-slot-empty { border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--muted); text-align: center; }
 
+    .room-users { display: grid; gap: 3px; border-top: 1px dashed rgba(255,255,255,.15); padding-top: 5px; margin-top: 2px; }
+    .room-user-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 1px 2px; }
+    .room-user-row strong { font-weight: 600; color: var(--text); }
+    .mic-badge { font-size: 11px; white-space: nowrap; }
+
     .center-stage { position: relative; min-height: 580px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
     .stage-surface { position: relative; min-height: 500px; border-radius: 8px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--border); }
     .media-grid { display: grid; width: 100%; height: 100%; gap: 6px; padding: 6px; }
@@ -76,7 +81,7 @@
       border: 1px solid rgba(255,255,255,.22);
       border-radius: 10px;
       padding: 5px 9px;
-      min-width: 120px;
+      min-width: 126px;
       display: grid;
       gap: 3px;
       z-index: 5;
@@ -361,7 +366,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getDatabase, ref, set, get, push, remove, onValue, onChildAdded, update } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import { getDatabase, ref, set, get, push, remove, onValue, onChildAdded, update, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA276gBa6se2S_CyjKv-zgS-mFbNu6Z3Wk",
@@ -382,6 +387,8 @@
     const RANK_LABELS = { 11:"J", 12:"Q", 13:"K", 14:"A" };
     const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
     const BID_OPTIONS = [5,6,7,8,9,10,11];
+    const BOT_NAMES = ["Kör Cemil", "Arap Hüsnü", "Kenan Komutan", "Sarıların Ahmet"];
+    const PRESENCE_TTL_MS = 60000;
     const RIZA_LINES = [
       "Çay soğudu, biriniz şu ortadaki kartı da atıversin artık.",
       "Bu masada koz bilen var mıydı yoksa gözümüzden mi kaçtı?",
@@ -398,6 +405,7 @@
     const rankText = (r) => RANK_LABELS[r] || r;
     const isRedSuit = (s) => s === "♥" || s === "♦";
     const cleanFirebase = (obj) => JSON.parse(JSON.stringify(obj, (_, v) => (v === undefined ? null : v)));
+    const isPresenceFresh = (p) => Boolean(p && (Date.now() - Number(p.updatedAt || 0)) < PRESENCE_TTL_MS);
 
     function cardHTML(c, extraClass = "") {
       const red = isRedSuit(c.s) ? "red" : "";
@@ -424,7 +432,7 @@
       signalUnsub: null, gameUnsub: null, grantUnsub: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
 
     function applyTheme(t) {
       state.theme = t; document.body.dataset.theme = t;
@@ -458,10 +466,13 @@
     function syncPresence() {
       if (!state.me) return;
       const u = state.users[state.me.username] || state.me;
-      set(ref(db, `presence/${clientId}`), cleanFirebase({
+      const pRef = ref(db, `presence/${clientId}`);
+      onDisconnect(pRef).remove().catch(() => {});
+      set(pRef, cleanFirebase({
         cid: clientId, username: state.me.username, nick: u.displayName || state.me.username,
         avatar: u.avatar || "", isAdmin: Boolean(u.isAdmin), room: state.activeRoom,
-        approved: isRoomApproved(state.activeRoom), screenOn: state.screenOn, camOn: state.camOn, updatedAt: Date.now()
+        approved: isRoomApproved(state.activeRoom), micOn: state.micOn,
+        screenOn: state.screenOn, camOn: state.camOn, updatedAt: Date.now()
       })).catch(() => {});
     }
 
@@ -523,11 +534,11 @@
       clearTimeout(meshTimer);
       meshTimer = setTimeout(async () => {
         if (!state.me || !isRoomApproved(state.activeRoom)) return;
-        const peers = Object.entries(state.presence || {}).filter(([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p.approved || p.isAdmin));
+        const peers = Object.entries(state.presence || {}).filter(([cid, p]) => cid !== clientId && isPresenceFresh(p) && p.room === state.activeRoom && (p.approved || p.isAdmin));
         const ids = new Set(peers.map(([cid]) => cid));
         for (const [cid] of [...state.peers.keys()]) if (!ids.has(cid)) await resetPeer(cid);
         for (const [cid] of peers) if (clientId < cid && !state.peers.has(cid)) await createPeer(cid, true);
-        renderStage();
+        renderAll();
       }, 250);
     }
 
@@ -598,12 +609,12 @@
     el("micBtn").onclick = async () => {
       const s = await ensureLocal(); state.micOn = !state.micOn;
       s.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
-      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+      await renegotiate(); syncPresence(); renderAll();
     };
     el("camBtn").onclick = async () => {
       const s = await ensureLocal(); state.camOn = !state.camOn;
       s.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
-      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+      await renegotiate(); syncPresence(); renderAll();
     };
 
     async function startScreenShareNow() {
@@ -611,12 +622,12 @@
       const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       state.screenStream = scr; state.screenOn = true;
       scr.getVideoTracks()[0].onended = stopScreenShareNow;
-      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+      await renegotiate(); syncPresence(); renderAll();
     }
     async function stopScreenShareNow() {
       if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
       state.screenOn = false;
-      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+      await renegotiate(); syncPresence(); renderAll();
     }
 
     el("screenBtn").onclick = async () => {
@@ -638,7 +649,7 @@
 
     function normalizeGame(g) {
       if (!g) return null;
-      const seats = Array.from({ length: 4 }, (_, i) => g.seats?.[i] || { type: "bot", username: `bot_${i + 1}`, name: `Bot ${i + 1}`, botFallback: `Bot ${i + 1}` });
+      const seats = Array.from({ length: 4 }, (_, i) => g.seats?.[i] || { type: "bot", username: `bot_${i + 1}`, name: BOT_NAMES[i], botFallback: BOT_NAMES[i] });
       const hands = Array.from({ length: 4 }, (_, i) => Array.isArray(g.hands?.[i]) ? g.hands[i] : []);
       const bids = Array.from({ length: 4 }, (_, i) => (g.bids?.[i] === undefined ? null : g.bids[i]));
       const tricksWon = Array.from({ length: 4 }, (_, i) => Number(g.tricksWon?.[i] || 0));
@@ -802,7 +813,6 @@
         return;
       }
 
-      // 4. kart masaya düştü: animasyonun görünmesi için 1.1 sn bekle
       await commitGame({ hands, trick, leadSuit, trickPause: true });
 
       clearTimeout(clearTrickTimer);
@@ -846,10 +856,10 @@
       if (state.activeGame && state.activeGame.phase !== "finished") return alert("Bu odada zaten aktif oyun var.");
       const u = state.users[state.me.username] || state.me;
       const seats = [
-        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: "Bot 1" },
-        { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
-        { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" },
-        { type: "bot", username: "bot_4", name: "Bot 4", botFallback: "Bot 4" }
+        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: BOT_NAMES[0] },
+        { type: "bot", username: "bot_2", name: BOT_NAMES[1], botFallback: BOT_NAMES[1] },
+        { type: "bot", username: "bot_3", name: BOT_NAMES[2], botFallback: BOT_NAMES[2] },
+        { type: "bot", username: "bot_4", name: BOT_NAMES[3], botFallback: BOT_NAMES[3] }
       ];
       const fresh = dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
       await commitGame(fresh, true);
@@ -873,10 +883,10 @@
       const u = state.users[state.me.username] || state.me;
       const nick = u.displayName || state.me.username;
       if (oldIdx !== -1) {
-        const fb = seats[oldIdx].botFallback || `Bot ${oldIdx + 1}`;
+        const fb = seats[oldIdx].botFallback || BOT_NAMES[oldIdx];
         seats[oldIdx] = { type: "bot", username: `bot_${oldIdx + 1}`, name: fb, botFallback: fb };
       }
-      const targetFb = seats[idx].botFallback || `Bot ${idx + 1}`;
+      const targetFb = seats[idx].botFallback || BOT_NAMES[idx];
       seats[idx] = { type: "human", username: state.me.username, name: nick, botFallback: targetFb };
       await commitGame({ seats });
     };
@@ -884,7 +894,7 @@
     window.__leaveSeat = async (idx) => {
       const g = normalizeGame(state.activeGame); if (!g || mySeatIdx() !== idx) return;
       const seats = g.seats.map((s) => ({ ...s }));
-      const botName = seats[idx].botFallback || `Bot ${idx + 1}`;
+      const botName = seats[idx].botFallback || BOT_NAMES[idx];
       seats[idx] = { type: "bot", username: `bot_${idx + 1}`, name: botName, botFallback: botName };
       await commitGame({ seats });
     };
@@ -912,7 +922,7 @@
 
     function renderStage() {
       const g = normalizeGame(state.activeGame);
-      const sharers = Object.entries(state.presence || {}).filter(([cid, p]) => p?.room === state.activeRoom && p.screenOn);
+      const sharers = Object.entries(state.presence || {}).filter(([cid, p]) => isPresenceFresh(p) && p.room === state.activeRoom && p.screenOn);
       const hasGame = Boolean(g) && !state.screenOn;
 
       el("gameBoard").classList.toggle("hidden", !hasGame);
@@ -924,12 +934,23 @@
 
       if (hasGame) { renderBatak(g); return; }
 
+      // Sadece aktif olan ve kamera/ekran paylaşan kişileri göster (çıkan veya kapatan ekranı bölmesin)
       const tiles = [];
-      if (state.localStream && (state.camOn || state.screenOn)) tiles.push({ id: "local", name: "Sen", stream: state.screenStream || state.localStream, muted: true });
+      if (state.localStream && (state.camOn || state.screenOn)) {
+        tiles.push({ id: "local", name: "Sen", stream: state.screenStream || state.localStream, muted: true });
+      }
       for (const [cid, stream] of state.remoteStreams) {
         const p = state.presence?.[cid];
-        if (p?.room === state.activeRoom) tiles.push({ id: cid, name: p.nick || cid, stream, muted: false });
+        const hasLiveVideo = stream.getVideoTracks().some((t) => t.readyState === "live" && t.enabled);
+        if (isPresenceFresh(p) && p.room === state.activeRoom && (p.camOn || p.screenOn) && hasLiveVideo) {
+          tiles.push({ id: cid, name: p.nick || cid, stream, muted: false });
+        }
       }
+
+      if (state.zoomedId && !tiles.some((t) => t.id === state.zoomedId)) {
+        state.zoomedId = null;
+      }
+
       const count = Math.max(1, tiles.length);
       const cols = count === 1 ? 1 : count === 2 ? 2 : Math.ceil(Math.sqrt(count));
       el("mediaGrid").style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
@@ -954,7 +975,6 @@
       const diffLabel = { easy: "Kolay", medium: "Orta", hard: "Zor" }[g.difficulty] || "Orta";
       el("gameStatusText").textContent = ` • Mod: ${diffLabel} • Aşama: ${g.phase} • İhale: ${g.highestBid || 4} • Koz: ${g.trump || "-"}`;
 
-      // Koltukları oyuncuyu hep alt (0) pozisyonda görecek şekilde hizala
       const offset = mySeat >= 0 ? mySeat : 0;
       const relPos = (seatIdx) => (seatIdx - offset + 4) % 4;
 
@@ -1024,19 +1044,33 @@
       renderTopBar();
 
       const rooms = Object.entries(state.rooms || {});
-      el("roomsContainer").innerHTML = rooms.map(([id, r]) => `
-        <div class="room-item ${id === state.activeRoom ? "active" : ""}">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${esc(r.name)}</strong>
-            ${r.locked ? '<span class="meta">Kilitli</span>' : ""}
+      const activePresences = Object.values(state.presence || {}).filter(isPresenceFresh);
+
+      el("roomsContainer").innerHTML = rooms.map(([id, r]) => {
+        const members = activePresences.filter((p) => p.room === id);
+        const membersHtml = members.length
+          ? `<div class="room-users">${members.map((p) => `
+              <div class="room-user-row">
+                <strong>${esc(p.nick || p.username)}</strong>
+                <span class="mic-badge">${p.micOn ? "🎤 Açık" : "🔇 Kapalı"}</span>
+              </div>`).join("")}</div>`
+          : `<div class="room-users"><span class="meta" style="font-size:11px;">Kimse yok</span></div>`;
+
+        return `
+          <div class="room-item ${id === state.activeRoom ? "active" : ""}">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${esc(r.name)}</strong>
+              ${r.locked ? '<span class="meta">Kilitli</span>' : ""}
+            </div>
+            <div class="row" style="flex-wrap:wrap;">
+              <button type="button" class="secondary small" onclick="window.__selectRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "İstek At"}</button>
+              ${u.isAdmin ? `<button type="button" class="secondary small" onclick="window.__renameRoom('${esc(id)}')">Ad Değiştir</button>` : ""}
+              ${u.isAdmin && rooms.length > 1 ? `<button type="button" class="danger small" onclick="window.__deleteRoom('${esc(id)}')">Sil</button>` : ""}
+            </div>
+            ${membersHtml}
           </div>
-          <div class="row" style="flex-wrap:wrap;">
-            <button type="button" class="secondary small" onclick="window.__selectRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "İstek At"}</button>
-            ${u.isAdmin ? `<button type="button" class="secondary small" onclick="window.__renameRoom('${esc(id)}')">Ad Değiştir</button>` : ""}
-            ${u.isAdmin && rooms.length > 1 ? `<button type="button" class="danger small" onclick="window.__deleteRoom('${esc(id)}')">Sil</button>` : ""}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       el("activeRoomTitle").textContent = state.rooms[state.activeRoom]?.name || "ODA 1";
       el("clearChatBtn").classList.toggle("hidden", !u.isAdmin);
@@ -1134,11 +1168,13 @@
       state.me = { username: uname, displayName: u.displayName || uname, isAdmin: Boolean(u.isAdmin), avatar: u.avatar || "" };
       sessionStorage.setItem("kira_user", uname);
       el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(syncPresence, 20000);
       bindRoom(); syncPresence(); renderAll(); scheduleMesh();
     }
 
     el("logoutBtn").onclick = () => {
-      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; stopScreenShareNow();
+      clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; stopScreenShareNow();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user"); state.me = null;
@@ -1200,6 +1236,10 @@
       tick();
     };
 
+    window.addEventListener("beforeunload", () => {
+      remove(ref(db, `presence/${clientId}`)).catch(() => {});
+    });
+
     onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; renderAll(); });
     onValue(ref(db, "rooms"), (s) => {
       state.rooms = s.val() || { oda_1: { name: "ODA 1", locked: false } };
@@ -1207,7 +1247,7 @@
       renderAll();
     });
     onValue(ref(db, "requests"), (s) => { state.requests = s.val() || {}; renderAll(); });
-    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; scheduleMesh(); });
+    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; renderAll(); scheduleMesh(); });
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
 
     const saved = sessionStorage.getItem("kira_user");
