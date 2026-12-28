@@ -145,6 +145,7 @@
             <span id="stageModeLabel" class="meta"> • Boş Alan</span>
           </div>
           <div class="row" style="width:auto;">
+            <span id="syncNotice" class="meta"></span>
             <button type="button" id="stopScreenBtn" class="danger small hidden">Ekran Paylaşımını Kapat</button>
           </div>
         </div>
@@ -165,9 +166,9 @@
                   <option value="13">13 El</option>
                 </select>
                 <select id="batakDifficultySelect" style="width:auto;">
-                  <option value="easy">Kolay (Kullanıcı %75)</option>
-                  <option value="medium" selected>Orta (Bot %70)</option>
-                  <option value="hard">Zor (Bot %90)</option>
+                  <option value="easy">Kolay</option>
+                  <option value="medium" selected>Orta</option>
+                  <option value="hard">Zor</option>
                 </select>
                 <button type="button" id="newGameBtn" class="secondary small">Yeni Oyun</button>
                 <button type="button" id="endGameBtn" class="danger small">Oyunu Bitir</button>
@@ -287,7 +288,6 @@
     const RANK_LABELS = { 11:"J", 12:"Q", 13:"K", 14:"A" };
     const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
     const BID_OPTIONS = [5,6,7,8,9,10,11];
-    const DIFFICULTY_BOT_WIN = { easy: 0.25, medium: 0.70, hard: 0.90 };
     const RIZA_LINES = [
       "Çay soğudu, biriniz şu ortadaki kartı da atıversin artık.",
       "Bu masada koz bilen var mıydı yoksa gözümüzden mi kaçtı?",
@@ -302,6 +302,7 @@
     const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtCard = (c) => `${RANK_LABELS[c.r] || c.r}${c.s}`;
+    const cleanFirebase = (obj) => JSON.parse(JSON.stringify(obj, (_, v) => (v === undefined ? null : v)));
 
     const state = {
       authMode: "login", me: null, users: {},
@@ -316,7 +317,7 @@
       signalUnsub: null, gameUnsub: null, grantUnsub: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botActionTimer = null, gameSeq = 0, botBusy = false;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, botBusy = false, gameSeq = 0;
 
     function applyTheme(t) {
       state.theme = t; document.body.dataset.theme = t;
@@ -350,11 +351,11 @@
     function syncPresence() {
       if (!state.me) return;
       const u = state.users[state.me.username] || state.me;
-      set(ref(db, `presence/${clientId}`), {
+      set(ref(db, `presence/${clientId}`), cleanFirebase({
         cid: clientId, username: state.me.username, nick: u.displayName || state.me.username,
         avatar: u.avatar || "", isAdmin: Boolean(u.isAdmin), room: state.activeRoom,
         approved: isRoomApproved(state.activeRoom), screenOn: state.screenOn, camOn: state.camOn, updatedAt: Date.now()
-      }).catch(() => {});
+      })).catch(() => {});
     }
 
     async function resetPeer(cid) {
@@ -424,7 +425,7 @@
     }
 
     function bindRoom() {
-      clearTimeout(botActionTimer); botBusy = false;
+      clearTimeout(botTimer); botBusy = false;
       if (state.signalUnsub) state.signalUnsub();
       if (state.gameUnsub) state.gameUnsub();
       if (state.grantUnsub) state.grantUnsub();
@@ -466,6 +467,7 @@
         if (val) {
           if (!state.activeGame || (val.seq ?? 0) >= (state.activeGame.seq ?? 0)) {
             state.activeGame = val;
+            el("syncNotice").textContent = "";
             renderStage();
             maybeRunBotAction();
           }
@@ -496,7 +498,7 @@
     };
 
     async function startScreenShareNow() {
-      if (state.activeGame) { clearTimeout(botActionTimer); state.activeGame = null; await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); }
+      if (state.activeGame) { clearTimeout(botTimer); state.activeGame = null; await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); }
       const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       state.screenStream = scr; state.screenOn = true;
       scr.getVideoTracks()[0].onended = stopScreenShareNow;
@@ -517,7 +519,7 @@
     el("cancelShareBtn").onclick = () => el("confirmShareModal").classList.add("hidden");
     el("confirmShareBtn").onclick = async () => { el("confirmShareModal").classList.add("hidden"); await startScreenShareNow(); };
 
-    // Batak Motoru
+    // Batak Motoru (Dengeli Dağıtım + Koltuk Geçişi)
     function createDeck() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ s, r, id: `${r}${s}` });
@@ -526,28 +528,8 @@
     }
 
     function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = "medium") {
-      const botWinTarget = DIFFICULTY_BOT_WIN[difficulty] ?? 0.70;
-      const botFavored = Math.random() < botWinTarget;
       const deck = createDeck();
-      const strongCards = deck.filter((c) => c.r >= 11);
-      const normalCards = deck.filter((c) => c.r < 11);
-      const hands = [[],[],[],[]];
-
-      const humanSeats = seats.map((s, i) => (s.type === "human" ? i : -1)).filter((i) => i >= 0);
-      const botSeats = seats.map((s, i) => (s.type === "bot" ? i : -1)).filter((i) => i >= 0);
-      const favoredSeats = botFavored ? (botSeats.length ? botSeats : [1,2,3]) : (humanSeats.length ? humanSeats : [0]);
-
-      let idx = 0;
-      for (const c of strongCards) {
-        const list = idx < Math.floor(strongCards.length * 0.65) ? favoredSeats : [0,1,2,3];
-        const seat = list.find((s) => hands[s].length < 13) ?? list[idx % list.length];
-        if (hands[seat].length < 13) hands[seat].push(c); else normalCards.push(c);
-        idx++;
-      }
-      for (const c of normalCards) {
-        const seat = hands.findIndex((h) => h.length < 13);
-        if (seat >= 0) hands[seat].push(c);
-      }
+      const hands = [0,1,2,3].map((i) => deck.slice(i * 13, i * 13 + 13));
       for (const h of hands) h.sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || a.r - b.r);
 
       return {
@@ -562,11 +544,11 @@
       const bySuit = { "♠": 0, "♥": 0, "♦": 0, "♣": 0 };
       let highCards = 0;
       for (const c of hand) {
-        bySuit[c.s] = (bySuit[c.s] || 0) + (c.r >= 11 ? 1.4 : 0.7);
+        bySuit[c.s] = (bySuit[c.s] || 0) + (c.r >= 11 ? 1.3 : 0.65);
         if (c.r >= 13) highCards += 1;
       }
       const bestSuit = Object.entries(bySuit).sort((a, b) => b[1] - a[1])[0][0];
-      return { bestSuit, estBid: Math.round(bySuit[bestSuit] + highCards * 0.5) };
+      return { bestSuit, estBid: Math.round(bySuit[bestSuit] + highCards * 0.45) };
     }
 
     function getLegalCards(g, seatIdx) {
@@ -598,22 +580,24 @@
 
     async function commitGame(patch, fullReplace = false) {
       const roomId = state.activeRoom;
-      const next = fullReplace
+      const next = cleanFirebase(fullReplace
         ? { ...patch, seq: ++gameSeq, updatedAt: Date.now() }
-        : { ...(state.activeGame || {}), ...patch, seq: ++gameSeq, updatedAt: Date.now() };
+        : { ...(state.activeGame || {}), ...patch, seq: ++gameSeq, updatedAt: Date.now() });
       state.activeGame = next;
       renderStage();
       try {
-        if (fullReplace) await set(ref(db, `games/${roomId}/active`), next);
-        else await update(ref(db, `games/${roomId}/active`), next);
-      } catch {
+        await set(ref(db, `games/${roomId}/active`), next);
+        el("syncNotice").textContent = "";
+      } catch (err) {
         next._localOnly = true;
+        el("syncNotice").textContent = "Yerel mod (Firebase yazma izni yok)";
+        console.warn("Firebase game write:", err?.message || err);
       }
       maybeRunBotAction();
     }
 
     function maybeRunBotAction() {
-      clearTimeout(botActionTimer);
+      clearTimeout(botTimer);
       if (botBusy) return;
       const g = state.activeGame;
       if (!g || g.phase === "finished" || !state.me) return;
@@ -621,7 +605,7 @@
       const firstHuman = g.seats.findIndex((s) => s.type === "human");
       if (firstHuman !== -1 && mySeat !== firstHuman && !state.me.isAdmin) return;
 
-      botActionTimer = setTimeout(async () => {
+      botTimer = setTimeout(async () => {
         if (botBusy) return;
         botBusy = true;
         try {
@@ -666,7 +650,7 @@
         } finally {
           botBusy = false;
         }
-      }, 480);
+      }, 500);
     }
 
     async function applyCardPlay(seat, cardId) {
@@ -708,14 +692,18 @@
       push(ref(db, `messages/${state.activeRoom}`), { username: "bot_sarhos", nick: "Sarhoş Rıza", isBot: true, text, ts: Date.now() }).catch(() => {});
     };
 
-    el("playMenuBtn").onclick = () => el("playMenu").classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".play-launcher")) el("playMenu").classList.add("hidden");
+    });
+
+    el("playMenuBtn").onclick = (e) => { e.stopPropagation(); el("playMenu").classList.toggle("hidden"); };
     el("playMenu").querySelector('[data-game="batak"]').onclick = async () => {
       el("playMenu").classList.add("hidden");
       if (!state.me) return alert("Önce giriş yapmalısın.");
       if (state.activeGame && state.activeGame.phase !== "finished") return alert("Bu odada zaten aktif oyun var.");
       const u = state.users[state.me.username] || state.me;
       const seats = [
-        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: null },
+        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: "Bot 1" },
         { type: "bot", username: "bot_1", name: "Bot 1", botFallback: "Bot 1" },
         { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
         { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" }
@@ -729,24 +717,35 @@
       await commitGame(dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value), true);
     };
     el("endGameBtn").onclick = async () => {
-      clearTimeout(botActionTimer); botBusy = false; state.activeGame = null; renderStage();
+      clearTimeout(botTimer); botBusy = false; state.activeGame = null; renderStage();
       await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {});
     };
 
     window.__takeSeat = async (idx) => {
-      const g = state.activeGame; if (!g || mySeatIdx() !== -1 || g.seats[idx].type !== "bot") return;
+      const g = state.activeGame;
+      if (!g || !state.me || g.seats[idx]?.type !== "bot") return;
+      const oldIdx = mySeatIdx();
       const seats = g.seats.map((s) => ({ ...s }));
       const u = state.users[state.me.username] || state.me;
-      seats[idx] = { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: seats[idx].botFallback || `Bot ${idx}` };
+      const nick = u.displayName || state.me.username;
+
+      if (oldIdx !== -1) {
+        const fb = seats[oldIdx].botFallback || `Bot ${oldIdx + 1}`;
+        seats[oldIdx] = { type: "bot", username: `bot_${oldIdx + 1}`, name: fb, botFallback: fb };
+      }
+      const targetFb = seats[idx].botFallback || `Bot ${idx + 1}`;
+      seats[idx] = { type: "human", username: state.me.username, name: nick, botFallback: targetFb };
       await commitGame({ seats });
     };
+
     window.__leaveSeat = async (idx) => {
       const g = state.activeGame; if (!g || mySeatIdx() !== idx) return;
       const seats = g.seats.map((s) => ({ ...s }));
-      const botName = seats[idx].botFallback || `Bot ${idx}`;
-      seats[idx] = { type: "bot", username: `bot_${idx}`, name: botName, botFallback: botName };
+      const botName = seats[idx].botFallback || `Bot ${idx + 1}`;
+      seats[idx] = { type: "bot", username: `bot_${idx + 1}`, name: botName, botFallback: botName };
       await commitGame({ seats });
     };
+
     window.__submitBid = async (val) => {
       const g = state.activeGame; if (!g || g.phase !== "bidding" || mySeatIdx() !== g.bidTurn) return;
       const bids = [...g.bids]; let highestBid = g.highestBid, bidWinner = g.bidWinner;
@@ -759,10 +758,12 @@
         await commitGame({ bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
       }
     };
+
     window.__pickTrump = async (suit) => {
       const g = state.activeGame; if (!g || g.phase !== "trump" || mySeatIdx() !== g.bidWinner) return;
       await commitGame({ trump: suit, phase: "playing", turn: g.bidWinner });
     };
+
     window.__playCard = (cardId) => applyCardPlay(mySeatIdx(), cardId);
     window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
 
@@ -816,7 +817,7 @@
             <span class="meta">Puan: ${g.scores[i] || 0} | İhale: ${g.bids[i] ?? "-"} | El: ${g.tricksWon[i] || 0}</span>
           </div>
           <div class="row">
-            ${s.type === "bot" && mySeat === -1 ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Yerini Al</button>` : ""}
+            ${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Bu Koltuğa Otur</button>` : ""}
             ${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Masadan Kalk (Bota Bırak)</button>` : ""}
           </div>
         </div>
@@ -982,7 +983,7 @@
     }
 
     el("logoutBtn").onclick = () => {
-      clearTimeout(botActionTimer); botBusy = false; stopScreenShareNow();
+      clearTimeout(botTimer); botBusy = false; stopScreenShareNow();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user"); state.me = null;
