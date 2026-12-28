@@ -3,222 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kıraathane</title>
+  <title>KIRAATHANE</title>
   <style>
     :root {
-      --bg: #12100e; --panel: #1c1815; --panel-2: #26201c;
-      --text: #f3eadf; --muted: #b7a899; --accent: #d98a3c;
-      --accent-2: #7c9a68; --danger: #c94a4a; --border: #3a3028;
+      --bg: #0b0b0b;
+      --panel: #88c456;
+      --panel-2: #76b246;
+      --text: #f6f4e8;
+      --muted: #e6e2cf;
+      --accent: #d9b37c;
+      --danger: #b83b3b;
+      --border: #1b1b1b;
+      --topbar-h: 62px;
     }
+    body[data-theme="siyah-bej"] { --bg:#0d0c0b; --panel:#1a1816; --panel-2:#262320; --text:#efe3cf; --muted:#c7b8a1; --accent:#d6b485; --border:#3b352f; }
+    body[data-theme="kahverengi-yesil"] { --bg:#2b1e16; --panel:#3d2b20; --panel-2:#4f392b; --text:#cbe8b8; --muted:#a6c893; --accent:#78b85c; --border:#664c3b; }
+    body[data-theme="tas-yesil"] { --bg:#8b877d; --panel:#9f9b90; --panel-2:#b0aca1; --text:#182b1d; --muted:#2c4232; --accent:#4e8c5a; --border:#6e6a60; }
+    body[data-theme="acikmavi-lacivert"] { --bg:#cfe6f7; --panel:#dceefa; --panel-2:#c1def4; --text:#0d2247; --muted:#264575; --accent:#1c4b94; --border:#8fb8db; }
+    body[data-theme="acikmavi-bordo"] { --bg:#d4e9f7; --panel:#e2f0fa; --panel-2:#c5e1f3; --text:#5c1428; --muted:#7d2a40; --accent:#8f1d3c; --border:#91bbd9; }
+
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
+
     .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-    .card { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 12px; }
-    h1, h2, h3, p { margin: 0; }
-    input, button, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px; }
-    button { cursor: pointer; background: var(--accent); color: #18110b; font-weight: 700; border: none; }
-    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .card { width: 100%; max-width: 420px; background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 20px; display: grid; gap: 12px; }
+    input, button, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px; }
+    button { cursor: pointer; background: var(--accent); color: #111; font-weight: 700; }
+    button.secondary { background: var(--panel-2); color: var(--text); }
     button.danger { background: var(--danger); color: #fff; }
-    button.ok { background: var(--accent-2); color: #10160d; }
-    button.small { width: auto; padding: 6px 10px; font-size: 12px; }
-    .app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
-    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
-    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: grid; gap: 12px; align-content: start; }
-    main { padding: 14px; display: grid; gap: 14px; align-content: start; }
-    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+    button.small { width: auto; padding: 5px 9px; font-size: 12px; }
     .row { display: flex; gap: 8px; align-items: center; }
-    .list { display: grid; gap: 8px; max-height: 260px; overflow: auto; }
-    .item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
     .meta { font-size: 12px; color: var(--muted); }
-    .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--accent); }
-    .avatar { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; background: var(--panel-2); border: 1px solid var(--border); flex: 0 0 auto; display: grid; place-items: center; font-weight: 700; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
-    video { width: 100%; background: #000; border-radius: 8px; border: 1px solid var(--border); aspect-ratio: 16 / 9; object-fit: cover; }
-    .meter { height: 8px; background: #0d0b09; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .meter > div { height: 100%; width: 0%; background: var(--accent-2); transition: width 60ms linear; }
-    .emoji-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-    .emoji-bar button { width: auto; padding: 5px 8px; font-size: 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tabs button { flex: 1 1 auto; }
-    .status { font-size: 13px; color: var(--muted); }
-    .game-modal { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+    .avatar { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; font-weight: 700; flex: 0 0 auto; }
+
+    .topbar {
+      height: var(--topbar-h);
+      display: grid;
+      grid-template-columns: 240px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+      position: sticky; top: 0; z-index: 30;
+    }
+    .member-box { background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; height: 100%; overflow: hidden; }
+    .brand-title { text-align: center; font-size: 22px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; }
+    .media-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .top-actions { display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; }
+    .top-actions button { padding: 2px 8px; font-size: 11px; height: 22px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr) 290px;
+      gap: 14px;
+      padding: 12px 10px;
+      min-height: calc(100vh - var(--topbar-h));
+    }
+    @media (max-width: 1020px) {
+      .topbar { grid-template-columns: 1fr auto; height: auto; }
+      .brand-title { grid-column: 1 / -1; order: -1; font-size: 18px; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .col-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: grid; gap: 10px; align-content: start; }
+    .room-slots { display: grid; gap: 8px; }
+    .room-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px; display: grid; gap: 6px; }
+    .room-item.active { outline: 2px solid var(--accent); }
+    .room-slot-empty { border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--muted); text-align: center; }
+
+    .center-stage { position: relative; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+    .stage-surface { position: relative; min-height: 450px; border-radius: 8px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--border); }
+    .media-grid { display: grid; width: 100%; height: 100%; gap: 6px; padding: 6px; }
+    .media-tile { position: relative; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); min-height: 180px; }
+    .media-tile.zoomed { position: fixed; inset: 70px 16px 16px 16px; z-index: 60; box-shadow: 0 12px 40px rgba(0,0,0,.7); }
+    .media-tile video { width: 100%; height: 100%; object-fit: cover; }
+    .tile-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #fff; }
+
+    .game-board { padding: 12px; display: grid; gap: 10px; height: 100%; align-content: space-between; }
     .seats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .seat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
+    .seat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 5px; }
     .hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .card-btn { width: auto; padding: 6px 10px; font-size: 13px; background: #f3eadf; color: #18110b; border-radius: 8px; }
-    .card-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .popover { position: relative; }
-    .popover-menu { position: absolute; right: 0; bottom: 115%; min-width: 185px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px; display: grid; gap: 4px; z-index: 20; }
+    .card-btn { width: auto; padding: 6px 10px; background: #f8f3e6; color: #151515; border-radius: 6px; }
+    .card-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .play-launcher { position: relative; display: flex; justify-content: flex-end; }
+    .play-menu { position: absolute; right: 0; bottom: 115%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: grid; gap: 4px; min-width: 170px; z-index: 25; }
+
+    .chat-box { height: 100%; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; min-height: 520px; }
+    .messages { overflow: auto; display: grid; gap: 6px; align-content: start; max-height: 380px; }
+    .msg { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; display: grid; gap: 4px; }
+    .emoji-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+    .emoji-bar button { width: auto; padding: 3px 6px; font-size: 14px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: grid; place-items: center; padding: 16px; z-index: 100; }
+    .modal { width: 100%; max-width: 480px; background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 12px; max-height: 90vh; overflow: auto; }
   </style>
 </head>
-<body>
+<body data-theme="siyah-bej">
   <section id="loginView" class="login-wrap">
     <form id="authForm" class="card">
       <div class="row" style="justify-content:space-between;">
-        <h1>Kıraathane</h1>
-        <span class="badge">Üyelik</span>
+        <h2>KIRAATHANE</h2>
+        <span class="meta">Üyelik</span>
       </div>
-      <div class="tabs">
-        <button type="button" id="tabLogin" class="ok">Giriş Yap</button>
+      <div class="row">
+        <button type="button" id="tabLogin">Giriş Yap</button>
         <button type="button" id="tabRegister" class="secondary">Kayıt Ol</button>
       </div>
-      <p id="authHint" class="meta">Kayıtlı kullanıcı adı ve şifrenle giriş yap.</p>
-      <input id="authUser" type="text" placeholder="Kullanıcı adı (küçük harf/rakam, örn: emir)" required minlength="2" maxlength="24" />
+      <input id="authUser" type="text" placeholder="Kullanıcı adı (örn: emir)" required minlength="2" maxlength="24" />
       <input id="authPass" type="password" placeholder="Şifre (en az 4 karakter)" required minlength="4" maxlength="64" />
       <input id="authDisplay" class="hidden" type="text" placeholder="Görünen ad (opsiyonel)" maxlength="32" />
+      <input id="authAvatarFile" class="hidden" type="file" accept="image/*" />
       <button id="authSubmit" type="submit">Giriş Yap</button>
-      <div id="authError" class="status" style="color:#ff8b8b;"></div>
-      <div id="authSuccess" class="status" style="color:#9be28b;"></div>
+      <div id="authMsg" class="meta"></div>
     </form>
   </section>
 
-  <section id="appView" class="app hidden">
-    <aside>
-      <div class="box">
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
-            <img id="meAvatar" class="avatar" alt="" />
-            <div>
-              <strong id="meName"></strong>
-              <div id="meRole" class="meta"></div>
-            </div>
-          </div>
-          <button id="logoutBtn" class="secondary small">Çıkış</button>
+  <section id="appView" class="hidden">
+    <header class="topbar">
+      <div class="member-box">
+        <img id="meAvatar" class="avatar" alt="" />
+        <div style="min-width:0;">
+          <div id="meNick" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ÜYE BİLGİLERİ</div>
+          <div id="meMeta" class="meta"></div>
         </div>
-        <div id="dbStatus" class="status">Firebase bağlanıyor...</div>
       </div>
 
-      <div class="box">
-        <button id="navRoomsBtn" class="ok">Odalar</button>
-        <button id="navSettingsBtn" class="secondary">Ayarlar &amp; Profil</button>
-        <button id="navAdminBtn" class="secondary hidden">Yönetim &amp; Şifreler</button>
+      <div class="brand-title">KIRAATHANE</div>
+
+      <div class="media-controls">
+        <button type="button" id="micBtn" class="secondary small">Mikrofon: Kapalı</button>
+        <button type="button" id="camBtn" class="secondary small">Kamera: Kapalı</button>
+        <button type="button" id="screenBtn" class="secondary small">Ekran Paylaş: Kapalı</button>
       </div>
 
-      <div id="roomsBox" class="box">
-        <h3>Odalar</h3>
-        <div id="roomsList" class="list"></div>
-        <div id="adminRoomCreate" class="row hidden">
-          <input id="newRoomInput" type="text" placeholder="Yeni oda adı" />
-          <button id="createRoomBtn" class="small">Aç</button>
+      <div class="top-actions">
+        <button type="button" id="openSettingsBtn" class="secondary">Ayarlar</button>
+        <button type="button" id="logoutBtn" class="danger">ÇIKIŞ</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="col-panel">
+        <div id="roomsContainer" class="room-slots"></div>
+        <div class="row">
+          <input id="newRoomName" type="text" placeholder="Yeni oda adı" />
+          <button type="button" id="addRoomBtn" class="small">ODA EKLE</button>
         </div>
-        <div id="memberRoomHint" class="meta hidden">Yeni oda açma yetkisi yöneticide.</div>
-      </div>
+        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
+        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
+        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
+        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
 
-      <div id="adminRequestsBox" class="box hidden">
-        <h3>Oda Giriş İstekleri</h3>
-        <div id="requestsList" class="list"></div>
-      </div>
-    </aside>
+        <div class="room-item">
+          <strong>ODA GİRİŞ İSTEĞİ</strong>
+          <div id="requestsList" class="meta">Bekleyen istek yok.</div>
+        </div>
+      </aside>
 
-    <main>
-      <section id="roomView" class="box" style="gap:12px;">
+      <main class="center-stage col-panel">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
           <div>
-            <h2 id="activeRoomTitle">Genel Masa</h2>
-            <div id="activeRoomInfo" class="meta"></div>
+            <strong id="activeRoomTitle">ODA 1</strong>
+            <span id="stageModeLabel" class="meta"> • Boş Alan</span>
           </div>
-          <div class="row" style="width:auto;flex-wrap:wrap;">
-            <button id="micBtn" class="secondary small">Mikrofon: Kapalı</button>
-            <button id="camBtn" class="secondary small">Kamera: Kapalı</button>
-            <button id="screenBtn" class="secondary small">Ekran Paylaş</button>
-            <button id="micTestBtn" class="secondary small">Mikrofon Testi</button>
+          <div class="row" style="width:auto;">
+            <button type="button" id="stopScreenBtn" class="danger small hidden">Ekran Paylaşımını Kapat</button>
           </div>
-        </div>
-        <div class="row">
-          <span class="meta" style="min-width:95px;">Mikrofon seviyesi</span>
-          <div class="meter" style="flex:1;"><div id="micMeter"></div></div>
-        </div>
-        <div class="media-grid">
-          <div class="tile">
-            <div class="meta">Senin Akışın</div>
-            <video id="localVideo" autoplay playsinline muted></video>
-          </div>
-          <div id="remoteVideos" style="display:contents;"></div>
         </div>
 
-        <div id="gamePanel" class="game-modal hidden">
-          <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-            <div>
-              <strong>Batak Masası</strong>
-              <span id="gameMeta" class="meta"></span>
-            </div>
-            <div class="row" style="width:auto;flex-wrap:wrap;">
-              <select id="gameRoundsSelect" style="width:auto;">
-                <option value="5">5 El</option>
-                <option value="9" selected>9 El</option>
-                <option value="13">13 El</option>
-              </select>
-              <select id="gameTargetSelect" style="width:auto;">
-                <option value="51">51'de Biter</option>
-                <option value="101" selected>101'de Biter</option>
-                <option value="151">151'de Biter</option>
-              </select>
-              <button type="button" id="restartGameBtn" class="secondary small">Yeniden Başlat</button>
-              <button type="button" id="closeGameBtn" class="danger small">Oyunu Bitir</button>
-            </div>
-          </div>
-          <div id="seatsGrid" class="seats-grid"></div>
-          <div id="trickArea" class="meta"></div>
-          <div id="myHandArea" class="hand-row"></div>
-        </div>
-
-        <div class="box" style="background:var(--panel-2);">
-          <h3>Sohbet</h3>
-          <div id="messagesList" class="list" style="max-height:320px;"></div>
-          <div class="emoji-bar" id="emojiBar"></div>
-          <form id="chatForm" class="row">
-            <input id="chatInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
-            <button type="submit" class="small">Gönder</button>
-            <div class="popover">
-              <button type="button" id="playMenuBtn" class="secondary small">Oyun Oyna</button>
-              <div id="playMenuList" class="popover-menu hidden">
-                <button type="button" class="secondary small" data-game="batak">Batak (4 Kişilik)</button>
+        <div class="stage-surface">
+          <div id="mediaGrid" class="media-grid"></div>
+          <div id="gameBoard" class="game-board hidden">
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+              <div>
+                <strong>BATAK MASASI</strong>
+                <span id="gameStatusText" class="meta"></span>
+              </div>
+              <div class="row" style="width:auto;flex-wrap:wrap;">
+                <select id="batakRoundsSelect" style="width:auto;">
+                  <option value="3">3 El</option>
+                  <option value="5" selected>5 El</option>
+                  <option value="9">9 El</option>
+                  <option value="13">13 El</option>
+                </select>
+                <select id="batakDifficultySelect" style="width:auto;">
+                  <option value="easy">Kolay (Kullanıcı %75)</option>
+                  <option value="medium" selected>Orta (Bot %70)</option>
+                  <option value="hard">Zor (Bot %90)</option>
+                </select>
+                <button type="button" id="newGameBtn" class="secondary small">Yeni Oyun</button>
+                <button type="button" id="endGameBtn" class="danger small">Oyunu Bitir</button>
               </div>
             </div>
-          </form>
-        </div>
-      </section>
 
-      <section id="settingsView" class="box hidden">
-        <h2>Ayarlar &amp; Profil</h2>
-        <div class="row">
-          <img id="profilePreview" class="avatar" style="width:64px;height:64px;" alt="" />
-          <div style="flex:1;display:grid;gap:6px;">
-            <label class="meta">Profil Fotoğrafı (otomatik küçültülür)</label>
-            <input id="avatarInput" type="file" accept="image/*" />
+            <div id="seatsGrid" class="seats-grid"></div>
+            <div id="bidControls" class="row hidden" style="flex-wrap:wrap;"></div>
+            <div id="trumpControls" class="row hidden" style="flex-wrap:wrap;"></div>
+            <div id="trickInfo" class="meta"></div>
+            <div id="myHand" class="hand-row"></div>
           </div>
         </div>
-        <div class="row">
-          <input id="displayNameInput" type="text" placeholder="Görünen adın" maxlength="32" />
-          <button id="saveProfileBtn" class="ok small">İsmi Kaydet</button>
-        </div>
-        <div class="row">
-          <input id="newPassInput" type="password" placeholder="Yeni şifre (en az 4 karakter)" minlength="4" maxlength="64" />
-          <button id="savePassBtn" class="secondary small">Şifreyi Değiştir</button>
-        </div>
-        <div class="row">
-          <label class="meta" style="flex:1;">Ses efektleri (giriş/çıkış/mesaj)</label>
-          <select id="soundPrefSelect" style="width:auto;">
-            <option value="on">Açık</option>
-            <option value="off">Kapalı</option>
-          </select>
-        </div>
-        <div id="settingsMsg" class="status"></div>
-      </section>
 
-      <section id="adminView" class="box hidden">
-        <h2>Yönetim &amp; Kullanıcı Şifreleri</h2>
-        <p class="meta">Üyelere yöneticilik verebilir, alabilir, yasaklayabilir ve unutulan şifreleri görüntüleyebilirsin.</p>
-        <div id="usersAdminList" class="list" style="max-height:420px;"></div>
-        <h3>Aktif Odadakiler</h3>
-        <div id="presenceList" class="list"></div>
-        <h3>Yasaklılar</h3>
-        <div id="bansList" class="list"></div>
-      </section>
-    </main>
+        <div class="play-launcher">
+          <button type="button" id="playMenuBtn" class="small">Oyun oyna</button>
+          <div id="playMenu" class="play-menu hidden">
+            <button type="button" class="secondary small" data-game="batak">Batak (4 Kişilik)</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="col-panel chat-box">
+        <div class="row" style="justify-content:space-between;">
+          <strong>SOHBET EKRANI</strong>
+          <button type="button" id="clearChatBtn" class="danger small hidden">Sohbeti Sil</button>
+        </div>
+        <div id="chatMessages" class="messages"></div>
+        <div id="emojiBar" class="emoji-bar"></div>
+        <form id="chatForm" class="row">
+          <input id="chatInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
+          <button type="submit" class="small">Gönder</button>
+        </form>
+      </aside>
+    </div>
   </section>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3>Ayarlar &amp; Üyelik</h3>
+        <button type="button" id="closeSettingsBtn" class="secondary small">Kapat</button>
+      </div>
+
+      <div class="row">
+        <img id="settingsAvatarPreview" class="avatar" style="width:60px;height:60px;" alt="" />
+        <div style="flex:1;display:grid;gap:6px;">
+          <span class="meta">Fotoğraf Yükle / Değiştir</span>
+          <input id="settingsAvatarInput" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="row">
+        <input id="settingsNickInput" type="text" placeholder="Görünen ad" />
+        <button type="button" id="saveNickBtn" class="small">Kaydet</button>
+      </div>
+
+      <div class="row">
+        <input id="settingsPassInput" type="password" placeholder="Yeni şifre" />
+        <button type="button" id="savePassBtn" class="secondary small">Şifre Değiştir</button>
+      </div>
+
+      <div>
+        <div class="meta">Tema Seçimi</div>
+        <select id="themeSelect">
+          <option value="siyah-bej">Siyah üzerine bej</option>
+          <option value="kahverengi-yesil">Kahverengi üzerine yeşil</option>
+          <option value="tas-yesil">Taş rengi üzerine yeşil</option>
+          <option value="acikmavi-lacivert">Açık mavi üzerine lacivert</option>
+          <option value="acikmavi-bordo">Açık mavi üzerine bordo</option>
+        </select>
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <button type="button" id="micTestBtn" class="secondary small">Mikrofon Testi Başlat</button>
+        <span id="micTestLevel" class="meta">Seviye: %0</span>
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <label class="meta">Uygulama İçi Ses Yükseltme</label>
+        <select id="boostSelect" style="width:auto;">
+          <option value="1">Kapalı (1x)</option>
+          <option value="1.6">Açık (1.6x)</option>
+          <option value="2.2">Yüksek (2.2x)</option>
+        </select>
+      </div>
+
+      <button type="button" id="deleteAccountBtn" class="danger">Hesabımı Sil</button>
+      <div id="settingsStatus" class="meta"></div>
+    </div>
+  </div>
+
+  <div id="confirmShareModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Ekran Paylaşımı Uyarısı</h3>
+      <p class="meta">Emin misin? Ekran paylaşımı açılırsa oyun ekranı kapanacak.</p>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" id="cancelShareBtn" class="secondary small">İptal</button>
+        <button type="button" id="confirmShareBtn" class="danger small">Eminim</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -237,59 +313,80 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const rtcConfig = {
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
-    };
+    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+    const EMOJIS = ["😀","😂","☕","🇹🇷","👍","👏","🔥","❤️","🤔","😮","🎉","🙏"];
+    const SUITS = ["♠","♥","♦","♣"];
+    const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
+    const BID_OPTIONS = [5,6,7,8,9,10,11];
+    const DIFFICULTY_BOT_WIN = { easy: 0.25, medium: 0.70, hard: 0.90 };
 
-    const EMOJIS = ["😀", "😂", "☕", "🇹🇷", "👍", "👏", "🔥", "❤️", "🤔", "😮", "🎉", "🙏"];
-    const SUITS = ["♠", "♥", "♦", "♣"];
-    const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
 
-    const pendingIce = new Map();
-    let meshTimer = null, authMode = "login", usersLoaded = false, audioCtx = null, testAnalyser = null, testRaf = null, testStream = null, activeGameUnsub = null, grantUnsub = null;
-
-    const state = {
-      me: null,
-      activeTab: "rooms",
-      activeRoom: "genel",
-      sessionApprovedRooms: new Set(["genel"]),
-      rooms: { genel: { name: "Genel Masa", locked: false } },
-      users: {}, requests: {}, presence: {}, bans: {}, messages: {},
-      activeGame: null,
-      volumes: JSON.parse(localStorage.getItem("kira_vols") || "{}"),
-      soundEnabled: localStorage.getItem("kira_sound") !== "off",
-      localStream: null, screenTrack: null, micEnabled: false, camEnabled: false,
-      peers: new Map(), remoteStreams: new Map(), signalUnsub: null
-    };
-
     const el = (id) => document.getElementById(id);
-    const normUser = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
-    function playTone(freq = 520, dur = 0.08) {
-      if (!state.soundEnabled) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = freq; g.gain.value = 0.04;
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
-      } catch {}
+    const state = {
+      authMode: "login",
+      me: null,
+      users: {},
+      rooms: { oda_1: { name: "ODA 1", locked: false } },
+      activeRoom: "oda_1",
+      approvedRooms: new Set(["oda_1"]),
+      requests: {},
+      presence: {},
+      messages: {},
+      activeGame: null,
+      theme: localStorage.getItem("kira_theme") || "siyah-bej",
+      boost: Number(localStorage.getItem("kira_boost") || "1"),
+      zoomedId: null,
+      localStream: null,
+      screenStream: null,
+      micOn: false,
+      camOn: false,
+      screenOn: false,
+      peers: new Map(),
+      remoteStreams: new Map(),
+      pendingIce: new Map(),
+      signalUnsub: null,
+      gameUnsub: null,
+      grantUnsub: null
+    };
+
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botActionTimer = null;
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.body.dataset.theme = t;
+      localStorage.setItem("kira_theme", t);
+      el("themeSelect").value = t;
+    }
+    applyTheme(state.theme);
+
+    function resizeAvatar(file) {
+      return new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = c.height = 140;
+            const ctx = c.getContext("2d");
+            const m = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 140, 140);
+            resolve(c.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      });
     }
 
-    function isBannedUser(u) {
-      const k = normUser(u);
-      return Boolean(state.bans?.[clientId] || (k && state.bans?.[k]));
-    }
     function isRoomApproved(roomId) {
       if (!state.me) return false;
       if (state.me.isAdmin || !state.rooms[roomId]?.locked) return true;
-      return state.sessionApprovedRooms.has(roomId);
+      return state.approvedRooms.has(roomId);
     }
 
     function syncPresence() {
@@ -298,122 +395,61 @@
       set(ref(db, `presence/${clientId}`), {
         cid: clientId,
         username: state.me.username,
-        nick: u?.displayName || state.me.username,
-        avatar: u?.avatar || "",
-        isAdmin: Boolean(u?.isAdmin),
+        nick: u.displayName || state.me.username,
+        avatar: u.avatar || "",
+        isAdmin: Boolean(u.isAdmin),
         room: state.activeRoom,
         approved: isRoomApproved(state.activeRoom),
+        screenOn: state.screenOn,
+        camOn: state.camOn,
         updatedAt: Date.now()
       });
     }
 
-    async function resetPeer(remoteCid) {
-      const old = state.peers.get(remoteCid);
-      if (old) { old.onicecandidate = null; old.ontrack = null; old.onconnectionstatechange = null; old.close(); state.peers.delete(remoteCid); }
-      pendingIce.delete(remoteCid);
-      state.remoteStreams.delete(remoteCid);
-    }
-    function closeAllPeers() {
-      for (const [cid] of state.peers) resetPeer(cid);
-      el("remoteVideos").innerHTML = "";
+    async function resetPeer(cid) {
+      const pc = state.peers.get(cid);
+      if (pc) { pc.close(); state.peers.delete(cid); }
+      state.pendingIce.delete(cid);
+      state.remoteStreams.delete(cid);
+      boostGainMap.delete(cid);
     }
 
-    async function ensureLocalStream() {
-      if (state.localStream) return state.localStream;
-      state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-      state.localStream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
-      state.localStream.getVideoTracks().forEach((t) => { t.enabled = state.camEnabled; });
-      el("localVideo").srcObject = state.localStream;
-      startMicMeter(state.localStream);
-      return state.localStream;
-    }
-
-    function startMicMeter(stream) {
+    function attachBoostToStream(cid, stream) {
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const src = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        const loop = () => {
-          analyser.getByteFrequencyData(data);
-          const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          el("micMeter").style.width = Math.min(100, Math.round((avg / 128) * 100)) + "%";
-          requestAnimationFrame(loop);
-        };
-        loop();
+        const gain = audioCtx.createGain();
+        gain.gain.value = state.boost;
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        boostGainMap.set(cid, gain);
       } catch {}
     }
 
-    function applyVolume(cid, val) {
-      const v = Math.max(0, Math.min(1, Number(val)));
-      state.volumes[cid] = v;
-      localStorage.setItem("kira_vols", JSON.stringify(state.volumes));
-      const vid = document.getElementById(`vid_${cid}`);
-      if (vid) { vid.volume = v; vid.muted = v === 0; }
+    function updateBoostAll() {
+      localStorage.setItem("kira_boost", String(state.boost));
+      for (const [, g] of boostGainMap) g.gain.value = state.boost;
     }
 
-    function renderRemoteVideos() {
-      const container = el("remoteVideos");
-      const entries = Object.entries(state.presence || {}).filter(
-        ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
-      );
-      container.innerHTML = entries.map(([cid, p]) => {
-        const vol = state.volumes[cid] ?? 1;
-        return `
-          <div class="tile" id="tile_${esc(cid)}">
-            <div class="row" style="justify-content:space-between;">
-              <span class="meta">${esc(p.nick)} ${p.isAdmin ? "• Yönetici" : ""} <span id="ice_${esc(cid)}"></span></span>
-              <button class="secondary small" onclick="window.__toggleMutePeer('${esc(cid)}')">${vol === 0 ? "Sesi Aç" : "Sustur"}</button>
-            </div>
-            <video id="vid_${esc(cid)}" autoplay playsinline></video>
-            <div class="row">
-              <span class="meta">Ses</span>
-              <input type="range" min="0" max="100" value="${Math.round(vol * 100)}" oninput="window.__setPeerVol('${esc(cid)}', this.value)" />
-            </div>
-          </div>`;
-      }).join("");
-      for (const [cid, stream] of state.remoteStreams) {
-        const vid = document.getElementById(`vid_${cid}`);
-        if (vid) {
-          if (vid.srcObject !== stream) { vid.srcObject = stream; vid.play?.().catch(() => {}); }
-          const v = state.volumes[cid] ?? 1;
-          vid.volume = v; vid.muted = v === 0;
-        }
-      }
-    }
-
-    window.__setPeerVol = (cid, pct) => applyVolume(cid, Number(pct) / 100);
-    window.__toggleMutePeer = (cid) => {
-      const cur = state.volumes[cid] ?? 1;
-      applyVolume(cid, cur === 0 ? 1 : 0);
-      renderRemoteVideos();
-    };
-
-    async function createPeer(remoteCid, isInitiator) {
+    async function createPeer(remoteCid, isInit) {
       await resetPeer(remoteCid);
       const pc = new RTCPeerConnection(rtcConfig);
       state.peers.set(remoteCid, pc);
-      const remoteStream = new MediaStream();
-      state.remoteStreams.set(remoteCid, remoteStream);
-      if (state.localStream) state.localStream.getTracks().forEach((t) => pc.addTrack(t, state.localStream));
+      const stream = new MediaStream();
+      state.remoteStreams.set(remoteCid, stream);
+
+      const activeLocal = state.screenStream || state.localStream;
+      if (activeLocal) activeLocal.getTracks().forEach((t) => pc.addTrack(t, activeLocal));
 
       pc.ontrack = (ev) => {
-        if (ev.streams?.[0]) ev.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
-        else if (ev.track) remoteStream.addTrack(ev.track);
-        const vid = document.getElementById(`vid_${remoteCid}`);
-        if (vid) { vid.srcObject = remoteStream; vid.play?.().catch(() => {}); const v = state.volumes[remoteCid] ?? 1; vid.volume = v; vid.muted = v === 0; }
+        (ev.streams?.[0]?.getTracks() || (ev.track ? [ev.track] : [])).forEach((t) => stream.addTrack(t));
+        attachBoostToStream(remoteCid, stream);
+        renderStage();
       };
       pc.onicecandidate = (ev) => {
         if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() });
       };
-      pc.onconnectionstatechange = () => {
-        const b = document.getElementById(`ice_${remoteCid}`);
-        if (b) b.textContent = `(${pc.connectionState})`;
-        if (pc.connectionState === "failed") resetPeer(remoteCid).then(() => scheduleMeshSync());
-      };
-      if (isInitiator) {
+      if (isInit) {
         const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
         await pc.setLocalDescription(offer);
         await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
@@ -421,47 +457,46 @@
       return pc;
     }
 
-    async function renegotiateAll() {
-      for (const [remoteCid, pc] of state.peers.entries()) {
-        if (clientId < remoteCid && pc.signalingState === "stable") {
+    async function renegotiate() {
+      const activeLocal = state.screenStream || state.localStream;
+      for (const [cid, pc] of state.peers) {
+        const senders = pc.getSenders();
+        for (const s of senders) pc.removeTrack(s);
+        if (activeLocal) activeLocal.getTracks().forEach((t) => pc.addTrack(t, activeLocal));
+        if (clientId < cid && pc.signalingState === "stable") {
           const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
           await pc.setLocalDescription(offer);
-          await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
+          await push(ref(db, `signals/${state.activeRoom}/${cid}`), { from: clientId, type: "offer", sdp: offer });
         }
       }
     }
 
-    function scheduleMeshSync() {
+    function scheduleMesh() {
       clearTimeout(meshTimer);
       meshTimer = setTimeout(async () => {
         if (!state.me || !isRoomApproved(state.activeRoom)) return;
-        const peersInRoom = Object.entries(state.presence || {}).filter(
-          ([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p?.approved || p?.isAdmin)
-        );
-        const ids = new Set(peersInRoom.map(([cid]) => cid));
-        for (const [cid] of [...state.peers.entries()]) if (!ids.has(cid)) await resetPeer(cid);
-        renderRemoteVideos();
-        for (const [remoteCid] of peersInRoom) {
-          if (clientId < remoteCid && !state.peers.has(remoteCid)) await createPeer(remoteCid, true);
-        }
+        const peers = Object.entries(state.presence || {}).filter(([cid, p]) => cid !== clientId && p?.room === state.activeRoom && (p.approved || p.isAdmin));
+        const ids = new Set(peers.map(([cid]) => cid));
+        for (const [cid] of [...state.peers.keys()]) if (!ids.has(cid)) await resetPeer(cid);
+        for (const [cid] of peers) if (clientId < cid && !state.peers.has(cid)) await createPeer(cid, true);
+        renderStage();
       }, 250);
     }
 
-    function bindRoomListeners() {
+    function bindRoom() {
       if (state.signalUnsub) state.signalUnsub();
-      if (activeGameUnsub) activeGameUnsub();
-      if (grantUnsub) grantUnsub();
+      if (state.gameUnsub) state.gameUnsub();
+      if (state.grantUnsub) state.grantUnsub();
 
-      const sigRef = ref(db, `signals/${state.activeRoom}/${clientId}`);
-      state.signalUnsub = onChildAdded(sigRef, async (snap) => {
+      state.signalUnsub = onChildAdded(ref(db, `signals/${state.activeRoom}/${clientId}`), async (snap) => {
         const msg = snap.val();
         if (!msg?.from) return;
         remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`));
         if (msg.type === "offer") {
           const pc = await createPeer(msg.from, false);
           await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          for (const c of (pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-          pendingIce.delete(msg.from);
+          for (const c of (state.pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          state.pendingIce.delete(msg.from);
           const ans = await pc.createAnswer();
           await pc.setLocalDescription(ans);
           await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), { from: clientId, type: "answer", sdp: ans });
@@ -469,77 +504,138 @@
           const pc = state.peers.get(msg.from);
           if (pc?.signalingState === "have-local-offer") {
             await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-            for (const c of (pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-            pendingIce.delete(msg.from);
+            for (const c of (state.pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+            state.pendingIce.delete(msg.from);
           }
         } else if (msg.type === "ice" && msg.candidate) {
           const pc = state.peers.get(msg.from);
           if (pc?.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
-          else { const arr = pendingIce.get(msg.from) || []; arr.push(msg.candidate); pendingIce.set(msg.from, arr); }
+          else { const a = state.pendingIce.get(msg.from) || []; a.push(msg.candidate); state.pendingIce.set(msg.from, a); }
         }
       });
 
-      grantUnsub = onValue(ref(db, `roomGrants/${state.activeRoom}/${clientId}`), (s) => {
+      state.grantUnsub = onValue(ref(db, `roomGrants/${state.activeRoom}/${clientId}`), (s) => {
         if (s.val()) {
-          state.sessionApprovedRooms.add(state.activeRoom);
+          state.approvedRooms.add(state.activeRoom);
           remove(ref(db, `roomGrants/${state.activeRoom}/${clientId}`));
-          syncPresence();
-          renderAll();
-          scheduleMeshSync();
+          syncPresence(); renderAll(); scheduleMesh();
         }
       });
 
-      activeGameUnsub = onValue(ref(db, `games/${state.activeRoom}/active`), (snap) => {
-        state.activeGame = snap.val() || null;
-        renderGamePanel();
-        maybeRunBotTurn();
+      state.gameUnsub = onValue(ref(db, `games/${state.activeRoom}/active`), (s) => {
+        state.activeGame = s.val() || null;
+        renderStage();
+        maybeRunBotAction();
       });
     }
 
-    function setAvatarImg(imgEl, src, fallbackText) {
-      if (src) { imgEl.src = src; imgEl.style.objectFit = "cover"; }
-      else { imgEl.removeAttribute("src"); imgEl.alt = fallbackText || "?"; }
+    async function ensureLocal() {
+      if (state.localStream) return state.localStream;
+      state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      state.localStream.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+      state.localStream.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
+      return state.localStream;
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      el("roomView").classList.toggle("hidden", tab !== "rooms");
-      el("settingsView").classList.toggle("hidden", tab !== "settings");
-      el("adminView").classList.toggle("hidden", tab !== "admin");
-      el("navRoomsBtn").className = tab === "rooms" ? "ok" : "secondary";
-      el("navSettingsBtn").className = tab === "settings" ? "ok" : "secondary";
-      el("navAdminBtn").className = tab === "admin" ? "ok" : "secondary";
+    el("micBtn").onclick = async () => {
+      const s = await ensureLocal();
+      state.micOn = !state.micOn;
+      s.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+    };
+
+    el("camBtn").onclick = async () => {
+      const s = await ensureLocal();
+      state.camOn = !state.camOn;
+      s.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
+      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+    };
+
+    async function startScreenShareNow() {
+      if (state.activeGame) await remove(ref(db, `games/${state.activeRoom}/active`));
+      const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      state.screenStream = scr;
+      state.screenOn = true;
+      scr.getVideoTracks()[0].onended = stopScreenShareNow;
+      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
     }
 
-    // Batak Game
-    function createDeck() {
-      const deck = [];
-      for (const s of SUITS) for (const r of RANKS) deck.push({ s, r, id: `${r}${s}` });
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+    async function stopScreenShareNow() {
+      if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
+      state.screenOn = false;
+      await renegotiate(); syncPresence(); renderTopBar(); renderStage();
+    }
+
+    el("screenBtn").onclick = async () => {
+      if (state.screenOn) return stopScreenShareNow();
+      if (state.activeGame) {
+        el("confirmShareModal").classList.remove("hidden");
+        return;
       }
-      return deck;
+      await startScreenShareNow();
+    };
+    el("stopScreenBtn").onclick = stopScreenShareNow;
+    el("cancelShareBtn").onclick = () => el("confirmShareModal").classList.add("hidden");
+    el("confirmShareBtn").onclick = async () => {
+      el("confirmShareModal").classList.add("hidden");
+      await startScreenShareNow();
+    };
+
+    // Batak
+    function createDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of RANKS) d.push({ s, r, id: `${r}${s}` });
+      for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+      return d;
     }
 
-    function dealBatakRound(seats, roundNo, targetScore, prevScores = [0, 0, 0, 0]) {
+    function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = null) {
+      const diff = difficulty || el("batakDifficultySelect")?.value || "medium";
+      const botWinTarget = DIFFICULTY_BOT_WIN[diff] ?? 0.70;
+      const botFavored = Math.random() < botWinTarget;
+
       const deck = createDeck();
-      const hands = [0, 1, 2, 3].map((i) => deck.slice(i * 13, (i + 1) * 13));
-      const trump = SUITS[roundNo % 4];
-      const bids = hands.map((h) => Math.max(2, Math.min(6, h.filter((c) => c.s === trump || c.r >= 13).length || 3)));
+      const strongCards = [];
+      const normalCards = [];
+      for (const c of deck) {
+        if (c.r >= 11) strongCards.push(c);
+        else normalCards.push(c);
+      }
+
+      const hands = [[], [], [], []];
+      const humanSeats = seats.map((s, i) => (s.type === "human" ? i : -1)).filter((i) => i >= 0);
+      const botSeats = seats.map((s, i) => (s.type === "bot" ? i : -1)).filter((i) => i >= 0);
+      const favoredSeats = botFavored ? (botSeats.length ? botSeats : [1,2,3]) : (humanSeats.length ? humanSeats : [0]);
+
+      let idx = 0;
+      for (const c of strongCards) {
+        const targetList = idx < Math.floor(strongCards.length * 0.65) ? favoredSeats : [0,1,2,3];
+        const seat = targetList.find((s) => hands[s].length < 13) ?? targetList[idx % targetList.length];
+        if (hands[seat].length < 13) hands[seat].push(c);
+        else normalCards.push(c);
+        idx++;
+      }
+      for (const c of normalCards) {
+        const seat = hands.findIndex((h) => h.length < 13);
+        if (seat >= 0) hands[seat].push(c);
+      }
+
       return {
         type: "batak",
-        status: "playing",
-        round: roundNo,
-        maxRounds: Number(el("gameRoundsSelect")?.value || 9),
-        targetScore: Number(el("gameTargetSelect")?.value || targetScore || 101),
-        trump,
-        turn: (roundNo - 1) % 4,
+        phase: "bidding",
+        difficulty: diff,
+        round,
+        maxRounds,
+        bidTurn: 0,
+        bids: [null,null,null,null],
+        highestBid: 0,
+        bidWinner: null,
+        trump: null,
+        turn: 0,
         leadSuit: null,
         trick: [],
-        tricksWon: [0, 0, 0, 0],
-        scores: prevScores,
-        bids,
+        tricksWon: [0,0,0,0],
+        scores,
         hands,
         seats,
         winner: null,
@@ -547,515 +643,532 @@
       };
     }
 
-    function mySeatIndex() {
+    function evaluateHandPower(hand) {
+      const bySuit = { "♠": 0, "♥": 0, "♦": 0, "♣": 0 };
+      let highCards = 0;
+      for (const c of hand) {
+        bySuit[c.s] = (bySuit[c.s] || 0) + (c.r >= 11 ? 1.4 : 0.7);
+        if (c.r >= 13) highCards += 1;
+      }
+      const bestSuit = Object.entries(bySuit).sort((a, b) => b[1] - a[1])[0][0];
+      const estBid = Math.round(bySuit[bestSuit] + highCards * 0.5);
+      return { bestSuit, estBid };
+    }
+
+    function chooseBotCard(g, seatIdx) {
+      const hand = g.hands[seatIdx] || [];
+      if (!hand.length) return null;
+      const followLead = g.leadSuit ? hand.filter((c) => c.s === g.leadSuit) : [];
+      const trumps = g.trump ? hand.filter((c) => c.s === g.trump) : [];
+      const legal = followLead.length ? followLead : (g.leadSuit && trumps.length ? trumps : hand);
+
+      if (g.difficulty === "easy") {
+        return [...legal].sort((a, b) => a.r - b.r)[Math.floor(Math.random() * Math.min(3, legal.length))];
+      }
+      const cardPower = (c) => (c.s === g.trump ? 100 + c.r : c.s === g.leadSuit ? c.r : c.r - 20);
+      const currentBest = g.trick.length ? Math.max(...g.trick.map((t) => cardPower(t.card))) : -99;
+      const winningCards = legal.filter((c) => cardPower(c) > currentBest).sort((a, b) => cardPower(a) - cardPower(b));
+      if (winningCards.length) {
+        return g.difficulty === "hard" || Math.random() < 0.7 ? winningCards[0] : legal[0];
+      }
+      return [...legal].sort((a, b) => a.r - b.r)[0];
+    }
+
+    function mySeatIdx() {
       if (!state.me || !state.activeGame?.seats) return -1;
       return state.activeGame.seats.findIndex((s) => s.type === "human" && s.username === state.me.username);
     }
 
-    async function startGame(gameId) {
-      if (state.activeGame && state.activeGame.status === "playing") {
-        alert("Bu odada zaten aktif bir oyun var. Bitmeden yeni oyun açılamaz.");
-        return;
-      }
-      if (gameId !== "batak") return;
-      const meNick = state.users[state.me.username]?.displayName || state.me.username;
-      const seats = [
-        { type: "human", username: state.me.username, name: meNick },
-        { type: "bot", username: "bot_1", name: "Bot Ahmet" },
-        { type: "bot", username: "bot_2", name: "Bot Mehmet" },
-        { type: "bot", username: "bot_3", name: "Bot Ayşe" }
-      ];
-      await set(ref(db, `games/${state.activeRoom}/active`), dealBatakRound(seats, 1, Number(el("gameTargetSelect").value)));
+    function maybeRunBotAction() {
+      clearTimeout(botActionTimer);
+      const g = state.activeGame;
+      if (!g || g.phase === "finished" || !state.me) return;
+      const mySeat = mySeatIdx();
+      const firstHuman = g.seats.findIndex((s) => s.type === "human");
+      if (mySeat !== firstHuman && !state.me.isAdmin) return;
+
+      botActionTimer = setTimeout(async () => {
+        const cur = state.activeGame;
+        if (!cur || cur.phase === "finished") return;
+
+        if (cur.phase === "bidding") {
+          const seat = cur.seats[cur.bidTurn];
+          if (seat?.type !== "bot") return;
+          const { estBid } = evaluateHandPower(cur.hands[cur.bidTurn] || []);
+          const minBid = Math.max(5, (cur.highestBid || 0) + 1);
+          const maxCap = cur.difficulty === "hard" ? 11 : cur.difficulty === "medium" ? 8 : 6;
+          const bids = [...cur.bids];
+          let highestBid = cur.highestBid, bidWinner = cur.bidWinner;
+
+          if (estBid >= minBid && estBid <= maxCap && minBid <= 11) {
+            const chosen = Math.min(11, Math.max(minBid, estBid));
+            bids[cur.bidTurn] = chosen; highestBid = chosen; bidWinner = cur.bidTurn;
+          } else {
+            bids[cur.bidTurn] = 0;
+          }
+
+          const nextTurn = cur.bidTurn + 1;
+          if (nextTurn < 4) {
+            await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, bidTurn: nextTurn });
+          } else {
+            if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
+            await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+          }
+          return;
+        }
+
+        if (cur.phase === "trump") {
+          if (cur.seats[cur.bidWinner]?.type !== "bot") return;
+          const { bestSuit } = evaluateHandPower(cur.hands[cur.bidWinner] || []);
+          await update(ref(db, `games/${state.activeRoom}/active`), { trump: bestSuit, phase: "playing", turn: cur.bidWinner });
+          return;
+        }
+
+        if (cur.phase === "playing") {
+          if (cur.seats[cur.turn]?.type !== "bot") return;
+          const pick = chooseBotCard(cur, cur.turn);
+          if (!pick) return;
+          const hands = cur.hands.map((h) => [...h]);
+          const idx = hands[cur.turn].findIndex((c) => c.id === pick.id);
+          if (idx === -1) return;
+          const card = hands[cur.turn].splice(idx, 1)[0];
+          const leadSuit = cur.trick.length === 0 ? card.s : cur.leadSuit;
+          const trick = [...cur.trick, { seat: cur.turn, card }];
+          let tricksWon = [...cur.tricksWon], scores = [...cur.scores], nextTurn = (cur.turn + 1) % 4, nextTrick = trick, nextLead = leadSuit;
+
+          if (trick.length === 4) {
+            const scoreCard = (e) => (e.card.s === cur.trump ? 100 + e.card.r : e.card.s === leadSuit ? e.card.r : e.card.r - 20);
+            const win = trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
+            tricksWon[win.seat] += 1;
+            nextTurn = win.seat; nextTrick = []; nextLead = null;
+
+            if (hands[0].length === 0) {
+              scores = scores.map((sc, i) => sc + (tricksWon[i] >= (cur.bids[i] || 4) ? tricksWon[i] * 10 : -(cur.bids[i] || 4) * 10));
+              if (cur.round >= cur.maxRounds) {
+                const maxSc = Math.max(...scores);
+                await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
+                return;
+              }
+              await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(cur.seats, cur.maxRounds, cur.round + 1, scores, cur.difficulty));
+              return;
+            }
+          }
+          await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+        }
+      }, 650);
     }
+
+    el("playMenuBtn").onclick = () => el("playMenu").classList.toggle("hidden");
+    el("playMenu").querySelector('[data-game="batak"]').onclick = async () => {
+      el("playMenu").classList.add("hidden");
+      if (state.activeGame) return alert("Bu odada zaten aktif oyun var.");
+      const u = state.users[state.me.username] || state.me;
+      const seats = [
+        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: null },
+        { type: "bot", username: "bot_1", name: "Bot 1", botFallback: "Bot 1" },
+        { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
+        { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" }
+      ];
+      await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value));
+    };
+
+    el("newGameBtn").onclick = async () => {
+      if (!state.activeGame) return;
+      await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value));
+    };
+    el("endGameBtn").onclick = () => remove(ref(db, `games/${state.activeRoom}/active`));
 
     window.__takeSeat = async (idx) => {
       const g = state.activeGame;
-      if (!g || !state.me) return;
+      if (!g || mySeatIdx() !== -1 || g.seats[idx].type !== "bot") return;
       const seats = g.seats.map((s) => ({ ...s }));
-      if (seats.some((s) => s.type === "human" && s.username === state.me.username)) return;
-      const meNick = state.users[state.me.username]?.displayName || state.me.username;
-      seats[idx] = { type: "human", username: state.me.username, name: meNick };
-      await update(ref(db, `games/${state.activeRoom}/active`), { seats, updatedAt: Date.now() });
+      const u = state.users[state.me.username] || state.me;
+      seats[idx] = { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: seats[idx].botFallback || `Bot ${idx}` };
+      await update(ref(db, `games/${state.activeRoom}/active`), { seats });
     };
 
-    async function playCardAtSeat(seatIdx, cardId) {
+    window.__leaveSeat = async (idx) => {
       const g = state.activeGame;
-      if (!g || g.status !== "playing" || g.turn !== seatIdx) return;
-      const hands = g.hands.map((h) => [...h]);
-      const cIdx = hands[seatIdx].findIndex((c) => c.id === cardId);
-      if (cIdx === -1) return;
-      const card = hands[seatIdx].splice(cIdx, 1)[0];
+      if (!g || mySeatIdx() !== idx) return;
+      const seats = g.seats.map((s) => ({ ...s }));
+      const botName = seats[idx].botFallback || `Bot ${idx}`;
+      seats[idx] = { type: "bot", username: `bot_${idx}`, name: botName, botFallback: botName };
+      await update(ref(db, `games/${state.activeRoom}/active`), { seats });
+    };
 
+    window.__submitBid = async (val) => {
+      const g = state.activeGame;
+      if (!g || g.phase !== "bidding" || mySeatIdx() !== g.bidTurn) return;
+      const bids = [...g.bids];
+      let highestBid = g.highestBid, bidWinner = g.bidWinner;
+      if (val === "pass") bids[g.bidTurn] = 0;
+      else { const num = Number(val); bids[g.bidTurn] = num; highestBid = num; bidWinner = g.bidTurn; }
+      const nextTurn = g.bidTurn + 1;
+      if (nextTurn < 4) await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, bidTurn: nextTurn });
+      else {
+        if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
+        await update(ref(db, `games/${state.activeRoom}/active`), { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+      }
+    };
+
+    window.__pickTrump = async (suit) => {
+      const g = state.activeGame;
+      if (!g || g.phase !== "trump" || mySeatIdx() !== g.bidWinner) return;
+      await update(ref(db, `games/${state.activeRoom}/active`), { trump: suit, phase: "playing", turn: g.bidWinner });
+    };
+
+    window.__playCard = async (cardId) => {
+      const g = state.activeGame;
+      const seat = mySeatIdx();
+      if (!g || g.phase !== "playing" || g.turn !== seat) return;
+      const hands = g.hands.map((h) => [...h]);
+      const idx = hands[seat].findIndex((c) => c.id === cardId);
+      if (idx === -1) return;
+      const card = hands[seat].splice(idx, 1)[0];
       const leadSuit = g.trick.length === 0 ? card.s : g.leadSuit;
-      const trick = [...(g.trick || []), { seat: seatIdx, card }];
-      let tricksWon = [...(g.tricksWon || [0, 0, 0, 0])];
-      let scores = [...(g.scores || [0, 0, 0, 0])];
-      let nextTurn = (seatIdx + 1) % 4;
-      let round = g.round;
-      let status = g.status;
-      let winner = null;
-      let nextTrick = trick;
-      let nextLead = leadSuit;
+      const trick = [...g.trick, { seat, card }];
+      let tricksWon = [...g.tricksWon], scores = [...g.scores], nextTurn = (seat + 1) % 4, nextTrick = trick, nextLead = leadSuit;
 
       if (trick.length === 4) {
-        const rankCard = (entry) => (entry.card.s === g.trump ? 100 + entry.card.r : entry.card.s === leadSuit ? entry.card.r : entry.card.r - 20);
-        const winEntry = trick.reduce((best, cur) => (rankCard(cur) > rankCard(best) ? cur : best));
-        tricksWon[winEntry.seat] += 1;
-        nextTurn = winEntry.seat;
-        nextTrick = [];
-        nextLead = null;
-
+        const scoreCard = (e) => (e.card.s === g.trump ? 100 + e.card.r : e.card.s === leadSuit ? e.card.r : e.card.r - 20);
+        const win = trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
+        tricksWon[win.seat] += 1;
+        nextTurn = win.seat; nextTrick = []; nextLead = null;
         if (hands[0].length === 0) {
-          scores = scores.map((sc, i) => sc + (tricksWon[i] >= g.bids[i] ? tricksWon[i] * 10 : -g.bids[i] * 10));
-          const topScore = Math.max(...scores);
-          if (round >= g.maxRounds || topScore >= g.targetScore) {
-            status = "finished";
-            winner = scores.indexOf(topScore);
-          } else {
-            const fresh = dealBatakRound(g.seats, round + 1, g.targetScore, scores);
-            await set(ref(db, `games/${state.activeRoom}/active`), fresh);
+          scores = scores.map((sc, i) => sc + (tricksWon[i] >= (g.bids[i] || 4) ? tricksWon[i] * 10 : -(g.bids[i] || 4) * 10));
+          if (g.round >= g.maxRounds) {
+            const maxSc = Math.max(...scores);
+            await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
             return;
           }
+          await set(ref(db, `games/${state.activeRoom}/active`), dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty));
+          return;
         }
       }
+      await update(ref(db, `games/${state.activeRoom}/active`), { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+    };
 
-      await update(ref(db, `games/${state.activeRoom}/active`), {
-        hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores,
-        turn: nextTurn, round, status, winner, updatedAt: Date.now()
-      });
+    window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
+
+    function renderStage() {
+      const g = state.activeGame;
+      const sharers = Object.entries(state.presence || {}).filter(([cid, p]) => p?.room === state.activeRoom && p.screenOn);
+      const hasGame = Boolean(g) && !state.screenOn;
+
+      el("gameBoard").classList.toggle("hidden", !hasGame);
+      el("mediaGrid").classList.toggle("hidden", hasGame);
+      el("stopScreenBtn").classList.toggle("hidden", !state.screenOn);
+      el("stageModeLabel").textContent = state.screenOn || sharers.length
+        ? ` • Ekran Paylaşımı (${sharers.length || 1})`
+        : hasGame ? ` • Batak (El ${g.round}/${g.maxRounds})` : " • Görüntülü Alan";
+
+      if (hasGame) { renderBatak(g); return; }
+
+      const tiles = [];
+      if (state.localStream && (state.camOn || state.screenOn)) {
+        tiles.push({ id: "local", name: "Sen", stream: state.screenStream || state.localStream, muted: true });
+      }
+      for (const [cid, stream] of state.remoteStreams) {
+        const p = state.presence?.[cid];
+        if (p?.room === state.activeRoom) tiles.push({ id: cid, name: p.nick || cid, stream, muted: false });
+      }
+
+      const count = Math.max(1, tiles.length);
+      const cols = count === 1 ? 1 : count === 2 ? 2 : Math.ceil(Math.sqrt(count));
+      el("mediaGrid").style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+      el("mediaGrid").innerHTML = tiles.map((t) => `
+        <div class="media-tile ${state.zoomedId === t.id ? "zoomed" : ""}">
+          <video id="v_${esc(t.id)}" autoplay playsinline ${t.muted ? "muted" : ""}></video>
+          <div class="tile-bar">
+            <span>${esc(t.name)}</span>
+            <button type="button" class="secondary small" onclick="window.__toggleZoom('${esc(t.id)}')">${state.zoomedId === t.id ? "Küçült" : "Büyüt"}</button>
+          </div>
+        </div>
+      `).join("") || `<div class="meta" style="padding:16px;">Ortada aktif görüntü yok. Kamera veya Ekran Paylaş açabilirsin.</div>`;
+
+      for (const t of tiles) {
+        const v = document.getElementById(`v_${t.id}`);
+        if (v && v.srcObject !== t.stream) v.srcObject = t.stream;
+      }
     }
 
-    function maybeRunBotTurn() {
-      const g = state.activeGame;
-      if (!g || g.status !== "playing") return;
-      const seat = g.seats?.[g.turn];
-      if (seat?.type !== "bot") return;
-      const leaderIdx = g.seats.findIndex((s) => s.type === "human");
-      if (leaderIdx !== mySeatIndex() && !state.me?.isAdmin) return;
-      setTimeout(() => {
-        const cur = state.activeGame;
-        if (!cur || cur.status !== "playing" || cur.seats[cur.turn]?.type !== "bot") return;
-        const hand = cur.hands[cur.turn] || [];
-        const legal = cur.leadSuit && hand.some((c) => c.s === cur.leadSuit) ? hand.filter((c) => c.s === cur.leadSuit) : hand;
-        const pick = legal[0] || hand[0];
-        if (pick) playCardAtSeat(cur.turn, pick.id);
-      }, 550);
-    }
-
-    function renderGamePanel() {
-      const g = state.activeGame;
-      el("gamePanel").classList.toggle("hidden", !g);
-      if (!g) return;
-      const myIdx = mySeatIndex();
-      el("gameMeta").textContent = ` • El ${g.round}/${g.maxRounds} • Hedef ${g.targetScore} • Koz: ${g.trump} • ${myIdx === -1 ? "İzleyici Modu" : `Koltuk ${myIdx + 1}`}`;
+    function renderBatak(g) {
+      const mySeat = mySeatIdx();
+      el("gameStatusText").textContent = ` • Mod: ${g.difficulty || "medium"} • Aşama: ${g.phase} • İhale: ${g.highestBid || 4} • Koz: ${g.trump || "-"}`;
       el("seatsGrid").innerHTML = g.seats.map((s, i) => `
-        <div class="seat">
+        <div class="seat-card">
           <div class="row" style="justify-content:space-between;">
-            <strong>${esc(s.name)} ${g.turn === i && g.status === "playing" ? "🎯" : ""}</strong>
-            <span class="badge">${(g.scores?.[i] ?? 0)}p • ${g.tricksWon?.[i] ?? 0}/${g.bids?.[i] ?? 0}</span>
+            <strong>${esc(s.name)} ${g.phase === "playing" && g.turn === i ? "🎯" : ""}</strong>
+            <span class="meta">Puan: ${g.scores[i] || 0} | İhale: ${g.bids[i] ?? "-"} | El: ${g.tricksWon[i] || 0}</span>
           </div>
           <div class="row">
-            ${s.type === "bot" && myIdx === -1 ? `<button type="button" class="ok small" onclick="window.__takeSeat(${i})">Bu Koltuğa Katıl</button>` : `<span class="meta">${s.type === "bot" ? "Bot" : "Oyuncu"}</span>`}
+            ${s.type === "bot" && mySeat === -1 ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Yerini Al</button>` : ""}
+            ${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Masadan Kalk (Bota Bırak)</button>` : ""}
           </div>
         </div>
       `).join("");
-      el("trickArea").textContent = g.status === "finished"
+
+      const isMyBid = g.phase === "bidding" && mySeat === g.bidTurn;
+      el("bidControls").classList.toggle("hidden", !isMyBid);
+      if (isMyBid) {
+        const minBid = Math.max(5, (g.highestBid || 0) + 1);
+        el("bidControls").innerHTML = `<button type="button" class="secondary small" onclick="window.__submitBid('pass')">Pas</button>` +
+          BID_OPTIONS.filter((n) => n >= minBid).map((n) => `<button type="button" class="small" onclick="window.__submitBid(${n})">${n}</button>`).join("");
+      }
+
+      const isMyTrump = g.phase === "trump" && mySeat === g.bidWinner;
+      el("trumpControls").classList.toggle("hidden", !isMyTrump);
+      if (isMyTrump) {
+        el("trumpControls").innerHTML = `<span class="meta">Koz Seç:</span>` +
+          SUITS.map((s) => `<button type="button" class="small" onclick="window.__pickTrump('${s}')">${s}</button>`).join("");
+      }
+
+      el("trickInfo").textContent = g.phase === "finished"
         ? `Oyun bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}`
-        : `Ortadaki kartlar: ${(g.trick || []).map((t) => `${g.seats[t.seat]?.name}: ${t.card.id}`).join(" | ") || "Henüz kart atılmadı"}`;
-      const hand = myIdx >= 0 ? (g.hands?.[myIdx] || []) : [];
-      el("myHandArea").innerHTML = hand.map((c) => `
-        <button type="button" class="card-btn" ${g.turn === myIdx && g.status === "playing" ? "" : "disabled"} onclick="window.__playMyCard('${c.id}')">${c.id}</button>
+        : `Ortadaki kartlar: ${g.trick.map((t) => `${g.seats[t.seat].name}: ${t.card.id}`).join(" | ") || "Yok"}`;
+
+      const hand = mySeat >= 0 ? (g.hands[mySeat] || []) : [];
+      el("myHand").innerHTML = hand.map((c) => `
+        <button type="button" class="card-btn" ${g.phase === "playing" && g.turn === mySeat ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${c.id}</button>
       `).join("");
     }
 
-    window.__playMyCard = (cardId) => playCardAtSeat(mySeatIndex(), cardId);
-    el("playMenuBtn").onclick = () => el("playMenuList").classList.toggle("hidden");
-    el("playMenuList").querySelectorAll("[data-game]").forEach((btn) => {
-      btn.onclick = () => { el("playMenuList").classList.add("hidden"); startGame(btn.dataset.game); };
-    });
-    el("restartGameBtn").onclick = async () => {
-      if (!state.activeGame) return;
-      await set(ref(db, `games/${state.activeRoom}/active`), dealBatakRound(state.activeGame.seats, 1, Number(el("gameTargetSelect").value)));
-    };
-    el("closeGameBtn").onclick = () => remove(ref(db, `games/${state.activeRoom}/active`));
+    function renderTopBar() {
+      if (!state.me) return;
+      const u = state.users[state.me.username] || state.me;
+      el("meNick").textContent = u.displayName || state.me.username;
+      el("meMeta").textContent = `@${state.me.username} ${u.isAdmin ? "• Yönetici" : ""}`;
+      if (u.avatar) el("meAvatar").src = u.avatar;
+      el("micBtn").textContent = `Mikrofon: ${state.micOn ? "Açık" : "Kapalı"}`;
+      el("camBtn").textContent = `Kamera: ${state.camOn ? "Açık" : "Kapalı"}`;
+      el("screenBtn").textContent = `Ekran Paylaş: ${state.screenOn ? "Açık" : "Kapalı"}`;
+    }
 
     function renderAll() {
       if (!state.me) return;
-      const u = state.users[state.me.username];
-      if (usersLoaded && !u) { alert("Hesabın bulunamadı."); logout(); return; }
-      if (isBannedUser(state.me.username)) { alert("Hesabın yasaklandı."); logout(); return; }
-      const activeUser = u || state.me;
-      state.me.isAdmin = Boolean(activeUser.isAdmin);
+      const u = state.users[state.me.username] || state.me;
+      state.me.isAdmin = Boolean(u.isAdmin);
+      renderTopBar();
 
-      el("meName").textContent = activeUser.displayName || state.me.username;
-      el("meRole").textContent = `@${state.me.username} • ${activeUser.isAdmin ? "Yönetici" : "Üye"}`;
-      setAvatarImg(el("meAvatar"), activeUser.avatar, (activeUser.displayName || state.me.username)[0]?.toUpperCase());
-      setAvatarImg(el("profilePreview"), activeUser.avatar, (activeUser.displayName || state.me.username)[0]?.toUpperCase());
-      if (document.activeElement !== el("displayNameInput")) el("displayNameInput").value = activeUser.displayName || state.me.username;
-      el("soundPrefSelect").value = state.soundEnabled ? "on" : "off";
-
-      el("navAdminBtn").classList.toggle("hidden", !activeUser.isAdmin);
-      el("adminRequestsBox").classList.toggle("hidden", !activeUser.isAdmin);
-      el("adminRoomCreate").classList.toggle("hidden", !activeUser.isAdmin);
-      el("memberRoomHint").classList.toggle("hidden", activeUser.isAdmin);
-      el("micBtn").textContent = `Mikrofon: ${state.micEnabled ? "Açık" : "Kapalı"}`;
-      el("camBtn").textContent = `Kamera: ${state.camEnabled ? "Açık" : "Kapalı"}`;
-
-      const roomsEntries = Object.entries(state.rooms || {});
-      if (!roomsEntries.some(([id]) => id === "genel") && activeUser.isAdmin) set(ref(db, "rooms/genel"), { name: "Genel Masa", locked: false });
-      el("roomsList").innerHTML = roomsEntries.map(([id, r]) => `
-        <div class="item">
+      const rooms = Object.entries(state.rooms || {});
+      el("roomsContainer").innerHTML = rooms.map(([id, r]) => `
+        <div class="room-item ${id === state.activeRoom ? "active" : ""}">
           <div class="row" style="justify-content:space-between;">
-            <strong>${esc(r.name)}${id === state.activeRoom ? " (aktif)" : ""}</strong>
-            <span class="badge">${r.locked ? "Tek Sefer Onaylı" : "Açık"}</span>
+            <strong>${esc(r.name)}</strong>
+            ${r.locked ? '<span class="meta">Kilitli</span>' : ""}
           </div>
-          <div class="row">
-            <button class="secondary small" onclick="window.__joinRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "Onay İste"}</button>
-            ${activeUser.isAdmin && id !== "genel" ? `<button class="secondary small" onclick="window.__toggleLock('${esc(id)}', ${!r.locked})">${r.locked ? "Aç" : "Kilitle"}</button>` : ""}
+          <div class="row" style="flex-wrap:wrap;">
+            <button type="button" class="secondary small" onclick="window.__selectRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "İstek At"}</button>
+            ${u.isAdmin ? `<button type="button" class="secondary small" onclick="window.__renameRoom('${esc(id)}')">Ad Değiştir</button>` : ""}
+            ${u.isAdmin && rooms.length > 1 ? `<button type="button" class="danger small" onclick="window.__deleteRoom('${esc(id)}')">Sil</button>` : ""}
           </div>
         </div>
       `).join("");
 
-      const roomObj = state.rooms[state.activeRoom] || { name: "Genel Masa", locked: false };
-      el("activeRoomTitle").textContent = roomObj.name;
-      el("activeRoomInfo").textContent = isRoomApproved(state.activeRoom) ? "Canlı oda aktif" : "Bu odaya her girişte yönetici onayı gerekir";
+      el("activeRoomTitle").textContent = state.rooms[state.activeRoom]?.name || "ODA 1";
+      el("clearChatBtn").classList.toggle("hidden", !u.isAdmin);
 
-      const msgs = Object.values(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      el("messagesList").innerHTML = msgs.map((m) => {
-        const mu = state.users[m.username];
-        const nick = mu?.displayName || m.nick || m.username;
-        return `
-          <div class="item">
-            <div class="row" style="justify-content:space-between;">
-              <strong>${esc(nick)} <span class="meta">@${esc(m.username || "")}</span> ${mu?.isAdmin ? '<span class="badge">Yönetici</span>' : ""}</strong>
-              <span class="meta">${new Date(m.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</span>
-            </div>
-            <div>${esc(m.text)}</div>
-          </div>`;
-      }).join("") || `<div class="meta">Henüz mesaj yok.</div>`;
+      const msgs = Object.entries(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      el("chatMessages").innerHTML = msgs.map(([k, m]) => `
+        <div class="msg">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(m.nick || m.username)}</strong>
+            ${u.isAdmin ? `<button type="button" class="danger small" onclick="window.__delMsg('${esc(k)}')">Sil</button>` : ""}
+          </div>
+          <div>${esc(m.text)}</div>
+        </div>
+      `).join("") || `<div class="meta">Mesaj yok.</div>`;
 
-      if (activeUser.isAdmin) {
+      if (u.isAdmin) {
         const reqs = Object.entries(state.requests || {});
-        el("requestsList").innerHTML = reqs.map(([key, req]) => `
-          <div class="item">
-            <div><strong>${esc(req.nick)}</strong> (@${esc(req.username)}) → ${esc(state.rooms[req.roomId]?.name || req.roomId)}</div>
+        el("requestsList").innerHTML = reqs.map(([k, r]) => `
+          <div class="room-item">
+            <span>${esc(r.nick)} → ${esc(state.rooms[r.roomId]?.name || r.roomId)}</span>
             <div class="row">
-              <button class="ok small" onclick="window.__approveReq('${esc(key)}', '${esc(req.roomId)}', '${esc(req.cid)}')">Onayla (1 kez)</button>
-              <button class="danger small" onclick="window.__denyReq('${esc(key)}')">Reddet</button>
+              <button type="button" class="small" onclick="window.__approveReq('${esc(k)}','${esc(r.roomId)}','${esc(r.cid)}')">Onayla</button>
+              <button type="button" class="danger small" onclick="window.__denyReq('${esc(k)}')">Reddet</button>
             </div>
           </div>
-        `).join("") || `<div class="meta">Bekleyen istek yok.</div>`;
-
-        el("usersAdminList").innerHTML = Object.entries(state.users || {}).map(([uname, info]) => `
-          <div class="item">
-            <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-              <div>
-                <strong>${esc(info.displayName || uname)}</strong> <span class="meta">@${esc(uname)}</span>
-                <div class="meta">Şifre: <code>${esc(info.password || "")}</code> ${info.isAdmin ? "• Yönetici" : "• Üye"}</div>
-              </div>
-              <div class="row" style="width:auto;">
-                ${uname !== state.me.username ? `
-                  <button class="secondary small" onclick="window.__toggleAdmin('${esc(uname)}', ${!info.isAdmin})">${info.isAdmin ? "Yöneticiliği Al" : "Yönetici Yap"}</button>
-                  <button class="danger small" onclick="window.__banUser('${esc(uname)}', '')">Yasakla</button>
-                ` : `<span class="badge">Sen</span>`}
-              </div>
-            </div>
-          </div>
-        `).join("") || `<div class="meta">Kayıtlı kullanıcı yok.</div>`;
-
-        el("presenceList").innerHTML = Object.entries(state.presence || {}).map(([cid, p]) => `
-          <div class="item"><strong>${esc(p.nick)}</strong> <span class="meta">@${esc(p.username || "")} • ${esc(state.rooms[p.room]?.name || p.room)}</span></div>
-        `).join("") || `<div class="meta">Aktif üye yok.</div>`;
-
-        el("bansList").innerHTML = Object.entries(state.bans || {}).map(([k, v]) => `
-          <div class="item"><div class="row" style="justify-content:space-between;"><span>${esc(v?.username || k)}</span><button class="secondary small" onclick="window.__unban('${esc(k)}')">Kaldır</button></div></div>
-        `).join("") || `<div class="meta">Yasaklı yok.</div>`;
+        `).join("") || "Bekleyen istek yok.";
       }
-      renderRemoteVideos();
-      renderGamePanel();
+      renderStage();
     }
 
-    function setAuthMode(mode, keepMessages = false) {
-      authMode = mode;
-      el("tabLogin").className = mode === "login" ? "ok" : "secondary";
-      el("tabRegister").className = mode === "register" ? "ok" : "secondary";
-      el("authDisplay").classList.toggle("hidden", mode !== "register");
-      el("authSubmit").textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
-      el("authHint").textContent = mode === "login"
-        ? "Kayıtlı kullanıcı adı ve şifrenle giriş yap."
-        : "Yeni üyelik aç. İlk kayıt olan hesap otomatik yönetici olur.";
-      if (!keepMessages) { el("authError").textContent = ""; el("authSuccess").textContent = ""; }
-    }
-
-    async function completeLogin(uname, userObj) {
-      state.me = { username: uname, displayName: userObj.displayName || uname, isAdmin: Boolean(userObj.isAdmin), avatar: userObj.avatar || "" };
-      state.users[uname] = userObj;
-      sessionStorage.setItem("kira_user", uname);
-      el("authError").textContent = "";
-      el("loginView").classList.add("hidden");
-      el("appView").classList.remove("hidden");
-      switchTab("rooms");
-      bindRoomListeners();
-      syncPresence();
-      playTone(660, 0.1);
-      renderAll();
-      scheduleMeshSync();
-    }
-
-    el("tabLogin").onclick = () => setAuthMode("login");
-    el("tabRegister").onclick = () => setAuthMode("register");
-
-    el("authForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const uname = normUser(el("authUser").value);
-      const pass = el("authPass").value;
-      const disp = el("authDisplay").value.trim() || uname;
-      el("authError").textContent = "";
-      el("authSuccess").textContent = "";
-
-      if (uname.length < 2 || pass.length < 4) {
-        el("authError").textContent = "Kullanıcı adı en az 2, şifre en az 4 karakter olmalı.";
-        return;
-      }
-      if (isBannedUser(uname)) {
-        el("authError").textContent = "Bu kullanıcı yasaklandı.";
-        return;
-      }
-
-      try {
-        const snap = await get(ref(db, `users/${uname}`));
-        if (authMode === "register") {
-          if (snap.exists()) {
-            el("authError").textContent = "Bu kullanıcı adı zaten alınmış.";
-            return;
-          }
-          const allUsersSnap = await get(ref(db, "users"));
-          const isFirstUser = !allUsersSnap.exists();
-          const newUser = { username: uname, displayName: disp, password: pass, isAdmin: isFirstUser, avatar: "", createdAt: Date.now() };
-          await set(ref(db, `users/${uname}`), newUser);
-
-          el("authSuccess").textContent = "Kaydınız başarıyla oluşturuldu, giriş yapılıyor...";
-          el("authUser").value = uname;
-          el("authPass").value = pass;
-          el("authDisplay").value = "";
-          setAuthMode("login", true);
-          setTimeout(() => { completeLogin(uname, newUser); }, 650);
-        } else {
-          if (!snap.exists()) {
-            el("authError").textContent = "Kullanıcı bulunamadı. Kayıt Ol sekmesinden hesap aç.";
-            return;
-          }
-          const u = snap.val();
-          if (u.password !== pass) {
-            el("authError").textContent = "Şifre hatalı.";
-            return;
-          }
-          await completeLogin(uname, u);
-        }
-      } catch (err) {
-        el("authError").textContent = "İşlem sırasında hata oluştu: " + (err?.message || err);
-      }
-    });
-
-    function logout() {
-      closeAllPeers();
-      if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
-      remove(ref(db, `presence/${clientId}`));
-      state.sessionApprovedRooms = new Set(["genel"]);
-      state.me = null; sessionStorage.removeItem("kira_user");
-      setAuthMode("login");
-      el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
-    }
-    el("logoutBtn").onclick = logout;
-
-    el("navRoomsBtn").onclick = () => switchTab("rooms");
-    el("navSettingsBtn").onclick = () => switchTab("settings");
-    el("navAdminBtn").onclick = () => switchTab("admin");
-
-    window.__joinRoom = (roomId) => {
-      const room = state.rooms[roomId];
-      if (!room) return;
-      if (room.locked && !isRoomApproved(roomId)) {
+    window.__selectRoom = (id) => {
+      const r = state.rooms[id];
+      if (!r) return;
+      if (r.locked && !isRoomApproved(id)) {
         const u = state.users[state.me.username] || state.me;
-        set(ref(db, `requests/${roomId}_${clientId}`), { cid: clientId, username: state.me.username, nick: u?.displayName || state.me.username, roomId, ts: Date.now() });
-        alert("Tek seferlik giriş isteğin yöneticiye gönderildi.");
+        set(ref(db, `requests/${id}_${clientId}`), { cid: clientId, username: state.me.username, nick: u.displayName || state.me.username, roomId: id, ts: Date.now() });
+        alert("Oda giriş isteği gönderildi.");
         return;
       }
-      if (state.activeRoom !== roomId) {
-        state.sessionApprovedRooms.delete(state.activeRoom);
-        closeAllPeers();
-        state.activeRoom = roomId;
-        bindRoomListeners();
-      }
-      syncPresence(); renderAll(); scheduleMeshSync();
+      state.activeRoom = id;
+      bindRoom(); syncPresence(); renderAll(); scheduleMesh();
     };
-    window.__toggleLock = (roomId, locked) => state.users[state.me.username]?.isAdmin && update(ref(db, `rooms/${roomId}`), { locked });
-    window.__approveReq = (reqKey, roomId, cid) => {
-      if (!state.users[state.me.username]?.isAdmin) return;
-      set(ref(db, `roomGrants/${roomId}/${cid}`), Date.now());
-      remove(ref(db, `requests/${reqKey}`));
+    window.__renameRoom = (id) => {
+      const name = prompt("Yeni oda adı:", state.rooms[id]?.name || "");
+      if (name?.trim()) update(ref(db, `rooms/${id}`), { name: name.trim() });
     };
-    window.__denyReq = (reqKey) => state.users[state.me.username]?.isAdmin && remove(ref(db, `requests/${reqKey}`));
-    window.__toggleAdmin = (uname, isAdmin) => state.users[state.me.username]?.isAdmin && update(ref(db, `users/${uname}`), { isAdmin });
-    window.__banUser = (uname, cid) => {
-      if (!state.users[state.me.username]?.isAdmin) return;
-      set(ref(db, `bans/${uname}`), { username: uname, ts: Date.now() });
-      if (cid) set(ref(db, `bans/${cid}`), { username: uname, ts: Date.now() });
+    window.__deleteRoom = (id) => {
+      if (Object.keys(state.rooms).length <= 1) return;
+      remove(ref(db, `rooms/${id}`));
+      if (state.activeRoom === id) { state.activeRoom = Object.keys(state.rooms).find((k) => k !== id) || "oda_1"; bindRoom(); syncPresence(); }
     };
-    window.__unban = (key) => state.users[state.me.username]?.isAdmin && remove(ref(db, `bans/${key}`));
+    window.__approveReq = (k, roomId, cid) => { set(ref(db, `roomGrants/${roomId}/${cid}`), Date.now()); remove(ref(db, `requests/${k}`)); };
+    window.__denyReq = (k) => remove(ref(db, `requests/${k}`));
+    window.__delMsg = (k) => remove(ref(db, `messages/${state.activeRoom}/${k}`));
+    el("clearChatBtn").onclick = () => remove(ref(db, `messages/${state.activeRoom}`));
 
-    el("createRoomBtn").onclick = () => {
-      if (!state.users[state.me.username]?.isAdmin) return;
-      const name = el("newRoomInput").value.trim();
+    el("addRoomBtn").onclick = () => {
+      const name = el("newRoomName").value.trim();
       if (!name) return;
       const id = "oda_" + Date.now().toString(36);
-      set(ref(db, `rooms/${id}`), { name, locked: true, createdBy: state.me.username });
-      el("newRoomInput").value = "";
-      state.sessionApprovedRooms.add(id);
-      closeAllPeers(); state.activeRoom = id; bindRoomListeners(); syncPresence(); scheduleMeshSync();
+      set(ref(db, `rooms/${id}`), { name, locked: false });
+      el("newRoomName").value = "";
     };
 
-    el("avatarInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !state.me) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const s = 160; canvas.width = s; canvas.height = s;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, s, s);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          update(ref(db, `users/${state.me.username}`), { avatar: dataUrl }).then(() => {
-            el("settingsMsg").textContent = "Profil fotoğrafı güncellendi.";
-            syncPresence();
-          });
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
+    el("emojiBar").innerHTML = EMOJIS.map((e) => `<button type="button" onclick="window.__addEmoji('${e}')">${e}</button>`).join("");
+    window.__addEmoji = (e) => { el("chatInput").value += e; el("chatInput").focus(); };
 
-    el("saveProfileBtn").onclick = () => {
-      const name = el("displayNameInput").value.trim();
-      if (!name || !state.me) return;
-      update(ref(db, `users/${state.me.username}`), { displayName: name }).then(() => {
-        el("settingsMsg").textContent = "İsim güncellendi.";
-        syncPresence();
-      });
-    };
-
-    el("savePassBtn").onclick = () => {
-      const pass = el("newPassInput").value;
-      if (pass.length < 4 || !state.me) return alert("Şifre en az 4 karakter olmalı.");
-      update(ref(db, `users/${state.me.username}`), { password: pass }).then(() => {
-        el("newPassInput").value = "";
-        el("settingsMsg").textContent = "Şifre değiştirildi.";
-      });
-    };
-
-    el("soundPrefSelect").onchange = (e) => {
-      state.soundEnabled = e.target.value === "on";
-      localStorage.setItem("kira_sound", state.soundEnabled ? "on" : "off");
-    };
-
-    el("emojiBar").innerHTML = EMOJIS.map((em) => `<button type="button" onclick="window.__addEmoji('${em}')">${em}</button>`).join("");
-    window.__addEmoji = (em) => { el("chatInput").value += em; el("chatInput").focus(); };
-
-    el("chatForm").addEventListener("submit", (e) => {
+    el("chatForm").onsubmit = (e) => {
       e.preventDefault();
       const text = el("chatInput").value.trim();
-      if (!text || !state.me || isBannedUser(state.me.username)) return;
-      if (!isRoomApproved(state.activeRoom)) return alert("Bu odada yazmak için onay gerekli.");
+      if (!text || !state.me || !isRoomApproved(state.activeRoom)) return;
       const u = state.users[state.me.username] || state.me;
-      push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u?.displayName || state.me.username, text, ts: Date.now() });
-      playTone(780, 0.05);
+      push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: Date.now() });
       el("chatInput").value = "";
-    });
+    };
 
-    async function replaceSenderTrack(kind, newTrack) {
-      for (const [, pc] of state.peers) {
-        const sender = pc.getSenders().find((s) => s.track?.kind === kind);
-        if (sender) await sender.replaceTrack(newTrack);
-        else if (newTrack && state.localStream) pc.addTrack(newTrack, state.localStream);
+    function setAuthTab(mode) {
+      state.authMode = mode;
+      el("tabLogin").className = mode === "login" ? "" : "secondary";
+      el("tabRegister").className = mode === "register" ? "" : "secondary";
+      el("authDisplay").classList.toggle("hidden", mode !== "register");
+      el("authAvatarFile").classList.toggle("hidden", mode !== "register");
+      el("authSubmit").textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
+    }
+    el("tabLogin").onclick = () => setAuthTab("login");
+    el("tabRegister").onclick = () => setAuthTab("register");
+
+    el("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const uname = norm(el("authUser").value);
+      const pass = el("authPass").value;
+      const snap = await get(ref(db, `users/${uname}`));
+      if (state.authMode === "register") {
+        if (snap.exists()) return (el("authMsg").textContent = "Kullanıcı adı alınmış.");
+        const all = await get(ref(db, "users"));
+        const avatarFile = el("authAvatarFile").files?.[0];
+        const avatar = avatarFile ? await resizeAvatar(avatarFile) : "";
+        const u = { username: uname, displayName: el("authDisplay").value.trim() || uname, password: pass, isAdmin: !all.exists(), avatar };
+        await set(ref(db, `users/${uname}`), u);
+        enterApp(uname, u);
+      } else {
+        if (!snap.exists() || snap.val().password !== pass) return (el("authMsg").textContent = "Bilgiler hatalı.");
+        enterApp(uname, snap.val());
       }
+    };
+
+    function enterApp(uname, u) {
+      state.me = { username: uname, displayName: u.displayName || uname, isAdmin: Boolean(u.isAdmin), avatar: u.avatar || "" };
+      sessionStorage.setItem("kira_user", uname);
+      el("loginView").classList.add("hidden");
+      el("appView").classList.remove("hidden");
+      bindRoom(); syncPresence(); renderAll(); scheduleMesh();
     }
 
-    async function toggleMedia(kind) {
-      if (!isRoomApproved(state.activeRoom)) return alert("Medya için önce oda onayı almalısın.");
-      try {
-        const stream = await ensureLocalStream();
-        if (kind === "mic") {
-          state.micEnabled = !state.micEnabled;
-          stream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
-          await replaceSenderTrack("audio", stream.getAudioTracks()[0] || null);
-        } else if (kind === "cam") {
-          state.camEnabled = !state.camEnabled;
-          const camTrack = stream.getVideoTracks()[0];
-          if (camTrack) camTrack.enabled = state.camEnabled;
-          if (state.camEnabled && state.screenTrack) { state.screenTrack.stop(); state.screenTrack = null; el("localVideo").srcObject = stream; }
-          await replaceSenderTrack("video", camTrack || null);
-        } else if (kind === "screen") {
-          if (state.screenTrack) {
-            state.screenTrack.stop(); state.screenTrack = null;
-            el("localVideo").srcObject = stream;
-            await replaceSenderTrack("video", stream.getVideoTracks()[0] || null);
-          } else {
-            const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-            const track = scr.getVideoTracks()[0];
-            state.screenTrack = track; el("localVideo").srcObject = scr;
-            await replaceSenderTrack("video", track);
-            track.onended = () => toggleMedia("screen");
-          }
-        }
-        await renegotiateAll();
-        renderAll();
-      } catch (err) { alert("Medya hatası: " + (err?.message || err)); }
-    }
+    el("logoutBtn").onclick = () => {
+      stopScreenShareNow();
+      if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
+      remove(ref(db, `presence/${clientId}`));
+      sessionStorage.removeItem("kira_user");
+      state.me = null;
+      el("appView").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+    };
 
-    el("micBtn").onclick = () => toggleMedia("mic");
-    el("camBtn").onclick = () => toggleMedia("cam");
-    el("screenBtn").onclick = () => toggleMedia("screen");
+    el("openSettingsBtn").onclick = () => {
+      const u = state.users[state.me.username] || state.me;
+      el("settingsNickInput").value = u.displayName || state.me.username;
+      if (u.avatar) el("settingsAvatarPreview").src = u.avatar;
+      el("boostSelect").value = String(state.boost);
+      el("settingsModal").classList.remove("hidden");
+    };
+    el("closeSettingsBtn").onclick = () => {
+      if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; cancelAnimationFrame(testRaf); }
+      el("settingsModal").classList.add("hidden");
+    };
+    el("themeSelect").onchange = (e) => applyTheme(e.target.value);
+    el("boostSelect").onchange = (e) => { state.boost = Number(e.target.value); updateBoostAll(); };
+
+    el("settingsAvatarInput").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const avatar = await resizeAvatar(f);
+      await update(ref(db, `users/${state.me.username}`), { avatar });
+      el("settingsAvatarPreview").src = avatar;
+      el("settingsStatus").textContent = "Fotoğraf güncellendi.";
+      syncPresence();
+    };
+    el("saveNickBtn").onclick = async () => {
+      const displayName = el("settingsNickInput").value.trim();
+      if (!displayName) return;
+      await update(ref(db, `users/${state.me.username}`), { displayName });
+      el("settingsStatus").textContent = "İsim kaydedildi.";
+      syncPresence();
+    };
+    el("savePassBtn").onclick = async () => {
+      const password = el("settingsPassInput").value;
+      if (password.length < 4) return;
+      await update(ref(db, `users/${state.me.username}`), { password });
+      el("settingsPassInput").value = "";
+      el("settingsStatus").textContent = "Şifre değiştirildi.";
+    };
+    el("deleteAccountBtn").onclick = async () => {
+      if (!confirm("Hesabın kalıcı olarak silinecek. Emin misin?")) return;
+      await remove(ref(db, `users/${state.me.username}`));
+      await remove(ref(db, `presence/${clientId}`));
+      el("logoutBtn").click();
+    };
 
     el("micTestBtn").onclick = async () => {
       if (testStream) {
-        testStream.getTracks().forEach((t) => t.stop()); testStream = null;
-        cancelAnimationFrame(testRaf); el("micTestBtn").textContent = "Mikrofon Testi"; el("micMeter").style.width = "0%";
+        testStream.getTracks().forEach((t) => t.stop()); testStream = null; cancelAnimationFrame(testRaf);
+        el("micTestBtn").textContent = "Mikrofon Testi Başlat"; el("micTestLevel").textContent = "Seviye: %0";
         return;
       }
-      try {
-        testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const src = audioCtx.createMediaStreamSource(testStream);
-        testAnalyser = audioCtx.createAnalyser(); testAnalyser.fftSize = 256;
-        src.connect(testAnalyser);
-        const data = new Uint8Array(testAnalyser.frequencyBinCount);
-        el("micTestBtn").textContent = "Testi Durdur";
-        const tick = () => {
-          testAnalyser.getByteFrequencyData(data);
-          const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          el("micMeter").style.width = Math.min(100, Math.round((avg / 128) * 100)) + "%";
-          testRaf = requestAnimationFrame(tick);
-        };
-        tick();
-      } catch (err) { alert("Mikrofon testi açılamadı: " + (err?.message || err)); }
+      testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(testStream);
+      const an = audioCtx.createAnalyser(); an.fftSize = 256; src.connect(an);
+      const data = new Uint8Array(an.frequencyBinCount);
+      el("micTestBtn").textContent = "Testi Durdur";
+      const tick = () => {
+        an.getByteFrequencyData(data);
+        const pct = Math.min(100, Math.round((data.reduce((a, b) => a + b, 0) / data.length / 128) * 100));
+        el("micTestLevel").textContent = `Seviye: %${pct}`;
+        testRaf = requestAnimationFrame(tick);
+      };
+      tick();
     };
 
-    onValue(ref(db, ".info/connected"), (s) => { el("dbStatus").textContent = s.val() ? "Firebase bağlı (canlı)" : "Bağlantı kesildi"; });
-    onValue(ref(db, "users"), (s) => { usersLoaded = true; state.users = s.val() || {}; syncPresence(); renderAll(); });
-    onValue(ref(db, "rooms"), (s) => { state.rooms = s.val() || { genel: { name: "Genel Masa", locked: false } }; renderAll(); });
+    onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; renderAll(); });
+    onValue(ref(db, "rooms"), (s) => {
+      state.rooms = s.val() || { oda_1: { name: "ODA 1", locked: false } };
+      if (!state.rooms[state.activeRoom]) state.activeRoom = Object.keys(state.rooms)[0] || "oda_1";
+      renderAll();
+    });
     onValue(ref(db, "requests"), (s) => { state.requests = s.val() || {}; renderAll(); });
-    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; scheduleMeshSync(); });
-    onValue(ref(db, "bans"), (s) => { state.bans = s.val() || {}; renderAll(); });
+    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; scheduleMesh(); });
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
 
-    const savedUser = sessionStorage.getItem("kira_user");
-    if (savedUser) {
-      state.me = { username: savedUser };
-      el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
-      switchTab("rooms"); bindRoomListeners(); syncPresence(); renderAll(); scheduleMeshSync();
+    const saved = sessionStorage.getItem("kira_user");
+    if (saved) {
+      get(ref(db, `users/${saved}`)).then((s) => {
+        if (s.exists()) enterApp(saved, s.val());
+      });
     }
   </script>
 </body>
