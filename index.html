@@ -34,37 +34,21 @@
     .topbar { min-height: var(--topbar-h); display: grid; grid-template-columns: 230px minmax(360px, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 10px; background: var(--bg); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 30; }
     .member-box { background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; height: 100%; overflow: hidden; }
 
-    /* Karizmatik Kıraathane Banner + Sol Çaydanlık + Sağ Bardak + Duman */
-    .brand-banner {
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      min-width: 0; overflow: visible; padding: 2px 6px;
-    }
+    .brand-banner { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; overflow: visible; padding: 2px 6px; }
     .teapot-box { width: 92px; height: 62px; flex: 0 0 auto; overflow: visible; }
     .glass-box { width: 64px; height: 64px; flex: 0 0 auto; overflow: visible; }
 
     .brand-title-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; }
     .brand-title {
-      font-family: "Georgia", "Times New Roman", serif;
-      font-size: 24px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase;
-      white-space: nowrap; position: relative; z-index: 2;
+      font-family: "Georgia", "Times New Roman", serif; font-size: 24px; font-weight: 900; letter-spacing: 4px;
+      text-transform: uppercase; white-space: nowrap; position: relative; z-index: 2;
       background: linear-gradient(180deg, #fff3cf 0%, #e5b869 48%, #8f5722 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(229,184,105,.24));
     }
-    .brand-title::after {
-      content: ""; display: block; height: 2px; margin-top: 1px;
-      background: linear-gradient(90deg, transparent, #e5b869, transparent);
-      opacity: .75;
-    }
-    .smoke-svg {
-      position: absolute; left: -6px; right: -6px; top: -18px; width: calc(100% + 12px); height: 34px;
-      pointer-events: none; z-index: 3; overflow: visible;
-    }
-    .smoke-puff {
-      fill: none; stroke: rgba(238, 232, 222, 0.52); stroke-width: 2.1; stroke-linecap: round;
-      stroke-dasharray: 28; stroke-dashoffset: 28;
-      animation: smokeDrift 3.6s ease-out infinite;
-    }
+    .brand-title::after { content: ""; display: block; height: 2px; margin-top: 1px; background: linear-gradient(90deg, transparent, #e5b869, transparent); opacity: .75; }
+    .smoke-svg { position: absolute; left: -6px; right: -6px; top: -18px; width: calc(100% + 12px); height: 34px; pointer-events: none; z-index: 3; overflow: visible; }
+    .smoke-puff { fill: none; stroke: rgba(238, 232, 222, 0.52); stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 28; stroke-dashoffset: 28; animation: smokeDrift 3.6s ease-out infinite; }
     .smoke-puff.s2 { animation-delay: 1.2s; stroke: rgba(214, 206, 194, 0.42); }
     .smoke-puff.s3 { animation-delay: 2.4s; stroke: rgba(245, 240, 232, 0.36); }
     @keyframes smokeDrift {
@@ -73,50 +57,18 @@
       100% { opacity: 0; transform: translateY(-13px) scaleX(1.14); stroke-dashoffset: 0; }
     }
 
-    /* Sol çaydanlık: bağımsız akış ve damlalar */
-    .spout-pour {
-      stroke-dasharray: 9 6;
-      animation: pourDownLeft 0.45s linear infinite, pourPulse 3.4s ease-in-out infinite;
-    }
-    .spout-drop {
-      animation: dropLeft 1.05s ease-in infinite;
-    }
+    .spout-pour { stroke-dasharray: 9 6; animation: pourDownLeft 0.45s linear infinite, pourPulse 3.4s ease-in-out infinite; }
+    .spout-drop { animation: dropLeft 1.05s ease-in infinite; }
     @keyframes pourDownLeft { to { stroke-dashoffset: -15; } }
-    @keyframes pourPulse {
-      0%, 100% { opacity: 0.72; }
-      50% { opacity: 1; }
-    }
-    @keyframes dropLeft {
-      0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
-      25% { opacity: 0.95; }
-      100% { opacity: 0; transform: translate(-5px, 24px) scale(1.15); }
-    }
+    @keyframes pourPulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+    @keyframes dropLeft { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 25% { opacity: 0.95; } 100% { opacity: 0; transform: translate(-5px, 24px) scale(1.15); } }
 
-    /* Sağ bardak: yukarıdan bağımsız akış + dolan çay seviyesi */
-    .glass-pour-stream {
-      stroke-dasharray: 7 5;
-      animation: pourDownGlass 0.36s linear infinite;
-    }
-    .glass-fill-rect {
-      transform-box: fill-box;
-      transform-origin: bottom center;
-      animation: fillGlassCycle 7.5s ease-in-out infinite;
-    }
+    .glass-pour-stream { stroke-dasharray: 7 5; animation: pourDownGlass 0.36s linear infinite; }
+    .glass-fill-rect { transform-box: fill-box; transform-origin: bottom center; animation: fillGlassCycle 7.5s ease-in-out infinite; }
     @keyframes pourDownGlass { to { stroke-dashoffset: -12; } }
-    @keyframes fillGlassCycle {
-      0% { transform: scaleY(0.16); }
-      72% { transform: scaleY(1); }
-      86% { transform: scaleY(1); }
-      100% { transform: scaleY(0.16); }
-    }
-    .glass-steam {
-      animation: glassSteam 2.5s ease-out infinite;
-    }
-    @keyframes glassSteam {
-      0% { opacity: 0; transform: translateY(4px); }
-      40% { opacity: 0.65; }
-      100% { opacity: 0; transform: translateY(-10px); }
-    }
+    @keyframes fillGlassCycle { 0% { transform: scaleY(0.16); } 72% { transform: scaleY(1); } 86% { transform: scaleY(1); } 100% { transform: scaleY(0.16); } }
+    .glass-steam { animation: glassSteam 2.5s ease-out infinite; }
+    @keyframes glassSteam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 0.65; } 100% { opacity: 0; transform: translateY(-10px); } }
 
     .media-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .top-actions { display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; }
@@ -134,7 +86,6 @@
     .room-slots { display: grid; gap: 8px; }
     .room-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px; display: grid; gap: 6px; }
     .room-item.active { outline: 2px solid var(--accent); }
-    .room-slot-empty { border: 1px dashed var(--border); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--muted); text-align: center; }
 
     .room-users { display: grid; gap: 3px; border-top: 1px dashed rgba(255,255,255,.15); padding-top: 5px; margin-top: 2px; }
     .room-user-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 1px 2px; }
@@ -220,7 +171,7 @@
     .checker.p0 { background: #f8f5ec; }
     .checker.p1 { background: #222; }
 
-    .play-launcher { position: relative; display: flex; justify-content: flex-end; gap: 8px; }
+    .play-launcher { position: relative; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .play-menu { position: absolute; right: 0; bottom: 115%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: grid; gap: 4px; min-width: 190px; z-index: 25; }
 
     .chat-box { height: 100%; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; min-height: 520px; }
@@ -264,7 +215,39 @@
       </div>
 
       <div class="brand-banner">
-        <!-- Sol: Ucu sola bakan gerçekçi bakır çaydanlık + bağımsız çay akışı -->
+        <!-- Sol: Çay bardağı + yukarıdan bağımsız çay akışı + dolum -->
+        <svg class="glass-box" viewBox="0 0 68 68" aria-hidden="true">
+          <defs>
+            <linearGradient id="teaLiquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c94b16" />
+              <stop offset="100%" stop-color="#4b1203" />
+            </linearGradient>
+            <clipPath id="glassInnerClip">
+              <path d="M18 25 L48 25 C43 35 43 42 49 58 C50 61 47 63 42 63 L24 63 C19 63 16 61 17 58 C23 42 23 35 18 25 Z" />
+            </clipPath>
+          </defs>
+          <line class="glass-pour-stream" x1="33" y1="0" x2="33" y2="34" stroke="#b53b10" stroke-width="2.8" stroke-linecap="round" />
+          <ellipse cx="33" cy="64.5" rx="22" ry="2.6" fill="#9d5b27" stroke="#2e1406" stroke-width="1" />
+          <g clip-path="url(#glassInnerClip)">
+            <rect class="glass-fill-rect" x="14" y="29" width="38" height="35" fill="url(#teaLiquid)" />
+            <ellipse cx="33" cy="36" rx="14" ry="2.2" fill="rgba(255,196,120,.38)" />
+          </g>
+          <path d="M18 25 L48 25 C43 35 43 42 49 58 C50 61 47 63 42 63 L24 63 C19 63 16 61 17 58 C23 42 23 35 18 25 Z" fill="rgba(255,255,255,.11)" stroke="#e9f1f7" stroke-width="1.6" />
+          <path class="glass-steam" d="M27 20 Q23 13 28 7" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round" />
+          <path class="glass-steam" d="M39 21 Q43 14 38 8" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round" style="animation-delay:1.1s;" />
+        </svg>
+
+        <!-- Orta: Karizmatik KIRAATHANE + sigara dumanı -->
+        <div class="brand-title-wrap">
+          <svg class="smoke-svg" viewBox="0 0 220 36" aria-hidden="true">
+            <path class="smoke-puff" d="M36 30 Q26 20 38 12 Q48 5 40 0" />
+            <path class="smoke-puff s2" d="M112 30 Q124 19 108 11 Q96 5 110 0" />
+            <path class="smoke-puff s3" d="M180 30 Q170 20 184 11 Q194 4 185 0" />
+          </svg>
+          <div class="brand-title">KIRAATHANE</div>
+        </div>
+
+        <!-- Sağ: Ucu sola bakan bakır çaydanlık + bağımsız çay akışı -->
         <svg class="teapot-box" viewBox="0 0 96 66" aria-hidden="true">
           <defs>
             <radialGradient id="copperBody" cx="35%" cy="30%" r="70%">
@@ -279,57 +262,15 @@
               <stop offset="100%" stop-color="#69310e" />
             </linearGradient>
           </defs>
-          <!-- Sağ kulpu -->
           <path d="M68 27 C84 25 87 43 70 48" fill="none" stroke="#8e4a1b" stroke-width="5.2" stroke-linecap="round" />
           <path d="M68 27 C84 25 87 43 70 48" fill="none" stroke="#e49d5d" stroke-width="1.6" stroke-linecap="round" />
-          <!-- Sola bakan emzik -->
           <path d="M35 32 L13 21 L16 17 L39 27 Z" fill="url(#copperBody)" stroke="#2e1406" stroke-width="1.2" />
-          <!-- Gövde -->
           <path d="M33 24 C32 41 28 52 35 55 C45 58 61 58 70 55 C76 52 73 40 71 24 Z" fill="url(#copperBody)" stroke="#2e1406" stroke-width="1.3" />
-          <!-- Bel kuşağı & kapak -->
           <ellipse cx="52" cy="24" rx="19" ry="4.2" fill="url(#copperRim)" stroke="#2e1406" stroke-width="1.1" />
           <path d="M39 23 Q52 10 65 23" fill="url(#copperBody)" stroke="#2e1406" stroke-width="1.2" />
           <circle cx="52" cy="11" r="3.4" fill="#f5c68a" stroke="#2e1406" stroke-width="1" />
-          <!-- Bağımsız akan çay -->
           <path class="spout-pour" d="M14 20 Q10 35 12 56" fill="none" stroke="#9e310c" stroke-width="2.6" stroke-linecap="round" />
           <circle class="spout-drop" cx="13" cy="29" r="2" fill="#d94e18" />
-        </svg>
-
-        <!-- Orta: Karizmatik KIRAATHANE + sigara dumanı -->
-        <div class="brand-title-wrap">
-          <svg class="smoke-svg" viewBox="0 0 220 36" aria-hidden="true">
-            <path class="smoke-puff" d="M36 30 Q26 20 38 12 Q48 5 40 0" />
-            <path class="smoke-puff s2" d="M112 30 Q124 19 108 11 Q96 5 110 0" />
-            <path class="smoke-puff s3" d="M180 30 Q170 20 184 11 Q194 4 185 0" />
-          </svg>
-          <div class="brand-title">KIRAATHANE</div>
-        </div>
-
-        <!-- Sağ: Çay bardağı + yukarıdan bağımsız çay akışı + dolum -->
-        <svg class="glass-box" viewBox="0 0 68 68" aria-hidden="true">
-          <defs>
-            <linearGradient id="teaLiquid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#c94b16" />
-              <stop offset="100%" stop-color="#4b1203" />
-            </linearGradient>
-            <clipPath id="glassInnerClip">
-              <path d="M18 25 L48 25 C43 35 43 42 49 58 C50 61 47 63 42 63 L24 63 C19 63 16 61 17 58 C23 42 23 35 18 25 Z" />
-            </clipPath>
-          </defs>
-          <!-- Yukarıdan bağımsız süzülen çay -->
-          <line class="glass-pour-stream" x1="33" y1="0" x2="33" y2="34" stroke="#b53b10" stroke-width="2.8" stroke-linecap="round" />
-          <!-- Alt tabak -->
-          <ellipse cx="33" cy="64.5" rx="22" ry="2.6" fill="#9d5b27" stroke="#2e1406" stroke-width="1" />
-          <!-- Bardak içi dolan çay -->
-          <g clip-path="url(#glassInnerClip)">
-            <rect class="glass-fill-rect" x="14" y="29" width="38" height="35" fill="url(#teaLiquid)" />
-            <ellipse cx="33" cy="36" rx="14" ry="2.2" fill="rgba(255,196,120,.38)" />
-          </g>
-          <!-- Cam gövde -->
-          <path d="M18 25 L48 25 C43 35 43 42 49 58 C50 61 47 63 42 63 L24 63 C19 63 16 61 17 58 C23 42 23 35 18 25 Z" fill="rgba(255,255,255,.11)" stroke="#e9f1f7" stroke-width="1.6" />
-          <!-- Buhar -->
-          <path class="glass-steam" d="M27 20 Q23 13 28 7" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round" />
-          <path class="glass-steam" d="M39 21 Q43 14 38 8" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round" style="animation-delay:1.1s;" />
         </svg>
       </div>
 
@@ -351,10 +292,6 @@
           <input id="newRoomName" type="text" placeholder="Yeni oda adı" />
           <button type="button" id="addRoomBtn" class="small">ODA EKLE</button>
         </div>
-        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
-        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
-        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
-        <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
         <div class="room-item">
           <strong>ODA GİRİŞ İSTEĞİ</strong>
           <div id="requestsList" class="meta">Bekleyen istek yok.</div>
@@ -411,6 +348,7 @@
         </div>
 
         <div class="play-launcher">
+          <button type="button" id="ahmetVoiceBtn" class="secondary small">Ahmet Ses: Açık</button>
           <button type="button" id="npcPingBtn" class="secondary small">Sarhoş Rıza Seslensin</button>
           <button type="button" id="playMenuBtn" class="small">Oyun oyna</button>
           <div id="playMenu" class="play-menu hidden">
@@ -522,12 +460,19 @@
     const BOT_NAMES = ["Kör Cemil", "Arap Hüsnü", "Kenan Komutan", "Sarıların Ahmet"];
     const OKEY_COLORS = ["red","black","blue","yellow"];
     const PRESENCE_TTL_MS = 60000;
+    const GULNAR_ROOM_ID = "gulnarlilar_kahvesi";
+    const DEFAULT_ROOMS = {
+      oda_1: { name: "ODA 1", locked: false },
+      [GULNAR_ROOM_ID]: { name: "Gülnarlılar Kahvesi", locked: false }
+    };
     const RIZA_LINES = [
       "Çay soğudu, biriniz şu ortadaki kartı da atıversin artık.",
       "Bu masada koz bilen var mıydı yoksa gözümüzden mi kaçtı?",
       "Gene akşam oldu, cebimde bozukluk, dilimde eski bir hesap...",
       "Masada şansım dönmedi ama selamınızı alırım."
     ];
+
+    const AHMET_BIO = "Benim hikaye öyle ağlamaklı değil be gardaş. Gülnar'ın sıcağında keçinin peşinde büyüdük, askerde kamyon şoförlüğü yaptık, terhis olunca iki çuval un, bir kahve ocağı derken bu masalara düştük.";
 
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
@@ -548,25 +493,103 @@
 
     const state = {
       authMode: "login", me: null, users: {},
-      rooms: { oda_1: { name: "ODA 1", locked: false } },
-      activeRoom: "oda_1", approvedRooms: new Set(["oda_1"]),
+      rooms: { ...DEFAULT_ROOMS },
+      activeRoom: "oda_1", approvedRooms: new Set(["oda_1", GULNAR_ROOM_ID]),
       requests: {}, presence: {}, messages: {}, activeGame: null,
       selectedPoint: null,
+      ahmetVoiceEnabled: localStorage.getItem("kira_ahmet_voice") !== "0",
+      ahmetGreetedRoom: null,
       theme: localStorage.getItem("kira_theme") || "siyah-bej",
       boost: Number(localStorage.getItem("kira_boost") || "1"),
       zoomedId: null, localStream: null, screenStream: null,
       micOn: false, camOn: false, screenOn: false,
       peers: new Map(), remoteStreams: new Map(), pendingIce: new Map(),
-      signalUnsub: null, gameUnsub: null, grantUnsub: null
+      signalUnsub: null, gameUnsub: null, grantUnsub: null, msgUnsub: null, lastSeenMsgKey: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, ahmetSeqTimer = null, botBusy = false, gameSeq = 0;
 
     function applyTheme(t) {
       state.theme = t; document.body.dataset.theme = t;
       localStorage.setItem("kira_theme", t); el("themeSelect").value = t;
     }
     applyTheme(state.theme);
+
+    // Sarıların Ahmet Yörük Ses & Diyalog Motoru
+    function speakAhmet(text) {
+      if (!state.ahmetVoiceEnabled || state.activeRoom !== GULNAR_ROOM_ID) return;
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "tr-TR";
+        u.rate = 0.96;
+        u.pitch = 0.86;
+        u.volume = Math.min(1, 0.9 * state.boost);
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function sendAhmetLine(text, speak = true) {
+      push(ref(db, `messages/${GULNAR_ROOM_ID}`), {
+        username: "bot_ahmet", nick: "Sarıların Ahmet", isBot: true, text, ts: Date.now()
+      }).catch(() => {});
+      if (speak) speakAhmet(text);
+    }
+
+    function getRoomNames() {
+      const names = Object.values(state.presence || {})
+        .filter((p) => isPresenceFresh(p) && p.room === GULNAR_ROOM_ID && p.username !== "bot_ahmet")
+        .map((p) => p.nick || p.username);
+      if (!names.length && state.me) names.push(state.users[state.me.username]?.displayName || state.me.username);
+      return names.length ? names : ["misafir"];
+    }
+
+    function triggerAhmetEntrySequence() {
+      if (state.activeRoom !== GULNAR_ROOM_ID || state.ahmetGreetedRoom === GULNAR_ROOM_ID) return;
+      state.ahmetGreetedRoom = GULNAR_ROOM_ID;
+      clearTimeout(ahmetSeqTimer);
+      const who = getRoomNames().join(", ");
+      sendAhmetLine(`Hoş geldin la ${who}, Gülnar'ın dağ yelini getirdin mi? Kaç lira borcun var bakıyım?`, true);
+
+      ahmetSeqTimer = setTimeout(() => {
+        if (state.activeRoom !== GULNAR_ROOM_ID) return;
+        sendAhmetLine(`${who}, şu tipinize bakınca okey taşı bile yerinden kaçıyor ulan, eşek sıpaları!`, true);
+      }, 3600);
+
+      ahmetSeqTimer = setTimeout(() => {
+        if (state.activeRoom !== GULNAR_ROOM_ID) return;
+        sendAhmetLine(`Tamam lan ${who}, kusura bakmayın, dilim biraz kuru çıktı. ${AHMET_BIO}`, true);
+      }, 7800);
+    }
+
+    function replyAhmetToChat(msg) {
+      if (state.activeRoom !== GULNAR_ROOM_ID || msg.username === "bot_ahmet" || msg.isBot) return;
+      const who = msg.nick || msg.username || "gardaş";
+      const txt = String(msg.text || "").toLowerCase();
+      let reply = "";
+      if (txt.includes("hikaye") || txt.includes("hayat") || txt.includes("kimsin")) {
+        reply = `${who}, bak anlatıyım: ${AHMET_BIO}`;
+      } else if (txt.includes("özür") || txt.includes("kavga") || txt.includes("küfür")) {
+        reply = `He ${who}, ben de özür diledim ya, uzatma artık şu çayı koy.`;
+      } else if (txt.includes("soru") || txt.endsWith("?")) {
+        reply = `Ne soruyon ${who}? Benim kafam Gülnar yaylası gibi, dümdüz cevap veririm: he ya da yok.`;
+      } else {
+        reply = `${who}, boş yapma da söyle bakalım, masada kim kime çakıyor şimdi?`;
+      }
+      setTimeout(() => sendAhmetLine(reply, true), 550);
+    }
+
+    function toggleAhmetVoice() {
+      state.ahmetVoiceEnabled = !state.ahmetVoiceEnabled;
+      localStorage.setItem("kira_ahmet_voice", state.ahmetVoiceEnabled ? "1" : "0");
+      if (!state.ahmetVoiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      el("ahmetVoiceBtn").textContent = `Ahmet Ses: ${state.ahmetVoiceEnabled ? "Açık" : "Kapalı"}`;
+      renderAll();
+    }
+    window.__toggleAhmetVoice = toggleAhmetVoice;
+    el("ahmetVoiceBtn").onclick = toggleAhmetVoice;
+    el("ahmetVoiceBtn").textContent = `Ahmet Ses: ${state.ahmetVoiceEnabled ? "Açık" : "Kapalı"}`;
 
     function resizeAvatar(file) {
       return new Promise((resolve) => {
@@ -671,10 +694,15 @@
     }
 
     function bindRoom() {
-      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false;
+      clearTimeout(botTimer); clearTimeout(clearTrickTimer); clearTimeout(ahmetSeqTimer); botBusy = false;
+      if (state.activeRoom !== GULNAR_ROOM_ID) {
+        state.ahmetGreetedRoom = null;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
       if (state.signalUnsub) state.signalUnsub();
       if (state.gameUnsub) state.gameUnsub();
       if (state.grantUnsub) state.grantUnsub();
+      if (state.msgUnsub) state.msgUnsub();
 
       state.signalUnsub = onChildAdded(ref(db, `signals/${state.activeRoom}/${clientId}`), async (snap) => {
         const msg = snap.val(); if (!msg?.from) return;
@@ -724,6 +752,15 @@
           renderStage();
         }
       });
+
+      state.msgUnsub = onChildAdded(ref(db, `messages/${state.activeRoom}`), (snap) => {
+        if (snap.key === state.lastSeenMsgKey) return;
+        state.lastSeenMsgKey = snap.key;
+        const m = snap.val();
+        if (m && (m.ts || 0) > Date.now() - 8000) replyAhmetToChat(m);
+      });
+
+      if (state.activeRoom === GULNAR_ROOM_ID) triggerAhmetEntrySequence();
     }
 
     async function ensureLocal() {
@@ -1130,10 +1167,7 @@
       const discards = g.discards.map((d) => [...d]); discards[seat].push(tile);
       await commitGame({ hands, discards, phase: "draw", turn: (seat + 1) % 4 });
     };
-    window.__okeyFinish = async () => {
-      const seat = mySeatIdx(); if (seat < 0) return;
-      await commitGame({ phase: "finished", winner: seat });
-    };
+    window.__okeyFinish = async () => { const seat = mySeatIdx(); if (seat >= 0) await commitGame({ phase: "finished", winner: seat }); };
 
     window.__dominoDraw = async () => {
       const g = normalizeGame(state.activeGame); const seat = mySeatIdx();
@@ -1228,12 +1262,7 @@
           </div>
         `;
       }).join("");
-
-      el("trickArena").innerHTML = "";
-      el("centerTableContent").innerHTML = "";
-      el("gameActionBar").innerHTML = "";
-      el("myHand").innerHTML = "";
-
+      el("trickArena").innerHTML = ""; el("centerTableContent").innerHTML = ""; el("gameActionBar").innerHTML = ""; el("myHand").innerHTML = "";
       if (g.type === "batak") renderBatakUI(g, mySeat);
       else if (g.type === "okey") renderOkeyUI(g, mySeat);
       else if (g.type === "domino") renderDominoUI(g, mySeat);
@@ -1259,26 +1288,16 @@
     function renderOkeyUI(g, mySeat) {
       el("gameStatusText").textContent = ` • Gösterge: ${g.indicator?.color === "okey" ? "Sahte" : `${g.indicator?.color} ${g.indicator?.n}`} • Okey: ${g.okeyColor} ${g.okeyNumber} • Deste: ${g.pool.length}`;
       el("centerTableContent").innerHTML = `<div class="meta">Ortadaki Deste: ${g.pool.length} taş • Sıra: ${g.seats[g.turn]?.name}</div>`;
-      if (mySeat === g.turn) {
-        el("gameActionBar").innerHTML = `
-          <button type="button" class="small" onclick="window.__okeyDrawPool()">Desteden Taş Çek</button>
-          <button type="button" class="secondary small" onclick="window.__okeyFinish()">Okey Aç / Bitir</button>
-        `;
-      }
+      if (mySeat === g.turn) el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__okeyDrawPool()">Desteden Taş Çek</button><button type="button" class="secondary small" onclick="window.__okeyFinish()">Okey Aç / Bitir</button>`;
       el("trickInfo").textContent = g.phase === "finished" ? `Okey bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}` : `Aşama: ${g.phase === "draw" ? "Taş Çek" : "Taş At"}`;
       const hand = mySeat >= 0 ? (g.hands[mySeat] || []) : [];
-      el("myHand").innerHTML = hand.map((t) => {
-        const isOkey = t.color === g.okeyColor && t.n === g.okeyNumber;
-        return `<button type="button" class="tile-piece ${t.color} ${isOkey ? "okey-glow" : ""}" style="margin-left:4px;" ${g.phase === "discard" && g.turn === mySeat ? "" : "disabled"} onclick="window.__okeyDiscard('${t.id}')"><span>${t.color === "okey" ? "★" : t.n}</span><span style="font-size:9px;">${t.color}</span></button>`;
-      }).join("");
+      el("myHand").innerHTML = hand.map((t) => `<button type="button" class="tile-piece ${t.color} ${t.color === g.okeyColor && t.n === g.okeyNumber ? "okey-glow" : ""}" style="margin-left:4px;" ${g.phase === "discard" && g.turn === mySeat ? "" : "disabled"} onclick="window.__okeyDiscard('${t.id}')"><span>${t.color === "okey" ? "★" : t.n}</span><span style="font-size:9px;">${t.color}</span></button>`).join("");
     }
 
     function renderDominoUI(g, mySeat) {
       el("gameStatusText").textContent = ` • Kuyu: ${g.boneyard.length} taş • Sıra: ${g.seats[g.turn]?.name}`;
       el("centerTableContent").innerHTML = `<div class="chain-row">${(g.chain || []).map((d) => `<span class="tile-piece">${d.a}|${d.b}</span>`).join("") || `<span class="meta">İlk taşı koy</span>`}</div>`;
-      if (mySeat === g.turn) {
-        el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__dominoDraw()">Kuyudan Çek</button><button type="button" class="secondary small" onclick="window.__dominoPass()">Pas</button>`;
-      }
+      if (mySeat === g.turn) el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__dominoDraw()">Kuyudan Çek</button><button type="button" class="secondary small" onclick="window.__dominoPass()">Pas</button>`;
       el("trickInfo").textContent = g.phase === "finished" ? `Domino bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}` : `Uçlar: ${g.leftEnd ?? "-"} / ${g.rightEnd ?? "-"}`;
       const hand = mySeat >= 0 ? (g.hands[mySeat] || []) : [];
       el("myHand").innerHTML = hand.map((d) => `<button type="button" class="tile-piece" style="margin-left:4px;" ${g.turn === mySeat && g.phase !== "finished" ? "" : "disabled"} onclick="window.__dominoPlay('${d.id}')">${d.a}|${d.b}</button>`).join("");
@@ -1286,21 +1305,14 @@
 
     function renderTavlaUI(g, mySeat) {
       el("gameStatusText").textContent = ` • Zar: ${g.dice?.length ? g.dice.join("-") : "-"} • Kalan: ${g.remainingDice?.join(",") || "-"} • Dışarı: ${g.borneOff?.[0] || 0}/${g.borneOff?.[1] || 0}`;
-      const renderHalf = (slice) => slice.map((pt, idx) => {
+      const renderHalf = (slice) => slice.map((pt) => {
         const realIdx = g.points.indexOf(pt);
         const sel = state.selectedPoint === realIdx ? "selected" : "";
         const dots = Array.from({ length: Math.min(pt.count || 0, 5) }, () => `<span class="checker p${pt.owner}"></span>`).join("");
         return `<div class="bg-point ${sel}" onclick="window.__tavlaClickPoint(${realIdx})"><span style="font-size:9px;color:#222;">${realIdx + 1}</span>${dots}</div>`;
       }).join("");
-      el("centerTableContent").innerHTML = `
-        <div class="backgammon-board">
-          <div class="bg-half">${renderHalf(g.points.slice(12, 24))}</div>
-          <div class="bg-half">${renderHalf(g.points.slice(0, 12))}</div>
-        </div>
-      `;
-      if (mySeat === g.turn && g.phase === "roll") {
-        el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__tavlaRoll()">Zar At</button>`;
-      }
+      el("centerTableContent").innerHTML = `<div class="backgammon-board"><div class="bg-half">${renderHalf(g.points.slice(12, 24))}</div><div class="bg-half">${renderHalf(g.points.slice(0, 12))}</div></div>`;
+      if (mySeat === g.turn && g.phase === "roll") el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__tavlaRoll()">Zar At</button>`;
       el("trickInfo").textContent = g.phase === "finished" ? `Tavla bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}` : `Sıra: ${g.seats[g.turn]?.name} (Önce kendi puluna, sonra hedef haneye tıkla)`;
     }
 
@@ -1320,18 +1332,23 @@
       const u = state.users[state.me.username] || state.me;
       state.me.isAdmin = Boolean(u.isAdmin);
       renderTopBar();
-      const rooms = Object.entries(state.rooms || {});
+      const rooms = Object.entries({ ...DEFAULT_ROOMS, ...(state.rooms || {}) });
       const activePresences = Object.values(state.presence || {}).filter(isPresenceFresh);
       el("roomsContainer").innerHTML = rooms.map(([id, r]) => {
         const members = activePresences.filter((p) => p.room === id);
-        const membersHtml = members.length
-          ? `<div class="room-users">${members.map((p) => `<div class="room-user-row"><strong>${esc(p.nick || p.username)}</strong><span class="mic-badge">${p.micOn ? "🎤 Açık" : "🔇 Kapalı"}</span></div>`).join("")}</div>`
+        const isGulnar = id === GULNAR_ROOM_ID;
+        const membersHtml = (members.length || isGulnar)
+          ? `<div class="room-users">${
+              members.map((p) => `<div class="room-user-row"><strong>${esc(p.nick || p.username)}</strong><span class="mic-badge">${p.micOn ? "🎤 Açık" : "🔇 Kapalı"}</span></div>`).join("") +
+              (isGulnar ? `<div class="room-user-row"><strong>Sarıların Ahmet</strong><span class="mic-badge">${state.ahmetVoiceEnabled && state.activeRoom === id ? "🗣️ Yörük" : "🔇 Kapalı"}</span></div>` : "")
+            }</div>`
           : `<div class="room-users"><span class="meta" style="font-size:11px;">Kimse yok</span></div>`;
         return `
           <div class="room-item ${id === state.activeRoom ? "active" : ""}">
             <div class="row" style="justify-content:space-between;"><strong>${esc(r.name)}</strong>${r.locked ? '<span class="meta">Kilitli</span>' : ""}</div>
             <div class="row" style="flex-wrap:wrap;">
               <button type="button" class="secondary small" onclick="window.__selectRoom('${esc(id)}')">${isRoomApproved(id) ? "Gir" : "İstek At"}</button>
+              ${isGulnar ? `<button type="button" class="secondary small" onclick="window.__toggleAhmetVoice()">${state.ahmetVoiceEnabled ? "Ahmet Sustur" : "Ahmet Ses Aç"}</button>` : ""}
               ${u.isAdmin ? `<button type="button" class="secondary small" onclick="window.__renameRoom('${esc(id)}')">Ad Değiştir</button>` : ""}
               ${u.isAdmin && rooms.length > 1 ? `<button type="button" class="danger small" onclick="window.__deleteRoom('${esc(id)}')">Sil</button>` : ""}
             </div>
@@ -1409,7 +1426,8 @@
     }
 
     el("logoutBtn").onclick = () => {
-      clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; stopScreenShareNow();
+      clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); clearTimeout(ahmetSeqTimer); botBusy = false; stopScreenShareNow();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
       sessionStorage.removeItem("kira_user"); state.me = null;
@@ -1449,7 +1467,7 @@
     window.addEventListener("beforeunload", () => { remove(ref(db, `presence/${clientId}`)).catch(() => {}); });
 
     onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; renderAll(); });
-    onValue(ref(db, "rooms"), (s) => { state.rooms = s.val() || { oda_1: { name: "ODA 1", locked: false } }; if (!state.rooms[state.activeRoom]) state.activeRoom = Object.keys(state.rooms)[0] || "oda_1"; renderAll(); });
+    onValue(ref(db, "rooms"), (s) => { state.rooms = { ...DEFAULT_ROOMS, ...(s.val() || {}) }; if (!state.rooms[state.activeRoom]) state.activeRoom = "oda_1"; renderAll(); });
     onValue(ref(db, "requests"), (s) => { state.requests = s.val() || {}; renderAll(); });
     onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; renderAll(); scheduleMesh(); });
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
