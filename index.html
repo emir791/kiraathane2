@@ -6,15 +6,9 @@
   <title>KIRAATHANE</title>
   <style>
     :root {
-      --bg: #0b0b0b;
-      --panel: #88c456;
-      --panel-2: #76b246;
-      --text: #f6f4e8;
-      --muted: #e6e2cf;
-      --accent: #d9b37c;
-      --danger: #b83b3b;
-      --border: #1b1b1b;
-      --topbar-h: 62px;
+      --bg: #0b0b0b; --panel: #88c456; --panel-2: #76b246;
+      --text: #f6f4e8; --muted: #e6e2cf; --accent: #d9b37c;
+      --danger: #b83b3b; --border: #1b1b1b; --topbar-h: 62px;
     }
     body[data-theme="siyah-bej"] { --bg:#0d0c0b; --panel:#1a1816; --panel-2:#262320; --text:#efe3cf; --muted:#c7b8a1; --accent:#d6b485; --border:#3b352f; }
     body[data-theme="kahverengi-yesil"] { --bg:#2b1e16; --panel:#3d2b20; --panel-2:#4f392b; --text:#cbe8b8; --muted:#a6c893; --accent:#78b85c; --border:#664c3b; }
@@ -37,30 +31,14 @@
     .meta { font-size: 12px; color: var(--muted); }
     .avatar { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); display: grid; place-items: center; font-weight: 700; flex: 0 0 auto; }
 
-    .topbar {
-      height: var(--topbar-h);
-      display: grid;
-      grid-template-columns: 240px 1fr auto auto;
-      gap: 10px;
-      align-items: center;
-      padding: 6px 10px;
-      background: var(--bg);
-      border-bottom: 2px solid var(--border);
-      position: sticky; top: 0; z-index: 30;
-    }
+    .topbar { height: var(--topbar-h); display: grid; grid-template-columns: 240px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; background: var(--bg); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 30; }
     .member-box { background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; height: 100%; overflow: hidden; }
     .brand-title { text-align: center; font-size: 22px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; }
     .media-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .top-actions { display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; }
     .top-actions button { padding: 2px 8px; font-size: 11px; height: 22px; }
 
-    .workspace {
-      display: grid;
-      grid-template-columns: 240px minmax(0, 1fr) 290px;
-      gap: 14px;
-      padding: 12px 10px;
-      min-height: calc(100vh - var(--topbar-h));
-    }
+    .workspace { display: grid; grid-template-columns: 240px minmax(0, 1fr) 290px; gap: 14px; padding: 12px 10px; min-height: calc(100vh - var(--topbar-h)); }
     @media (max-width: 1020px) {
       .topbar { grid-template-columns: 1fr auto; height: auto; }
       .brand-title { grid-column: 1 / -1; order: -1; font-size: 18px; }
@@ -86,9 +64,10 @@
     .seat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 5px; }
     .hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .card-btn { width: auto; padding: 6px 10px; background: #f8f3e6; color: #151515; border-radius: 6px; }
-    .card-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .card-btn.red { color: #b81d24; }
+    .card-btn:disabled { opacity: .4; cursor: not-allowed; }
 
-    .play-launcher { position: relative; display: flex; justify-content: flex-end; }
+    .play-launcher { position: relative; display: flex; justify-content: flex-end; gap: 8px; }
     .play-menu { position: absolute; right: 0; bottom: 115%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: grid; gap: 4px; min-width: 170px; z-index: 25; }
 
     .chat-box { height: 100%; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; min-height: 520px; }
@@ -130,15 +109,12 @@
           <div id="meMeta" class="meta"></div>
         </div>
       </div>
-
       <div class="brand-title">KIRAATHANE</div>
-
       <div class="media-controls">
         <button type="button" id="micBtn" class="secondary small">Mikrofon: Kapalı</button>
         <button type="button" id="camBtn" class="secondary small">Kamera: Kapalı</button>
         <button type="button" id="screenBtn" class="secondary small">Ekran Paylaş: Kapalı</button>
       </div>
-
       <div class="top-actions">
         <button type="button" id="openSettingsBtn" class="secondary">Ayarlar</button>
         <button type="button" id="logoutBtn" class="danger">ÇIKIŞ</button>
@@ -156,7 +132,6 @@
         <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
         <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
         <div class="room-slot-empty">ODA EKLEME SIRASI İÇİN BOŞLUK</div>
-
         <div class="room-item">
           <strong>ODA GİRİŞ İSTEĞİ</strong>
           <div id="requestsList" class="meta">Bekleyen istek yok.</div>
@@ -198,7 +173,6 @@
                 <button type="button" id="endGameBtn" class="danger small">Oyunu Bitir</button>
               </div>
             </div>
-
             <div id="seatsGrid" class="seats-grid"></div>
             <div id="bidControls" class="row hidden" style="flex-wrap:wrap;"></div>
             <div id="trumpControls" class="row hidden" style="flex-wrap:wrap;"></div>
@@ -208,6 +182,7 @@
         </div>
 
         <div class="play-launcher">
+          <button type="button" id="npcPingBtn" class="secondary small">Sarhoş Rıza Seslensin</button>
           <button type="button" id="playMenuBtn" class="small">Oyun oyna</button>
           <div id="playMenu" class="play-menu hidden">
             <button type="button" class="secondary small" data-game="batak">Batak (4 Kişilik)</button>
@@ -236,7 +211,6 @@
         <h3>Ayarlar &amp; Üyelik</h3>
         <button type="button" id="closeSettingsBtn" class="secondary small">Kapat</button>
       </div>
-
       <div class="row">
         <img id="settingsAvatarPreview" class="avatar" style="width:60px;height:60px;" alt="" />
         <div style="flex:1;display:grid;gap:6px;">
@@ -244,17 +218,14 @@
           <input id="settingsAvatarInput" type="file" accept="image/*" />
         </div>
       </div>
-
       <div class="row">
         <input id="settingsNickInput" type="text" placeholder="Görünen ad" />
         <button type="button" id="saveNickBtn" class="small">Kaydet</button>
       </div>
-
       <div class="row">
         <input id="settingsPassInput" type="password" placeholder="Yeni şifre" />
         <button type="button" id="savePassBtn" class="secondary small">Şifre Değiştir</button>
       </div>
-
       <div>
         <div class="meta">Tema Seçimi</div>
         <select id="themeSelect">
@@ -265,12 +236,10 @@
           <option value="acikmavi-bordo">Açık mavi üzerine bordo</option>
         </select>
       </div>
-
       <div class="row" style="justify-content:space-between;">
         <button type="button" id="micTestBtn" class="secondary small">Mikrofon Testi Başlat</button>
         <span id="micTestLevel" class="meta">Seviye: %0</span>
       </div>
-
       <div class="row" style="justify-content:space-between;">
         <label class="meta">Uygulama İçi Ses Yükseltme</label>
         <select id="boostSelect" style="width:auto;">
@@ -279,7 +248,6 @@
           <option value="2.2">Yüksek (2.2x)</option>
         </select>
       </div>
-
       <button type="button" id="deleteAccountBtn" class="danger">Hesabımı Sil</button>
       <div id="settingsStatus" class="meta"></div>
     </div>
@@ -316,9 +284,16 @@
     const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
     const EMOJIS = ["😀","😂","☕","🇹🇷","👍","👏","🔥","❤️","🤔","😮","🎉","🙏"];
     const SUITS = ["♠","♥","♦","♣"];
+    const RANK_LABELS = { 11:"J", 12:"Q", 13:"K", 14:"A" };
     const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
     const BID_OPTIONS = [5,6,7,8,9,10,11];
     const DIFFICULTY_BOT_WIN = { easy: 0.25, medium: 0.70, hard: 0.90 };
+    const RIZA_LINES = [
+      "Çay soğudu, biriniz şu ortadaki kartı da atıversin artık.",
+      "Bu masada koz bilen var mıydı yoksa gözümüzden mi kaçtı?",
+      "Gene akşam oldu, cebimde bozukluk, dilimde eski bir hesap...",
+      "Batak'ta şansım dönmedi ama selamınızı alırım."
+    ];
 
     const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
     localStorage.setItem("kira_cid", clientId);
@@ -326,41 +301,26 @@
     const el = (id) => document.getElementById(id);
     const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const fmtCard = (c) => `${RANK_LABELS[c.r] || c.r}${c.s}`;
 
     const state = {
-      authMode: "login",
-      me: null,
-      users: {},
+      authMode: "login", me: null, users: {},
       rooms: { oda_1: { name: "ODA 1", locked: false } },
-      activeRoom: "oda_1",
-      approvedRooms: new Set(["oda_1"]),
-      requests: {},
-      presence: {},
-      messages: {},
-      activeGame: null,
+      activeRoom: "oda_1", approvedRooms: new Set(["oda_1"]),
+      requests: {}, presence: {}, messages: {}, activeGame: null,
       theme: localStorage.getItem("kira_theme") || "siyah-bej",
       boost: Number(localStorage.getItem("kira_boost") || "1"),
-      zoomedId: null,
-      localStream: null,
-      screenStream: null,
-      micOn: false,
-      camOn: false,
-      screenOn: false,
-      peers: new Map(),
-      remoteStreams: new Map(),
-      pendingIce: new Map(),
-      signalUnsub: null,
-      gameUnsub: null,
-      grantUnsub: null
+      zoomedId: null, localStream: null, screenStream: null,
+      micOn: false, camOn: false, screenOn: false,
+      peers: new Map(), remoteStreams: new Map(), pendingIce: new Map(),
+      signalUnsub: null, gameUnsub: null, grantUnsub: null
     };
 
-    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botActionTimer = null;
+    let audioCtx = null, boostGainMap = new Map(), testStream = null, testRaf = null, meshTimer = null, botActionTimer = null, gameSeq = 0, botBusy = false;
 
     function applyTheme(t) {
-      state.theme = t;
-      document.body.dataset.theme = t;
-      localStorage.setItem("kira_theme", t);
-      el("themeSelect").value = t;
+      state.theme = t; document.body.dataset.theme = t;
+      localStorage.setItem("kira_theme", t); el("themeSelect").value = t;
     }
     applyTheme(state.theme);
 
@@ -370,10 +330,8 @@
         fr.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const c = document.createElement("canvas");
-            c.width = c.height = 140;
-            const ctx = c.getContext("2d");
-            const m = Math.min(img.width, img.height);
+            const c = document.createElement("canvas"); c.width = c.height = 140;
+            const ctx = c.getContext("2d"); const m = Math.min(img.width, img.height);
             ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 140, 140);
             resolve(c.toDataURL("image/jpeg", 0.72));
           };
@@ -393,36 +351,24 @@
       if (!state.me) return;
       const u = state.users[state.me.username] || state.me;
       set(ref(db, `presence/${clientId}`), {
-        cid: clientId,
-        username: state.me.username,
-        nick: u.displayName || state.me.username,
-        avatar: u.avatar || "",
-        isAdmin: Boolean(u.isAdmin),
-        room: state.activeRoom,
-        approved: isRoomApproved(state.activeRoom),
-        screenOn: state.screenOn,
-        camOn: state.camOn,
-        updatedAt: Date.now()
-      }).catch((e) => console.error("Presence sync:", e));
+        cid: clientId, username: state.me.username, nick: u.displayName || state.me.username,
+        avatar: u.avatar || "", isAdmin: Boolean(u.isAdmin), room: state.activeRoom,
+        approved: isRoomApproved(state.activeRoom), screenOn: state.screenOn, camOn: state.camOn, updatedAt: Date.now()
+      }).catch(() => {});
     }
 
     async function resetPeer(cid) {
       const pc = state.peers.get(cid);
       if (pc) { pc.close(); state.peers.delete(cid); }
-      state.pendingIce.delete(cid);
-      state.remoteStreams.delete(cid);
-      boostGainMap.delete(cid);
+      state.pendingIce.delete(cid); state.remoteStreams.delete(cid); boostGainMap.delete(cid);
     }
 
     function attachBoostToStream(cid, stream) {
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const src = audioCtx.createMediaStreamSource(stream);
-        const gain = audioCtx.createGain();
-        gain.gain.value = state.boost;
-        src.connect(gain);
-        gain.connect(audioCtx.destination);
-        boostGainMap.set(cid, gain);
+        const gain = audioCtx.createGain(); gain.gain.value = state.boost;
+        src.connect(gain); gain.connect(audioCtx.destination); boostGainMap.set(cid, gain);
       } catch {}
     }
 
@@ -433,18 +379,13 @@
 
     async function createPeer(remoteCid, isInit) {
       await resetPeer(remoteCid);
-      const pc = new RTCPeerConnection(rtcConfig);
-      state.peers.set(remoteCid, pc);
-      const stream = new MediaStream();
-      state.remoteStreams.set(remoteCid, stream);
-
+      const pc = new RTCPeerConnection(rtcConfig); state.peers.set(remoteCid, pc);
+      const stream = new MediaStream(); state.remoteStreams.set(remoteCid, stream);
       const activeLocal = state.screenStream || state.localStream;
       if (activeLocal) activeLocal.getTracks().forEach((t) => pc.addTrack(t, activeLocal));
-
       pc.ontrack = (ev) => {
         (ev.streams?.[0]?.getTracks() || (ev.track ? [ev.track] : [])).forEach((t) => stream.addTrack(t));
-        attachBoostToStream(remoteCid, stream);
-        renderStage();
+        attachBoostToStream(remoteCid, stream); renderStage();
       };
       pc.onicecandidate = (ev) => {
         if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() }).catch(() => {});
@@ -460,8 +401,7 @@
     async function renegotiate() {
       const activeLocal = state.screenStream || state.localStream;
       for (const [cid, pc] of state.peers) {
-        const senders = pc.getSenders();
-        for (const s of senders) pc.removeTrack(s);
+        for (const s of pc.getSenders()) pc.removeTrack(s);
         if (activeLocal) activeLocal.getTracks().forEach((t) => pc.addTrack(t, activeLocal));
         if (clientId < cid && pc.signalingState === "stable") {
           const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
@@ -484,22 +424,20 @@
     }
 
     function bindRoom() {
-      clearTimeout(botActionTimer);
+      clearTimeout(botActionTimer); botBusy = false;
       if (state.signalUnsub) state.signalUnsub();
       if (state.gameUnsub) state.gameUnsub();
       if (state.grantUnsub) state.grantUnsub();
 
       state.signalUnsub = onChildAdded(ref(db, `signals/${state.activeRoom}/${clientId}`), async (snap) => {
-        const msg = snap.val();
-        if (!msg?.from) return;
+        const msg = snap.val(); if (!msg?.from) return;
         remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`)).catch(() => {});
         if (msg.type === "offer") {
           const pc = await createPeer(msg.from, false);
           await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
           for (const c of (state.pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
           state.pendingIce.delete(msg.from);
-          const ans = await pc.createAnswer();
-          await pc.setLocalDescription(ans);
+          const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
           await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), { from: clientId, type: "answer", sdp: ans });
         } else if (msg.type === "answer") {
           const pc = state.peers.get(msg.from);
@@ -524,9 +462,17 @@
       });
 
       state.gameUnsub = onValue(ref(db, `games/${state.activeRoom}/active`), (s) => {
-        state.activeGame = s.val() || null;
-        renderStage();
-        maybeRunBotAction();
+        const val = s.val();
+        if (val) {
+          if (!state.activeGame || (val.seq ?? 0) >= (state.activeGame.seq ?? 0)) {
+            state.activeGame = val;
+            renderStage();
+            maybeRunBotAction();
+          }
+        } else if (!state.activeGame?._localOnly) {
+          state.activeGame = null;
+          renderStage();
+        }
       });
     }
 
@@ -539,28 +485,23 @@
     }
 
     el("micBtn").onclick = async () => {
-      const s = await ensureLocal();
-      state.micOn = !state.micOn;
+      const s = await ensureLocal(); state.micOn = !state.micOn;
       s.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
       await renegotiate(); syncPresence(); renderTopBar(); renderStage();
     };
-
     el("camBtn").onclick = async () => {
-      const s = await ensureLocal();
-      state.camOn = !state.camOn;
+      const s = await ensureLocal(); state.camOn = !state.camOn;
       s.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
       await renegotiate(); syncPresence(); renderTopBar(); renderStage();
     };
 
     async function startScreenShareNow() {
-      if (state.activeGame) await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {});
+      if (state.activeGame) { clearTimeout(botActionTimer); state.activeGame = null; await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); }
       const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-      state.screenStream = scr;
-      state.screenOn = true;
+      state.screenStream = scr; state.screenOn = true;
       scr.getVideoTracks()[0].onended = stopScreenShareNow;
       await renegotiate(); syncPresence(); renderTopBar(); renderStage();
     }
-
     async function stopScreenShareNow() {
       if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
       state.screenOn = false;
@@ -569,19 +510,14 @@
 
     el("screenBtn").onclick = async () => {
       if (state.screenOn) return stopScreenShareNow();
-      if (state.activeGame) {
-        el("confirmShareModal").classList.remove("hidden");
-        return;
-      }
+      if (state.activeGame) { el("confirmShareModal").classList.remove("hidden"); return; }
       await startScreenShareNow();
     };
     el("stopScreenBtn").onclick = stopScreenShareNow;
     el("cancelShareBtn").onclick = () => el("confirmShareModal").classList.add("hidden");
-    el("confirmShareBtn").onclick = async () => {
-      el("confirmShareModal").classList.add("hidden");
-      await startScreenShareNow();
-    };
+    el("confirmShareBtn").onclick = async () => { el("confirmShareModal").classList.add("hidden"); await startScreenShareNow(); };
 
+    // Batak Motoru
     function createDeck() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ s, r, id: `${r}${s}` });
@@ -589,57 +525,36 @@
       return d;
     }
 
-    function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = null) {
-      const diff = difficulty || el("batakDifficultySelect")?.value || "medium";
-      const botWinTarget = DIFFICULTY_BOT_WIN[diff] ?? 0.70;
+    function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = "medium") {
+      const botWinTarget = DIFFICULTY_BOT_WIN[difficulty] ?? 0.70;
       const botFavored = Math.random() < botWinTarget;
-
       const deck = createDeck();
-      const strongCards = [];
-      const normalCards = [];
-      for (const c of deck) {
-        if (c.r >= 11) strongCards.push(c);
-        else normalCards.push(c);
-      }
+      const strongCards = deck.filter((c) => c.r >= 11);
+      const normalCards = deck.filter((c) => c.r < 11);
+      const hands = [[],[],[],[]];
 
-      const hands = [[], [], [], []];
       const humanSeats = seats.map((s, i) => (s.type === "human" ? i : -1)).filter((i) => i >= 0);
       const botSeats = seats.map((s, i) => (s.type === "bot" ? i : -1)).filter((i) => i >= 0);
       const favoredSeats = botFavored ? (botSeats.length ? botSeats : [1,2,3]) : (humanSeats.length ? humanSeats : [0]);
 
       let idx = 0;
       for (const c of strongCards) {
-        const targetList = idx < Math.floor(strongCards.length * 0.65) ? favoredSeats : [0,1,2,3];
-        const seat = targetList.find((s) => hands[s].length < 13) ?? targetList[idx % targetList.length];
-        if (hands[seat].length < 13) hands[seat].push(c);
-        else normalCards.push(c);
+        const list = idx < Math.floor(strongCards.length * 0.65) ? favoredSeats : [0,1,2,3];
+        const seat = list.find((s) => hands[s].length < 13) ?? list[idx % list.length];
+        if (hands[seat].length < 13) hands[seat].push(c); else normalCards.push(c);
         idx++;
       }
       for (const c of normalCards) {
         const seat = hands.findIndex((h) => h.length < 13);
         if (seat >= 0) hands[seat].push(c);
       }
+      for (const h of hands) h.sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || a.r - b.r);
 
       return {
-        type: "batak",
-        phase: "bidding",
-        difficulty: diff,
-        round,
-        maxRounds,
-        bidTurn: 0,
-        bids: [null,null,null,null],
-        highestBid: 0,
-        bidWinner: null,
-        trump: null,
-        turn: 0,
-        leadSuit: null,
-        trick: [],
-        tricksWon: [0,0,0,0],
-        scores,
-        hands,
-        seats,
-        winner: null,
-        updatedAt: Date.now()
+        type: "batak", seq: ++gameSeq, phase: "bidding", difficulty, round, maxRounds,
+        bidTurn: 0, bids: [null,null,null,null], highestBid: 0, bidWinner: null,
+        trump: null, turn: 0, leadSuit: null, trick: [], tricksWon: [0,0,0,0],
+        scores, hands, seats, winner: null, updatedAt: Date.now()
       };
     }
 
@@ -651,26 +566,28 @@
         if (c.r >= 13) highCards += 1;
       }
       const bestSuit = Object.entries(bySuit).sort((a, b) => b[1] - a[1])[0][0];
-      const estBid = Math.round(bySuit[bestSuit] + highCards * 0.5);
-      return { bestSuit, estBid };
+      return { bestSuit, estBid: Math.round(bySuit[bestSuit] + highCards * 0.5) };
+    }
+
+    function getLegalCards(g, seatIdx) {
+      const hand = g.hands?.[seatIdx] || [];
+      if (!hand.length || !g.leadSuit) return hand;
+      const follow = hand.filter((c) => c.s === g.leadSuit);
+      if (follow.length) return follow;
+      const trumps = g.trump ? hand.filter((c) => c.s === g.trump) : [];
+      return trumps.length ? trumps : hand;
     }
 
     function chooseBotCard(g, seatIdx) {
-      const hand = g.hands[seatIdx] || [];
-      if (!hand.length) return null;
-      const followLead = g.leadSuit ? hand.filter((c) => c.s === g.leadSuit) : [];
-      const trumps = g.trump ? hand.filter((c) => c.s === g.trump) : [];
-      const legal = followLead.length ? followLead : (g.leadSuit && trumps.length ? trumps : hand);
-
+      const legal = getLegalCards(g, seatIdx);
+      if (!legal.length) return null;
       if (g.difficulty === "easy") {
         return [...legal].sort((a, b) => a.r - b.r)[Math.floor(Math.random() * Math.min(3, legal.length))];
       }
-      const cardPower = (c) => (c.s === g.trump ? 100 + c.r : c.s === g.leadSuit ? c.r : c.r - 20);
-      const currentBest = g.trick.length ? Math.max(...g.trick.map((t) => cardPower(t.card))) : -99;
-      const winningCards = legal.filter((c) => cardPower(c) > currentBest).sort((a, b) => cardPower(a) - cardPower(b));
-      if (winningCards.length) {
-        return g.difficulty === "hard" || Math.random() < 0.7 ? winningCards[0] : legal[0];
-      }
+      const power = (c) => (c.s === g.trump ? 100 + c.r : c.s === g.leadSuit ? c.r : c.r - 20);
+      const bestTrick = g.trick?.length ? Math.max(...g.trick.map((t) => power(t.card))) : -99;
+      const winners = legal.filter((c) => power(c) > bestTrick).sort((a, b) => power(a) - power(b));
+      if (winners.length) return g.difficulty === "hard" || Math.random() < 0.7 ? winners[0] : legal[0];
       return [...legal].sort((a, b) => a.r - b.r)[0];
     }
 
@@ -679,19 +596,25 @@
       return state.activeGame.seats.findIndex((s) => s.type === "human" && s.username === state.me.username);
     }
 
-    async function saveGameState(roomId, gameData, isFullReplace = false) {
+    async function commitGame(patch, fullReplace = false) {
+      const roomId = state.activeRoom;
+      const next = fullReplace
+        ? { ...patch, seq: ++gameSeq, updatedAt: Date.now() }
+        : { ...(state.activeGame || {}), ...patch, seq: ++gameSeq, updatedAt: Date.now() };
+      state.activeGame = next;
+      renderStage();
       try {
-        if (isFullReplace) await set(ref(db, `games/${roomId}/active`), gameData);
-        else await update(ref(db, `games/${roomId}/active`), gameData);
-      } catch (err) {
-        console.error("Batak sync:", err);
-        state.activeGame = isFullReplace ? gameData : { ...(state.activeGame || {}), ...gameData };
-        renderStage();
+        if (fullReplace) await set(ref(db, `games/${roomId}/active`), next);
+        else await update(ref(db, `games/${roomId}/active`), next);
+      } catch {
+        next._localOnly = true;
       }
+      maybeRunBotAction();
     }
 
     function maybeRunBotAction() {
       clearTimeout(botActionTimer);
+      if (botBusy) return;
       const g = state.activeGame;
       if (!g || g.phase === "finished" || !state.me) return;
       const mySeat = mySeatIdx();
@@ -699,155 +622,59 @@
       if (firstHuman !== -1 && mySeat !== firstHuman && !state.me.isAdmin) return;
 
       botActionTimer = setTimeout(async () => {
-        const cur = state.activeGame;
-        if (!cur || cur.phase === "finished") return;
+        if (botBusy) return;
+        botBusy = true;
+        try {
+          const cur = state.activeGame;
+          if (!cur || cur.phase === "finished") return;
 
-        if (cur.phase === "bidding") {
-          const seat = cur.seats[cur.bidTurn];
-          if (seat?.type !== "bot") return;
-          const { estBid } = evaluateHandPower(cur.hands[cur.bidTurn] || []);
-          const minBid = Math.max(5, (cur.highestBid || 0) + 1);
-          const maxCap = cur.difficulty === "hard" ? 11 : cur.difficulty === "medium" ? 8 : 6;
-          const bids = [...cur.bids];
-          let highestBid = cur.highestBid, bidWinner = cur.bidWinner;
-
-          if (estBid >= minBid && estBid <= maxCap && minBid <= 11) {
-            const chosen = Math.min(11, Math.max(minBid, estBid));
-            bids[cur.bidTurn] = chosen; highestBid = chosen; bidWinner = cur.bidTurn;
-          } else {
-            bids[cur.bidTurn] = 0;
-          }
-
-          const nextTurn = cur.bidTurn + 1;
-          if (nextTurn < 4) {
-            await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, bidTurn: nextTurn });
-          } else {
-            if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
-            await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
-          }
-          return;
-        }
-
-        if (cur.phase === "trump") {
-          if (cur.seats[cur.bidWinner]?.type !== "bot") return;
-          const { bestSuit } = evaluateHandPower(cur.hands[cur.bidWinner] || []);
-          await saveGameState(state.activeRoom, { trump: bestSuit, phase: "playing", turn: cur.bidWinner });
-          return;
-        }
-
-        if (cur.phase === "playing") {
-          if (cur.seats[cur.turn]?.type !== "bot") return;
-          const pick = chooseBotCard(cur, cur.turn);
-          if (!pick) return;
-          const hands = cur.hands.map((h) => [...h]);
-          const idx = hands[cur.turn].findIndex((c) => c.id === pick.id);
-          if (idx === -1) return;
-          const card = hands[cur.turn].splice(idx, 1)[0];
-          const leadSuit = cur.trick.length === 0 ? card.s : cur.leadSuit;
-          const trick = [...cur.trick, { seat: cur.turn, card }];
-          let tricksWon = [...cur.tricksWon], scores = [...cur.scores], nextTurn = (cur.turn + 1) % 4, nextTrick = trick, nextLead = leadSuit;
-
-          if (trick.length === 4) {
-            const scoreCard = (e) => (e.card.s === cur.trump ? 100 + e.card.r : e.card.s === leadSuit ? e.card.r : e.card.r - 20);
-            const win = trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
-            tricksWon[win.seat] += 1;
-            nextTurn = win.seat; nextTrick = []; nextLead = null;
-
-            if (hands[0].length === 0) {
-              scores = scores.map((sc, i) => sc + (tricksWon[i] >= (cur.bids[i] || 4) ? tricksWon[i] * 10 : -(cur.bids[i] || 4) * 10));
-              if (cur.round >= cur.maxRounds) {
-                const maxSc = Math.max(...scores);
-                await saveGameState(state.activeRoom, { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
-                return;
-              }
-              await saveGameState(state.activeRoom, dealBatak(cur.seats, cur.maxRounds, cur.round + 1, scores, cur.difficulty), true);
-              return;
+          if (cur.phase === "bidding") {
+            if (cur.seats[cur.bidTurn]?.type !== "bot") return;
+            const { estBid } = evaluateHandPower(cur.hands[cur.bidTurn] || []);
+            const minBid = Math.max(5, (cur.highestBid || 0) + 1);
+            const maxCap = cur.difficulty === "hard" ? 11 : cur.difficulty === "medium" ? 8 : 6;
+            const bids = [...cur.bids];
+            let highestBid = cur.highestBid, bidWinner = cur.bidWinner;
+            if (estBid >= minBid && estBid <= maxCap && minBid <= 11) {
+              const chosen = Math.min(11, Math.max(minBid, estBid));
+              bids[cur.bidTurn] = chosen; highestBid = chosen; bidWinner = cur.bidTurn;
+            } else {
+              bids[cur.bidTurn] = 0;
             }
+            const nextTurn = cur.bidTurn + 1;
+            if (nextTurn < 4) await commitGame({ bids, highestBid, bidWinner, bidTurn: nextTurn });
+            else {
+              if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
+              await commitGame({ bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+            }
+            return;
           }
-          await saveGameState(state.activeRoom, { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+
+          if (cur.phase === "trump") {
+            if (cur.seats[cur.bidWinner]?.type !== "bot") return;
+            const { bestSuit } = evaluateHandPower(cur.hands[cur.bidWinner] || []);
+            await commitGame({ trump: bestSuit, phase: "playing", turn: cur.bidWinner });
+            return;
+          }
+
+          if (cur.phase === "playing") {
+            if (cur.seats[cur.turn]?.type !== "bot") return;
+            const pick = chooseBotCard(cur, cur.turn);
+            if (!pick) return;
+            await applyCardPlay(cur.turn, pick.id);
+          }
+        } finally {
+          botBusy = false;
         }
-      }, 650);
+      }, 480);
     }
 
-    el("playMenuBtn").onclick = () => el("playMenu").classList.toggle("hidden");
-    el("playMenu").querySelector('[data-game="batak"]').onclick = async () => {
-      el("playMenu").classList.add("hidden");
-      if (!state.me) return alert("Önce giriş yapmalısın.");
-      if (state.activeGame) return alert("Bu odada zaten aktif oyun var.");
-      const u = state.users[state.me.username] || state.me;
-      const seats = [
-        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: null },
-        { type: "bot", username: "bot_1", name: "Bot 1", botFallback: "Bot 1" },
-        { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
-        { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" }
-      ];
-      const gameData = dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
-      try {
-        await set(ref(db, `games/${state.activeRoom}/active`), gameData);
-      } catch (err) {
-        console.error("Batak başlatılamadı:", err);
-        state.activeGame = gameData;
-        renderStage();
-        maybeRunBotAction();
-        alert("Firebase yazma izni/bağlantısı hatası: oyun yerel modda açıldı. (" + (err?.message || err) + ")");
-      }
-    };
-
-    el("newGameBtn").onclick = async () => {
-      if (!state.activeGame) return;
-      const fresh = dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
-      await saveGameState(state.activeRoom, fresh, true);
-    };
-    el("endGameBtn").onclick = async () => {
-      clearTimeout(botActionTimer);
-      state.activeGame = null;
-      renderStage();
-      await remove(ref(db, `games/${state.activeRoom}/active`)).catch((e) => console.error("Batak bitir:", e));
-    };
-
-    window.__takeSeat = async (idx) => {
+    async function applyCardPlay(seat, cardId) {
       const g = state.activeGame;
-      if (!g || mySeatIdx() !== -1 || g.seats[idx].type !== "bot") return;
-      const seats = g.seats.map((s) => ({ ...s }));
-      const u = state.users[state.me.username] || state.me;
-      seats[idx] = { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: seats[idx].botFallback || `Bot ${idx}` };
-      await saveGameState(state.activeRoom, { seats });
-    };
-
-    window.__leaveSeat = async (idx) => {
-      const g = state.activeGame;
-      if (!g || mySeatIdx() !== idx) return;
-      const seats = g.seats.map((s) => ({ ...s }));
-      const botName = seats[idx].botFallback || `Bot ${idx}`;
-      seats[idx] = { type: "bot", username: `bot_${idx}`, name: botName, botFallback: botName };
-      await saveGameState(state.activeRoom, { seats });
-    };
-
-    window.__submitBid = async (val) => {
-      const g = state.activeGame;
-      if (!g || g.phase !== "bidding" || mySeatIdx() !== g.bidTurn) return;
-      const bids = [...g.bids];
-      let highestBid = g.highestBid, bidWinner = g.bidWinner;
-      if (val === "pass") bids[g.bidTurn] = 0;
-      else { const num = Number(val); bids[g.bidTurn] = num; highestBid = num; bidWinner = g.bidTurn; }
-      const nextTurn = g.bidTurn + 1;
-      if (nextTurn < 4) await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, bidTurn: nextTurn });
-      else {
-        if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
-        await saveGameState(state.activeRoom, { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
-      }
-    };
-
-    window.__pickTrump = async (suit) => {
-      const g = state.activeGame;
-      if (!g || g.phase !== "trump" || mySeatIdx() !== g.bidWinner) return;
-      await saveGameState(state.activeRoom, { trump: suit, phase: "playing", turn: g.bidWinner });
-    };
-
-    window.__playCard = async (cardId) => {
-      const g = state.activeGame;
-      const seat = mySeatIdx();
       if (!g || g.phase !== "playing" || g.turn !== seat) return;
+      const legalIds = new Set(getLegalCards(g, seat).map((c) => c.id));
+      if (!legalIds.has(cardId)) return;
+
       const hands = g.hands.map((h) => [...h]);
       const idx = hands[seat].findIndex((c) => c.id === cardId);
       if (idx === -1) return;
@@ -861,20 +688,82 @@
         const win = trick.reduce((a, b) => (scoreCard(b) > scoreCard(a) ? b : a));
         tricksWon[win.seat] += 1;
         nextTurn = win.seat; nextTrick = []; nextLead = null;
-        if (hands[0].length === 0) {
+        if (hands.every((h) => h.length === 0)) {
           scores = scores.map((sc, i) => sc + (tricksWon[i] >= (g.bids[i] || 4) ? tricksWon[i] * 10 : -(g.bids[i] || 4) * 10));
           if (g.round >= g.maxRounds) {
             const maxSc = Math.max(...scores);
-            await saveGameState(state.activeRoom, { hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
+            await commitGame({ hands, trick: [], leadSuit: null, tricksWon, scores, phase: "finished", winner: scores.indexOf(maxSc) });
             return;
           }
-          await saveGameState(state.activeRoom, dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty), true);
+          await commitGame(dealBatak(g.seats, g.maxRounds, g.round + 1, scores, g.difficulty), true);
           return;
         }
       }
-      await saveGameState(state.activeRoom, { hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+      await commitGame({ hands, trick: nextTrick, leadSuit: nextLead, tricksWon, scores, turn: nextTurn });
+    }
+
+    el("npcPingBtn").onclick = () => {
+      if (!state.me || !isRoomApproved(state.activeRoom)) return;
+      const text = RIZA_LINES[Math.floor(Math.random() * RIZA_LINES.length)];
+      push(ref(db, `messages/${state.activeRoom}`), { username: "bot_sarhos", nick: "Sarhoş Rıza", isBot: true, text, ts: Date.now() }).catch(() => {});
     };
 
+    el("playMenuBtn").onclick = () => el("playMenu").classList.toggle("hidden");
+    el("playMenu").querySelector('[data-game="batak"]').onclick = async () => {
+      el("playMenu").classList.add("hidden");
+      if (!state.me) return alert("Önce giriş yapmalısın.");
+      if (state.activeGame && state.activeGame.phase !== "finished") return alert("Bu odada zaten aktif oyun var.");
+      const u = state.users[state.me.username] || state.me;
+      const seats = [
+        { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: null },
+        { type: "bot", username: "bot_1", name: "Bot 1", botFallback: "Bot 1" },
+        { type: "bot", username: "bot_2", name: "Bot 2", botFallback: "Bot 2" },
+        { type: "bot", username: "bot_3", name: "Bot 3", botFallback: "Bot 3" }
+      ];
+      const fresh = dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
+      await commitGame(fresh, true);
+    };
+
+    el("newGameBtn").onclick = async () => {
+      if (!state.activeGame) return;
+      await commitGame(dealBatak(state.activeGame.seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value), true);
+    };
+    el("endGameBtn").onclick = async () => {
+      clearTimeout(botActionTimer); botBusy = false; state.activeGame = null; renderStage();
+      await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {});
+    };
+
+    window.__takeSeat = async (idx) => {
+      const g = state.activeGame; if (!g || mySeatIdx() !== -1 || g.seats[idx].type !== "bot") return;
+      const seats = g.seats.map((s) => ({ ...s }));
+      const u = state.users[state.me.username] || state.me;
+      seats[idx] = { type: "human", username: state.me.username, name: u.displayName || state.me.username, botFallback: seats[idx].botFallback || `Bot ${idx}` };
+      await commitGame({ seats });
+    };
+    window.__leaveSeat = async (idx) => {
+      const g = state.activeGame; if (!g || mySeatIdx() !== idx) return;
+      const seats = g.seats.map((s) => ({ ...s }));
+      const botName = seats[idx].botFallback || `Bot ${idx}`;
+      seats[idx] = { type: "bot", username: `bot_${idx}`, name: botName, botFallback: botName };
+      await commitGame({ seats });
+    };
+    window.__submitBid = async (val) => {
+      const g = state.activeGame; if (!g || g.phase !== "bidding" || mySeatIdx() !== g.bidTurn) return;
+      const bids = [...g.bids]; let highestBid = g.highestBid, bidWinner = g.bidWinner;
+      if (val === "pass") bids[g.bidTurn] = 0;
+      else { const num = Number(val); bids[g.bidTurn] = num; highestBid = num; bidWinner = g.bidTurn; }
+      const nextTurn = g.bidTurn + 1;
+      if (nextTurn < 4) await commitGame({ bids, highestBid, bidWinner, bidTurn: nextTurn });
+      else {
+        if (bidWinner === null) { bidWinner = 0; highestBid = 4; bids[0] = 4; }
+        await commitGame({ bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+      }
+    };
+    window.__pickTrump = async (suit) => {
+      const g = state.activeGame; if (!g || g.phase !== "trump" || mySeatIdx() !== g.bidWinner) return;
+      await commitGame({ trump: suit, phase: "playing", turn: g.bidWinner });
+    };
+    window.__playCard = (cardId) => applyCardPlay(mySeatIdx(), cardId);
     window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
 
     function renderStage() {
@@ -892,18 +781,14 @@
       if (hasGame) { renderBatak(g); return; }
 
       const tiles = [];
-      if (state.localStream && (state.camOn || state.screenOn)) {
-        tiles.push({ id: "local", name: "Sen", stream: state.screenStream || state.localStream, muted: true });
-      }
+      if (state.localStream && (state.camOn || state.screenOn)) tiles.push({ id: "local", name: "Sen", stream: state.screenStream || state.localStream, muted: true });
       for (const [cid, stream] of state.remoteStreams) {
         const p = state.presence?.[cid];
         if (p?.room === state.activeRoom) tiles.push({ id: cid, name: p.nick || cid, stream, muted: false });
       }
-
       const count = Math.max(1, tiles.length);
       const cols = count === 1 ? 1 : count === 2 ? 2 : Math.ceil(Math.sqrt(count));
       el("mediaGrid").style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-
       el("mediaGrid").innerHTML = tiles.map((t) => `
         <div class="media-tile ${state.zoomedId === t.id ? "zoomed" : ""}">
           <video id="v_${esc(t.id)}" autoplay playsinline ${t.muted ? "muted" : ""}></video>
@@ -922,11 +807,12 @@
 
     function renderBatak(g) {
       const mySeat = mySeatIdx();
-      el("gameStatusText").textContent = ` • Mod: ${g.difficulty || "medium"} • Aşama: ${g.phase} • İhale: ${g.highestBid || 4} • Koz: ${g.trump || "-"}`;
+      const diffLabel = { easy: "Kolay", medium: "Orta", hard: "Zor" }[g.difficulty] || "Orta";
+      el("gameStatusText").textContent = ` • Mod: ${diffLabel} • Aşama: ${g.phase} • İhale: ${g.highestBid || 4} • Koz: ${g.trump || "-"}`;
       el("seatsGrid").innerHTML = g.seats.map((s, i) => `
         <div class="seat-card">
           <div class="row" style="justify-content:space-between;">
-            <strong>${esc(s.name)} ${g.phase === "playing" && g.turn === i ? "🎯" : ""}</strong>
+            <strong>${esc(s.name)} ${g.phase === "playing" && g.turn === i ? "🎯" : g.phase === "bidding" && g.bidTurn === i ? "💬" : ""}</strong>
             <span class="meta">Puan: ${g.scores[i] || 0} | İhale: ${g.bids[i] ?? "-"} | El: ${g.tricksWon[i] || 0}</span>
           </div>
           <div class="row">
@@ -953,12 +839,15 @@
 
       el("trickInfo").textContent = g.phase === "finished"
         ? `Oyun bitti! Kazanan: ${g.seats[g.winner]?.name || "-"}`
-        : `Ortadaki kartlar: ${g.trick.map((t) => `${g.seats[t.seat].name}: ${t.card.id}`).join(" | ") || "Yok"}`;
+        : `Ortadaki kartlar: ${g.trick.map((t) => `${g.seats[t.seat].name}: ${fmtCard(t.card)}`).join(" | ") || "Yok"}`;
 
       const hand = mySeat >= 0 ? (g.hands[mySeat] || []) : [];
-      el("myHand").innerHTML = hand.map((c) => `
-        <button type="button" class="card-btn" ${g.phase === "playing" && g.turn === mySeat ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${c.id}</button>
-      `).join("");
+      const legalIds = new Set(getLegalCards(g, mySeat).map((c) => c.id));
+      el("myHand").innerHTML = hand.map((c) => {
+        const canPlay = g.phase === "playing" && g.turn === mySeat && legalIds.has(c.id);
+        const red = c.s === "♥" || c.s === "♦" ? "red" : "";
+        return `<button type="button" class="card-btn ${red}" ${canPlay ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${fmtCard(c)}</button>`;
+      }).join("");
     }
 
     function renderTopBar() {
@@ -1023,21 +912,15 @@
     }
 
     window.__selectRoom = (id) => {
-      const r = state.rooms[id];
-      if (!r) return;
+      const r = state.rooms[id]; if (!r) return;
       if (r.locked && !isRoomApproved(id)) {
         const u = state.users[state.me.username] || state.me;
         set(ref(db, `requests/${id}_${clientId}`), { cid: clientId, username: state.me.username, nick: u.displayName || state.me.username, roomId: id, ts: Date.now() }).catch(() => {});
-        alert("Oda giriş isteği gönderildi.");
-        return;
+        alert("Oda giriş isteği gönderildi."); return;
       }
-      state.activeRoom = id;
-      bindRoom(); syncPresence(); renderAll(); scheduleMesh();
+      state.activeRoom = id; bindRoom(); syncPresence(); renderAll(); scheduleMesh();
     };
-    window.__renameRoom = (id) => {
-      const name = prompt("Yeni oda adı:", state.rooms[id]?.name || "");
-      if (name?.trim()) update(ref(db, `rooms/${id}`), { name: name.trim() }).catch(() => {});
-    };
+    window.__renameRoom = (id) => { const name = prompt("Yeni oda adı:", state.rooms[id]?.name || ""); if (name?.trim()) update(ref(db, `rooms/${id}`), { name: name.trim() }).catch(() => {}); };
     window.__deleteRoom = (id) => {
       if (Object.keys(state.rooms).length <= 1) return;
       remove(ref(db, `rooms/${id}`)).catch(() => {});
@@ -1049,19 +932,15 @@
     el("clearChatBtn").onclick = () => remove(ref(db, `messages/${state.activeRoom}`)).catch(() => {});
 
     el("addRoomBtn").onclick = () => {
-      const name = el("newRoomName").value.trim();
-      if (!name) return;
-      const id = "oda_" + Date.now().toString(36);
-      set(ref(db, `rooms/${id}`), { name, locked: false }).catch(() => {});
+      const name = el("newRoomName").value.trim(); if (!name) return;
+      set(ref(db, `rooms/oda_${Date.now().toString(36)}`), { name, locked: false }).catch(() => {});
       el("newRoomName").value = "";
     };
 
     el("emojiBar").innerHTML = EMOJIS.map((e) => `<button type="button" onclick="window.__addEmoji('${e}')">${e}</button>`).join("");
     window.__addEmoji = (e) => { el("chatInput").value += e; el("chatInput").focus(); };
-
     el("chatForm").onsubmit = (e) => {
-      e.preventDefault();
-      const text = el("chatInput").value.trim();
+      e.preventDefault(); const text = el("chatInput").value.trim();
       if (!text || !state.me || !isRoomApproved(state.activeRoom)) return;
       const u = state.users[state.me.username] || state.me;
       push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: Date.now() }).catch(() => {});
@@ -1080,9 +959,7 @@
     el("tabRegister").onclick = () => setAuthTab("register");
 
     el("authForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const uname = norm(el("authUser").value);
-      const pass = el("authPass").value;
+      e.preventDefault(); const uname = norm(el("authUser").value); const pass = el("authPass").value;
       const snap = await get(ref(db, `users/${uname}`));
       if (state.authMode === "register") {
         if (snap.exists()) return (el("authMsg").textContent = "Kullanıcı adı alınmış.");
@@ -1090,8 +967,7 @@
         const avatarFile = el("authAvatarFile").files?.[0];
         const avatar = avatarFile ? await resizeAvatar(avatarFile) : "";
         const u = { username: uname, displayName: el("authDisplay").value.trim() || uname, password: pass, isAdmin: !all.exists(), avatar };
-        await set(ref(db, `users/${uname}`), u);
-        enterApp(uname, u);
+        await set(ref(db, `users/${uname}`), u); enterApp(uname, u);
       } else {
         if (!snap.exists() || snap.val().password !== pass) return (el("authMsg").textContent = "Bilgiler hatalı.");
         enterApp(uname, snap.val());
@@ -1101,28 +977,23 @@
     function enterApp(uname, u) {
       state.me = { username: uname, displayName: u.displayName || uname, isAdmin: Boolean(u.isAdmin), avatar: u.avatar || "" };
       sessionStorage.setItem("kira_user", uname);
-      el("loginView").classList.add("hidden");
-      el("appView").classList.remove("hidden");
+      el("loginView").classList.add("hidden"); el("appView").classList.remove("hidden");
       bindRoom(); syncPresence(); renderAll(); scheduleMesh();
     }
 
     el("logoutBtn").onclick = () => {
-      clearTimeout(botActionTimer);
-      stopScreenShareNow();
+      clearTimeout(botActionTimer); botBusy = false; stopScreenShareNow();
       if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
       remove(ref(db, `presence/${clientId}`)).catch(() => {});
-      sessionStorage.removeItem("kira_user");
-      state.me = null;
-      el("appView").classList.add("hidden");
-      el("loginView").classList.remove("hidden");
+      sessionStorage.removeItem("kira_user"); state.me = null;
+      el("appView").classList.add("hidden"); el("loginView").classList.remove("hidden");
     };
 
     el("openSettingsBtn").onclick = () => {
       const u = state.users[state.me.username] || state.me;
       el("settingsNickInput").value = u.displayName || state.me.username;
       if (u.avatar) el("settingsAvatarPreview").src = u.avatar;
-      el("boostSelect").value = String(state.boost);
-      el("settingsModal").classList.remove("hidden");
+      el("boostSelect").value = String(state.boost); el("settingsModal").classList.remove("hidden");
     };
     el("closeSettingsBtn").onclick = () => {
       if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; cancelAnimationFrame(testRaf); }
@@ -1132,27 +1003,20 @@
     el("boostSelect").onchange = (e) => { state.boost = Number(e.target.value); updateBoostAll(); };
 
     el("settingsAvatarInput").onchange = async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const avatar = await resizeAvatar(f);
       await update(ref(db, `users/${state.me.username}`), { avatar });
-      el("settingsAvatarPreview").src = avatar;
-      el("settingsStatus").textContent = "Fotoğraf güncellendi.";
-      syncPresence();
+      el("settingsAvatarPreview").src = avatar; el("settingsStatus").textContent = "Fotoğraf güncellendi."; syncPresence();
     };
     el("saveNickBtn").onclick = async () => {
-      const displayName = el("settingsNickInput").value.trim();
-      if (!displayName) return;
+      const displayName = el("settingsNickInput").value.trim(); if (!displayName) return;
       await update(ref(db, `users/${state.me.username}`), { displayName });
-      el("settingsStatus").textContent = "İsim kaydedildi.";
-      syncPresence();
+      el("settingsStatus").textContent = "İsim kaydedildi."; syncPresence();
     };
     el("savePassBtn").onclick = async () => {
-      const password = el("settingsPassInput").value;
-      if (password.length < 4) return;
+      const password = el("settingsPassInput").value; if (password.length < 4) return;
       await update(ref(db, `users/${state.me.username}`), { password });
-      el("settingsPassInput").value = "";
-      el("settingsStatus").textContent = "Şifre değiştirildi.";
+      el("settingsPassInput").value = ""; el("settingsStatus").textContent = "Şifre değiştirildi.";
     };
     el("deleteAccountBtn").onclick = async () => {
       if (!confirm("Hesabın kalıcı olarak silinecek. Emin misin?")) return;
@@ -1164,8 +1028,7 @@
     el("micTestBtn").onclick = async () => {
       if (testStream) {
         testStream.getTracks().forEach((t) => t.stop()); testStream = null; cancelAnimationFrame(testRaf);
-        el("micTestBtn").textContent = "Mikrofon Testi Başlat"; el("micTestLevel").textContent = "Seviye: %0";
-        return;
+        el("micTestBtn").textContent = "Mikrofon Testi Başlat"; el("micTestLevel").textContent = "Seviye: %0"; return;
       }
       testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -1176,8 +1039,7 @@
       const tick = () => {
         an.getByteFrequencyData(data);
         const pct = Math.min(100, Math.round((data.reduce((a, b) => a + b, 0) / data.length / 128) * 100));
-        el("micTestLevel").textContent = `Seviye: %${pct}`;
-        testRaf = requestAnimationFrame(tick);
+        el("micTestLevel").textContent = `Seviye: %${pct}`; testRaf = requestAnimationFrame(tick);
       };
       tick();
     };
@@ -1193,11 +1055,7 @@
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
 
     const saved = sessionStorage.getItem("kira_user");
-    if (saved) {
-      get(ref(db, `users/${saved}`)).then((s) => {
-        if (s.exists()) enterApp(saved, s.val());
-      });
-    }
+    if (saved) get(ref(db, `users/${saved}`)).then((s) => { if (s.exists()) enterApp(saved, s.val()); });
   </script>
 </body>
 </html>
