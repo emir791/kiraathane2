@@ -112,6 +112,7 @@
     .media-tile { position: relative; background: #000; border-radius: 8px; overflow: hidden; border: 1.5px solid var(--border); height: 100%; min-height: 220px; }
     .media-tile.zoomed { position: fixed; inset: 82px 16px 16px 16px; z-index: 60; box-shadow: 0 12px 40px rgba(0,0,0,.7); }
     .media-tile video { width: 100%; height: 100%; object-fit: cover; }
+    .media-tile.screen video { object-fit: contain; }
     .tile-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(0,0,0,.72); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; }
 
     .game-board { padding: 10px; display: grid; gap: 10px; height: 100%; align-content: space-between; }
@@ -174,6 +175,35 @@
     .msg-author { font-weight: 900; font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); text-shadow: 0 1px 0 rgba(0,0,0,.7); }
     .emoji-bar { display: flex; flex-wrap: wrap; gap: 4px; }
     .emoji-bar button { width: auto; padding: 3px 6px; font-size: 14px; box-shadow: none; }
+
+    @media (max-width: 760px) {
+      input, select { font-size: 16px; }
+      .topbar { position: static; grid-template-columns: minmax(0, 1fr) auto; height: auto; padding: 8px; }
+      .brand-banner { display: none; }
+      .media-controls { grid-column: 1 / -1; order: 3; }
+      .media-controls button { flex: 1; min-height: 40px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+      .center-stage { min-height: 0; grid-template-rows: auto auto auto; }
+      .stage-surface { min-height: 260px; }
+      .media-grid, .media-grid.pair-side { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none; height: auto; }
+      .media-tile { min-height: 0; height: auto; aspect-ratio: 4 / 3; }
+      .media-tile.zoomed { inset: 8px; aspect-ratio: auto; }
+      .game-board { padding: 6px; height: auto; }
+      .table-felt { min-height: 360px; border-radius: 60px; border-width: 6px; padding: 4px; }
+      .table-seat { min-width: 0; width: 104px; padding: 4px 6px; font-size: 10px; text-align: center; }
+      .table-seat.pos-1 { left: 2px; } .table-seat.pos-3 { right: 2px; }
+      .trick-slot { width: 44px; height: 64px; }
+      .trick-slot .playing-card { width: 44px; height: 64px; }
+      .trick-slot.pos-0 { transform: translate(-50%, 5%); } .trick-slot.pos-2 { transform: translate(-50%, -82%); }
+      .trick-slot.pos-1 { transform: translate(-105%, -50%); } .trick-slot.pos-3 { transform: translate(5%, -50%); }
+      .hand-row { flex-wrap: wrap; overflow: visible; gap: 6px 3px; padding: 8px 0; }
+      .card-btn, .card-btn:first-child { margin-left: 0; }
+      .card-btn .playing-card { width: 46px; height: 68px; }
+      .card-btn .center-pip { font-size: 20px; }
+      .card-btn:not(:disabled):hover { transform: none; }
+      #gameActionBar button { min-width: 44px; min-height: 40px; }
+      .chat-box { min-height: 360px; }
+    }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: grid; place-items: center; padding: 16px; z-index: 100; }
     .modal { width: 100%; max-width: 480px; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 12px; max-height: 90vh; overflow: auto; }
@@ -292,6 +322,7 @@
           </div>
           <div class="row" style="width:auto;">
             <span id="syncNotice" class="meta"></span>
+            <button type="button" id="unlockAudioBtn" class="small hidden">🔊 Sesi Aç</button>
             <button type="button" id="stopScreenBtn" class="danger small hidden">Ekran Paylaşımını Kapat</button>
           </div>
         </div>
@@ -337,9 +368,9 @@
           <button type="button" id="playMenuBtn" class="small">Oyun oyna</button>
           <div id="playMenu" class="play-menu hidden">
             <button type="button" class="secondary small" data-game="batak">Batak (4 Kişilik)</button>
-            <button type="button" class="secondary small" data-game="okey">Okey (4 Kişilik)</button>
-            <button type="button" class="secondary small" data-game="domino">Domino (4 Kişilik)</button>
-            <button type="button" class="secondary small" data-game="tavla">Tavla (2 Kişilik)</button>
+            <button type="button" class="secondary small" disabled>Okey (yakında)</button>
+            <button type="button" class="secondary small" disabled>Domino (yakında)</button>
+            <button type="button" class="secondary small" disabled>Tavla (yakında)</button>
           </div>
         </div>
       </main>
@@ -421,7 +452,18 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+    // TURN sunucusu (metered.ca). Kota başkasınca harcanırsa panelden yeni bilgi oluşturup burayı güncelle.
+    const rtcConfig = { iceServers: [
+      { urls: "stun:stun.relay.metered.ca:80" },
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "turn:global.relay.metered.ca:80", username: "2d454d5fbd06634d8ab4cb67", credential: "F2SoKYzTdjUW5njV" },
+      { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "2d454d5fbd06634d8ab4cb67", credential: "F2SoKYzTdjUW5njV" },
+      { urls: "turn:global.relay.metered.ca:443", username: "2d454d5fbd06634d8ab4cb67", credential: "F2SoKYzTdjUW5njV" },
+      { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "2d454d5fbd06634d8ab4cb67", credential: "F2SoKYzTdjUW5njV" },
+    ] };
+    const turnReady = Promise.resolve();
+    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    const CAN_SHARE = !IS_MOBILE && Boolean(navigator.mediaDevices?.getDisplayMedia);
     const THEMES = ["siyah-bej","kahve-bakir","zumrut-altin","gece-lacivert","bordo-krem","tas-koyu-yesil"];
     const EMOJIS = ["😀","😂","☕","🇹🇷","👍","👏","🔥","❤️","🤔","😮","🎉","🙏"];
     const SUITS = ["♠","♥","♦","♣"];
@@ -433,21 +475,24 @@
     const DEFAULT_ROOMS = { oda_1: { name: "ODA 1" }, gulnarlilar_kahvesi: { name: "Gülnarlılar Kahvesi" } };
 
     const RADIO_STREAMS = Object.freeze({
-      trt_radyo_1: { label: "TRT Radyo 1", path: "/radio/trt-radyo-1" },
-      trt_turku: { label: "TRT Türkü", path: "/radio/trt-turku" },
-      trt_nagme: { label: "TRT Nağme", path: "/radio/trt-nagme" },
-      radyo_seymen: { label: "Radyo Seymen", path: "/radio/radyo-seymen" },
-      alem_fm: { label: "Alem FM", path: "/radio/alem-fm" }
+      trt_radyo_1: { label: "TRT Radyo 1", url: "https://nmicenotrt.mediatriple.net/trt_1.aac", alt: "https://ssl4.radyotvonline.com/radyohome/trtradyo1.stream_aac/playlist.m3u8" },
+      trt_turku: { label: "TRT Türkü", url: "https://nmicenotrt.mediatriple.net/trt_turku.aac", alt: "https://ssl4.radyotvonline.com/radyohome/trtturku.stream_aac/playlist.m3u8" },
+      trt_nagme: { label: "TRT Nağme", url: "https://nmicenotrt.mediatriple.net/trt_nagme.aac", alt: "https://ssl4.radyotvonline.com/radyohome/trtnagme.stream_aac/playlist.m3u8" },
+      radyo_seymen: { label: "Radyo Seymen", url: "https://yayin.radyoseymen.com.tr:1070/stream" },
+      alem_fm: { label: "Alem FM", url: "https://turkmedya.radyotvonline.net/alemfmaac", alt: "https://turkmedya.radyotvonline.com/turkmedya/alemfm.stream/playlist.m3u8" }
     });
 
-    const clientId = localStorage.getItem("kira_cid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
-    localStorage.setItem("kira_cid", clientId);
+    // Her sekme ayrı bir bağlantıdır
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const clientId = newId();
+    let serverOffset = 0;
+    const now = () => Date.now() + serverOffset;
     const el = (id) => document.getElementById(id);
-    const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const rankText = (r) => RANK_LABELS[r] || r;
     const isRedSuit = (s) => s === "♥" || s === "♦";
-    const isFresh = (p) => Boolean(p && (Date.now() - Number(p.updatedAt || 0)) < 60000);
+    const isFresh = (p) => Boolean(p && (now() - Number(p.updatedAt || 0)) < 180000);
     const cleanFirebase = (obj) => JSON.parse(JSON.stringify(obj, (_, v) => (v === undefined ? null : v)));
     const cardHTML = (c, extra = "") => `<div class="playing-card ${isRedSuit(c.s) ? "red" : ""} ${extra}"><div class="corner tl"><span>${rankText(c.r)}</span><span>${c.s}</span></div><div class="center-pip">${c.s}</div><div class="corner br"><span>${rankText(c.r)}</span><span>${c.s}</span></div></div>`;
 
@@ -465,11 +510,11 @@
       voicePolish: localStorage.getItem("kira_voice_polish") !== "0",
       zoomedId: null, rawMicStream: null, micStream: null, camStream: null, screenStream: null,
       micOn: false, camOn: false, screenOn: false,
-      peers: new Map(), remoteStreams: new Map(), pendingIce: new Map(), lastPeerSig: "",
+      peers: new Map(), remoteStreams: new Map(), pendingIce: new Map(), joinId: "",
       signalUnsub: null, gameUnsub: null, radioUnsub: null
     };
 
-    let audioCtx = null, micAudioCtx = null, testStream = null, testRaf = null, meshTimer = null, botTimer = null, clearTrickTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
+    let audioCtx = null, micAudioCtx = null, testStream = null, testRaf = null, meshTimer = null, botTimer = null, heartbeatTimer = null, botBusy = false, gameSeq = 0;
     const radioAudio = new Audio();
     radioAudio.preload = "none";
 
@@ -498,14 +543,17 @@
         stopRadioPlayback(state.radio.muted ? "Susturuldu" : "Hazır");
         return;
       }
-      const url = new URL(cfg.path, window.location.origin).href;
-      if (radioAudio.src !== url) radioAudio.src = url;
+      el("radioMuteBtn").textContent = "Sustur";
+      if (radioAudio.src !== cfg.url && radioAudio.src !== cfg.alt) radioAudio.src = cfg.url;
       el("radioStatus").textContent = `${cfg.label} • Bağlanıyor...`;
       try {
-        await radioAudio.play();
+        await radioAudio.play().catch((e) => {
+          if (e.name === "NotAllowedError" || !cfg.alt) throw e;
+          radioAudio.src = cfg.alt; return radioAudio.play();
+        });
         el("radioStatus").textContent = `${cfg.label} • Dinleniyor`;
       } catch {
-        el("radioStatus").textContent = `${cfg.label} • Akış bekleniyor`;
+        el("radioStatus").textContent = `${cfg.label} • Yayın açılamadı (Dinle'ye tekrar bas)`;
       }
     }
 
@@ -564,13 +612,13 @@
     function syncPresence(onlyHeartbeat = false) {
       if (!state.me) return;
       const pRef = ref(db, `presence/${clientId}`);
-      if (onlyHeartbeat) { update(pRef, { updatedAt: Date.now() }).catch(() => {}); return; }
+      if (onlyHeartbeat) { update(pRef, { updatedAt: now() }).catch(() => {}); return; }
       const u = state.users[state.me.username] || state.me;
       onDisconnect(pRef).remove().catch(() => {});
       set(pRef, cleanFirebase({
         cid: clientId, username: state.me.username, nick: u.displayName || state.me.username,
         avatar: u.avatar || "", isAdmin: Boolean(u.isAdmin), room: state.activeRoom,
-        micOn: state.micOn, camOn: state.camOn, screenOn: state.screenOn, updatedAt: Date.now()
+        micOn: state.micOn, camOn: state.camOn, screenOn: state.screenOn, join: state.joinId, updatedAt: now()
       })).catch(() => {});
     }
 
@@ -579,7 +627,7 @@
       if (micAudioCtx) { await micAudioCtx.close().catch(() => {}); micAudioCtx = null; }
       const srcTrack = state.rawMicStream.getAudioTracks()?.[0];
       if (!srcTrack) return null;
-      if (!state.voicePolish) {
+      if (!state.voicePolish || IS_MOBILE) {
         state.micStream = new MediaStream([srcTrack]);
         state.micStream.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
         return state.micStream;
@@ -610,7 +658,7 @@
 
     async function ensureCam() {
       if (state.camStream) return state.camStream;
-      state.camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      state.camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } });
       state.camStream.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
       return state.camStream;
     }
@@ -621,69 +669,111 @@
         holder = document.createElement("div"); holder.id = "remoteAudioPool"; holder.style.display = "none"; document.body.appendChild(holder);
       }
       for (const [cid, stream] of state.remoteStreams) {
-        const p = state.presence?.[cid];
-        const active = Boolean(p && isFresh(p) && p.room === state.activeRoom);
+        const track = stream.getAudioTracks()[0];
+        if (!track) continue;
         let aud = document.getElementById(`aud_${cid}`);
-        if (!active) { if (aud) aud.remove(); continue; }
-        if (!aud) { aud = document.createElement("audio"); aud.id = `aud_${cid}`; aud.autoplay = true; aud.playsInline = true; holder.appendChild(aud); }
-        const audioTracks = stream.getAudioTracks();
-        if (audioTracks.length) {
-          const aStream = new MediaStream(audioTracks);
-          if (aud.srcObject !== aStream) aud.srcObject = aStream;
-          aud.play().catch(() => {});
-        }
+        if (!aud) { aud = document.createElement("audio"); aud.id = `aud_${cid}`; aud.autoplay = true; holder.appendChild(aud); }
+        // Yalnızca parça değişince yeniden bağla, yoksa ses sürekli kesilir
+        if (aud.dataset.track !== track.id) { aud.dataset.track = track.id; aud.srcObject = new MediaStream([track]); }
+        if (aud.paused) aud.play().then(updateUnlock).catch(updateUnlock);
       }
     }
-
-    async function resetPeer(cid) {
-      const pc = state.peers.get(cid);
-      if (pc) { pc.close(); state.peers.delete(cid); }
-      state.pendingIce.delete(cid); state.remoteStreams.delete(cid);
-      const aud = document.getElementById(`aud_${cid}`); if (aud) aud.remove();
+    const pausedAudio = () => [...document.querySelectorAll("#remoteAudioPool audio")].filter((a) => a.paused);
+    function updateUnlock() { el("unlockAudioBtn").classList.toggle("hidden", !pausedAudio().length); }
+    // Tarayıcı otomatik sesi engellerse ilk dokunuşta başlat
+    function resumeAudio() {
+      pausedAudio().forEach((a) => a.play().then(updateUnlock).catch(() => {}));
+      [audioCtx, micAudioCtx].forEach((c) => c && c.state !== "running" && c.resume().catch(() => {}));
     }
+    document.addEventListener("click", resumeAudio);
 
-    async function createPeer(remoteCid, isInit) {
-      if (state.peers.has(remoteCid)) return state.peers.get(remoteCid);
-      const pc = new RTCPeerConnection(rtcConfig); state.peers.set(remoteCid, pc);
+    function resetPeer(cid) {
+      const pc = state.peers.get(cid);
+      if (pc) { clearTimeout(pc.retry); pc.onconnectionstatechange = pc.onicecandidate = pc.ontrack = null; pc.close(); state.peers.delete(cid); }
+      state.remoteStreams.delete(cid);
+      document.getElementById(`aud_${cid}`)?.remove();
+      updateUnlock();
+    }
+    function resetAllPeers() { [...state.peers.keys()].forEach(resetPeer); state.pendingIce.clear(); }
+
+    const micTrackNow = () => state.micStream?.getAudioTracks()?.[0] || null;
+    const videoTrackNow = () => (state.screenOn ? state.screenStream?.getVideoTracks()?.[0] : state.camOn ? state.camStream?.getVideoTracks()?.[0] : null) || null;
+    const sendSignal = (room, to, msg) => push(ref(db, `signals/${room}/${to}`), cleanFirebase({ from: clientId, ...msg })).catch(() => {});
+
+    function newPeer(remoteCid, conn) {
+      resetPeer(remoteCid);
+      const room = state.activeRoom;
+      const pc = new RTCPeerConnection(rtcConfig); pc.conn = conn; state.peers.set(remoteCid, pc);
       const stream = new MediaStream(); state.remoteStreams.set(remoteCid, stream);
-      const audioTransceiver = pc.addTransceiver("audio", { direction: "sendrecv" });
-      const micTrack = state.micStream?.getAudioTracks()?.[0] || null;
-      if (micTrack) { micTrack.enabled = state.micOn; await audioTransceiver.sender.replaceTrack(micTrack).catch(() => {}); }
-      const videoTrack = state.screenOn ? state.screenStream?.getVideoTracks()?.[0] : (state.camOn ? state.camStream?.getVideoTracks()?.[0] : null);
-      if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
       pc.ontrack = (ev) => {
-        (ev.streams?.[0]?.getTracks() || (ev.track ? [ev.track] : [])).forEach((t) => {
-          if (!stream.getTracks().some((x) => x.id === t.id)) stream.addTrack(t);
-        });
+        stream.addTrack(ev.track);
+        ev.track.onunmute = () => { syncRemoteAudio(); renderStage(); };
         syncRemoteAudio(); renderStage();
       };
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "ice", candidate: ev.candidate.toJSON() }).catch(() => {});
+      pc.onicecandidate = (ev) => { if (ev.candidate) sendSignal(room, remoteCid, { type: "ice", conn, candidate: ev.candidate.toJSON() }); };
+      pc.onconnectionstatechange = () => {
+        clearTimeout(pc.retry);
+        const st = pc.connectionState;
+        if (st === "connected") { el("syncNotice").textContent = ""; return; }
+        if (st !== "failed" && st !== "disconnected") return;
+        if (st === "failed") el("syncNotice").textContent = "Bir kullanıcıyla bağlantı kurulamadı, tekrar deneniyor...";
+        if (clientId < remoteCid) pc.retry = setTimeout(() => { if (state.peers.get(remoteCid) === pc) { resetPeer(remoteCid); scheduleMesh(); } }, st === "failed" ? 3000 : 8000);
       };
-      if (isInit) {
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await push(ref(db, `signals/${state.activeRoom}/${remoteCid}`), { from: clientId, type: "offer", sdp: offer });
-      }
       return pc;
     }
 
+    // Bağlantıyı yalnızca küçük kimlikli taraf başlatır. Ses ve görüntü hattı baştan açılır,
+    // böylece kamera/ekran sonradan açılınca yeniden anlaşmaya gerek kalmaz.
+    async function callPeer(remoteCid, join) {
+      await turnReady;
+      if (state.peers.get(remoteCid)?.join === join) return;
+      const pc = newPeer(remoteCid, newId()); pc.join = join;
+      const room = state.activeRoom;
+      const a = pc.addTransceiver("audio", { direction: "sendrecv" });
+      const v = pc.addTransceiver("video", { direction: "sendrecv" });
+      pc.aSender = a.sender; pc.vSender = v.sender;
+      await attachLocal(pc);
+      await pc.setLocalDescription(await pc.createOffer());
+      await sendSignal(room, remoteCid, { type: "offer", conn: pc.conn, sdp: { type: "offer", sdp: pc.localDescription.sdp } });
+    }
+
+    async function attachLocal(pc) {
+      const mic = micTrackNow(); if (mic) mic.enabled = state.micOn;
+      await pc.aSender?.replaceTrack(mic).catch(() => {});
+      await pc.vSender?.replaceTrack(videoTrackNow()).catch(() => {});
+    }
+
     async function syncOutgoingTracks() {
-      const micTrack = state.micStream?.getAudioTracks()?.[0] || null;
-      if (micTrack) micTrack.enabled = state.micOn;
-      const videoTrack = state.screenOn ? state.screenStream?.getVideoTracks()?.[0] || null : (state.camOn ? state.camStream?.getVideoTracks()?.[0] || null : null);
-      for (const [cid, pc] of state.peers) {
-        const senders = pc.getSenders();
-        const aSender = senders.find((s) => s.track?.kind === "audio") || pc.getTransceivers().find((t) => t.receiver.track?.kind === "audio")?.sender;
-        if (aSender) await aSender.replaceTrack(micTrack).catch(() => {});
-        const vSender = senders.find((s) => s.track?.kind === "video");
-        if (vSender) await vSender.replaceTrack(videoTrack).catch(() => {});
-        else if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
-        if (clientId < cid && pc.signalingState === "stable") {
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          await push(ref(db, `signals/${state.activeRoom}/${cid}`), { from: clientId, type: "offer", sdp: offer });
+      for (const pc of state.peers.values()) await attachLocal(pc);
+    }
+
+    async function flushIce(pc) {
+      for (const c of state.pendingIce.get(pc.conn) || []) await pc.addIceCandidate(c).catch(() => {});
+      state.pendingIce.delete(pc.conn);
+    }
+
+    async function handleSignal(room, msg) {
+      await turnReady;
+      if (room !== state.activeRoom) return;
+      if (msg.type === "offer") {
+        const pc = newPeer(msg.from, msg.conn);
+        await pc.setRemoteDescription(msg.sdp);
+        for (const t of pc.getTransceivers()) {
+          t.direction = "sendrecv";
+          if (t.receiver.track.kind === "audio") pc.aSender = t.sender; else pc.vSender = t.sender;
         }
+        await attachLocal(pc);
+        await pc.setLocalDescription(await pc.createAnswer());
+        await sendSignal(room, msg.from, { type: "answer", conn: msg.conn, sdp: { type: "answer", sdp: pc.localDescription.sdp } });
+        await flushIce(pc);
+        return;
+      }
+      const pc = state.peers.get(msg.from);
+      if (msg.type === "answer") {
+        if (pc?.conn === msg.conn && pc.signalingState === "have-local-offer") { await pc.setRemoteDescription(msg.sdp); await flushIce(pc); }
+      } else if (msg.type === "ice" && msg.candidate) {
+        if (pc?.conn === msg.conn && pc.remoteDescription) await pc.addIceCandidate(msg.candidate).catch(() => {});
+        else state.pendingIce.set(msg.conn, [...(state.pendingIce.get(msg.conn) || []), msg.candidate]);
       }
     }
 
@@ -691,76 +781,68 @@
       clearTimeout(meshTimer);
       meshTimer = setTimeout(async () => {
         if (!state.me) return;
-        const peerIds = Object.entries(state.presence || {})
-          .filter(([cid, p]) => cid !== clientId && isFresh(p) && p.room === state.activeRoom)
-          .map(([cid]) => cid).sort();
-        const sig = `${state.activeRoom}:${peerIds.join(",")}`;
-        if (sig === state.lastPeerSig) return;
-        state.lastPeerSig = sig;
-        const idSet = new Set(peerIds);
-        for (const [cid] of [...state.peers.keys()]) if (!idSet.has(cid)) await resetPeer(cid);
-        for (const cid of peerIds) if (clientId < cid && !state.peers.has(cid)) await createPeer(cid, true);
-        syncRemoteAudio(); renderStage();
+        const peers = new Map(Object.entries(state.presence || {})
+          .filter(([cid, p]) => cid !== clientId && isFresh(p) && p.room === state.activeRoom));
+        for (const cid of [...state.peers.keys()]) if (!peers.has(cid)) resetPeer(cid);
+        for (const [cid, p] of peers) {
+          if (clientId < cid && state.peers.get(cid)?.join !== p.join) await callPeer(cid, p.join).catch((e) => console.error(e));
+        }
+        renderStage();
       }, 220);
     }
 
+    let signalChain = Promise.resolve();
     function bindRoom() {
-      clearTimeout(botTimer); clearTimeout(clearTrickTimer); botBusy = false; state.lastPeerSig = "";
+      clearTimeout(botTimer); botBusy = false; state.activeGame = null; state.zoomedId = null; state.joinId = newId();
+      resetAllPeers();
       [state.signalUnsub, state.gameUnsub, state.radioUnsub].forEach((u) => u && u());
-      state.signalUnsub = onChildAdded(ref(db, `signals/${state.activeRoom}/${clientId}`), async (snap) => {
+      const room = state.activeRoom;
+      const inbox = ref(db, `signals/${room}/${clientId}`);
+      remove(inbox).catch(() => {});
+      onDisconnect(inbox).remove().catch(() => {});
+      state.signalUnsub = onChildAdded(inbox, (snap) => {
         const msg = snap.val(); if (!msg?.from) return;
-        remove(ref(db, `signals/${state.activeRoom}/${clientId}/${snap.key}`)).catch(() => {});
-        if (msg.type === "offer") {
-          const pc = await createPeer(msg.from, false);
-          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          for (const c of (state.pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-          state.pendingIce.delete(msg.from);
-          const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-          await push(ref(db, `signals/${state.activeRoom}/${msg.from}`), { from: clientId, type: "answer", sdp: ans });
-        } else if (msg.type === "answer") {
-          const pc = state.peers.get(msg.from);
-          if (pc?.signalingState === "have-local-offer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-            for (const c of (state.pendingIce.get(msg.from) || [])) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-            state.pendingIce.delete(msg.from);
-          }
-        } else if (msg.type === "ice" && msg.candidate) {
-          const pc = state.peers.get(msg.from);
-          if (pc?.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
-          else { const a = state.pendingIce.get(msg.from) || []; a.push(msg.candidate); state.pendingIce.set(msg.from, a); }
-        }
+        remove(ref(db, `signals/${room}/${clientId}/${snap.key}`)).catch(() => {});
+        signalChain = signalChain.then(() => handleSignal(room, msg)).catch((e) => console.error(e));
       });
-      state.gameUnsub = onValue(ref(db, `games/${state.activeRoom}/active`), (s) => {
+      state.gameUnsub = onValue(ref(db, `games/${room}/active`), (s) => {
         const val = s.val();
         if (val) {
-          const normVal = normalizeGame(val);
-          if (!state.activeGame || (normVal.seq ?? 0) >= (state.activeGame.seq ?? 0)) {
-            state.activeGame = normVal; gameSeq = Math.max(gameSeq, Number(normVal.seq || 0));
-            el("syncNotice").textContent = ""; renderStage(); scheduleBotTick(360);
-          }
+          state.activeGame = normalizeGame(val); gameSeq = Math.max(gameSeq, Number(val.seq || 0));
+          el("syncNotice").textContent = ""; renderStage(); scheduleBotTick();
         } else if (!state.activeGame?._localOnly) { state.activeGame = null; renderStage(); }
       });
-      state.radioUnsub = onValue(ref(db, `radios/${state.activeRoom}`), (s) => {
+      state.radioUnsub = onValue(ref(db, `radios/${room}`), (s) => {
         const r = s.val(); if (!r?.station || !RADIO_STREAMS[r.station]) return;
+        const changed = state.radio.station !== r.station;
         state.radio.station = r.station; el("radioSelect").value = r.station;
         if (!state.radio.localListening) el("radioStatus").textContent = `${RADIO_STREAMS[r.station].label} • Odada aktif (Dinle'ye bas)`;
+        else if (changed) startRadioPlayback();
       });
     }
 
+    const mediaError = (what) => (e) => { console.error(e); el("syncNotice").textContent = `${what} açılamadı. Tarayıcı iznini kontrol et.`; };
+
     el("micBtn").onclick = async () => {
-      await ensureMic(); state.micOn = !state.micOn;
-      state.micStream?.getAudioTracks().forEach((t) => (t.enabled = state.micOn));
+      try { await ensureMic(); } catch (e) { return mediaError("Mikrofon")(e); }
+      state.micOn = !state.micOn;
       await syncOutgoingTracks(); syncPresence(); renderAll();
     };
     el("camBtn").onclick = async () => {
-      const s = await ensureCam(); state.camOn = !state.camOn;
-      s.getVideoTracks().forEach((t) => (t.enabled = state.camOn));
+      if (state.camOn) {
+        state.camOn = false; state.camStream?.getTracks().forEach((t) => t.stop()); state.camStream = null;
+      } else {
+        state.camOn = true;
+        try { await ensureCam(); } catch (e) { state.camOn = false; return mediaError("Kamera")(e); }
+      }
       await syncOutgoingTracks(); syncPresence(); renderAll();
     };
 
     async function startScreenShareNow() {
+      let scr;
+      try { scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); }
+      catch (e) { return mediaError("Ekran paylaşımı")(e); }
       if (state.activeGame) { clearTimeout(botTimer); state.activeGame = null; await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); }
-      const scr = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
       state.screenStream = scr; state.screenOn = true;
       scr.getVideoTracks()[0].onended = stopScreenShareNow;
       await syncOutgoingTracks(); syncPresence(); renderAll();
@@ -769,17 +851,23 @@
       if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
       state.screenOn = false; await syncOutgoingTracks(); syncPresence(); renderAll();
     }
+    el("screenBtn").classList.toggle("hidden", !CAN_SHARE);
     el("screenBtn").onclick = async () => { if (state.screenOn) return stopScreenShareNow(); if (state.activeGame) { el("confirmShareModal").classList.remove("hidden"); return; } await startScreenShareNow(); };
     el("stopScreenBtn").onclick = stopScreenShareNow;
     el("cancelShareBtn").onclick = () => el("confirmShareModal").classList.add("hidden");
     el("confirmShareBtn").onclick = async () => { el("confirmShareModal").classList.add("hidden"); await startScreenShareNow(); };
 
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // Firebase boş dizileri ve null değerleri siler; okurken geri doldur
     function normalizeGame(g) {
       if (!g) return null;
       const count = g.type === "tavla" ? 2 : 4;
       const seats = Array.from({ length: count }, (_, i) => g.seats?.[i] || { type: "bot", username: `bot_${i + 1}`, name: BOT_NAMES[i], botFallback: BOT_NAMES[i] });
-      return { ...g, seats };
+      if (g.type !== "batak") return { ...g, seats };
+      const four = (v, d) => [0,1,2,3].map((i) => v?.[i] ?? d);
+      return { ...g, seats, bids: four(g.bids, null), tricksWon: four(g.tricksWon, 0), scores: four(g.scores, 0),
+        hands: [0,1,2,3].map((i) => Object.values(g.hands?.[i] || {})), trick: Object.values(g.trick || {}),
+        leadSuit: g.leadSuit ?? null, trump: g.trump ?? null, bidWinner: g.bidWinner ?? null, highestBid: g.highestBid || 0, trickPause: Boolean(g.trickPause) };
     }
     const mySeatIdx = () => (!state.me || !state.activeGame?.seats) ? -1 : state.activeGame.seats.findIndex((s) => s.type === "human" && s.username === state.me.username);
 
@@ -795,7 +883,8 @@
     function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = "medium") {
       const deck = shuffle(SUITS.flatMap((s) => RANKS.map((r) => ({ s, r, id: `${r}${s}` }))));
       const hands = [0,1,2,3].map((i) => deck.slice(i * 13, i * 13 + 13).sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || a.r - b.r));
-      return normalizeGame({ type: "batak", seq: ++gameSeq, phase: "bidding", difficulty, round, maxRounds, bidTurn: 0, bids: [null,null,null,null], highestBid: 0, bidWinner: null, trump: null, turn: 0, leadSuit: null, trick: [], tricksWon: [0,0,0,0], scores, hands, seats, winner: null, trickPause: false });
+      const starter = (round - 1) % 4;
+      return normalizeGame({ type: "batak", seq: ++gameSeq, phase: "bidding", difficulty, round, maxRounds, starter, bidTurn: starter, bids: [null,null,null,null], highestBid: 0, bidWinner: null, trump: null, turn: 0, leadSuit: null, trick: [], tricksWon: [0,0,0,0], scores, hands, seats, winner: null, trickPause: false });
     }
     function dealOkey(seats) {
       const tiles = []; for (const color of OKEY_COLORS) for (let n = 1; n <= 13; n++) tiles.push({ color, n, id: `${color}_${n}_a` }, { color, n, id: `${color}_${n}_b` });
@@ -829,49 +918,90 @@
       return trumps.length ? trumps : hand;
     }
 
-    function scheduleBotTick(delay = 500) {
+    async function placeBid(seat, value) {
+      const g = normalizeGame(state.activeGame);
+      if (!g || g.type !== "batak" || g.phase !== "bidding" || g.bidTurn !== seat) return;
+      const n = value === "pass" ? 0 : Number(value);
+      if (n && n <= g.highestBid) return;
+      const bids = [...g.bids]; bids[seat] = n;
+      let highestBid = n || g.highestBid, bidWinner = n ? seat : g.bidWinner;
+      if (bids.some((b) => b === null)) return commitGame({ bids, highestBid, bidWinner, bidTurn: (seat + 1) % 4 });
+      if (bidWinner === null) { bidWinner = g.starter || 0; highestBid = 4; }
+      await commitGame({ bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+    }
+
+    function botBid(g, seat) {
+      const hand = g.hands[seat];
+      const len = Math.max(...SUITS.map((s) => hand.filter((c) => c.s === s).length));
+      const guess = hand.filter((c) => c.r >= 13).length + Math.max(0, len - 3);
+      const next = Math.max(5, g.highestBid + 1);
+      return guess >= next && next <= 11 ? next : "pass";
+    }
+
+    const cardScore = (g, c, lead) => (c.s === g.trump ? 100 + c.r : c.s === lead ? c.r : 0);
+    function botCard(g, seat) {
+      const legal = batakLegal(g, seat);
+      if (g.difficulty === "easy") return legal[Math.floor(Math.random() * legal.length)];
+      const low = [...legal].sort((a, b) => (a.s === g.trump) - (b.s === g.trump) || a.r - b.r);
+      if (!g.trick.length) return legal.find((c) => c.r === 14 && c.s !== g.trump) || low[0];
+      const best = Math.max(...g.trick.map((t) => cardScore(g, t.card, g.leadSuit)));
+      return low.find((c) => cardScore(g, c, g.leadSuit) > best) || low[0];
+    }
+
+    async function resolveTrick() {
+      const g = normalizeGame(state.activeGame); if (!g?.trickPause) return;
+      const win = g.trick.reduce((a, b) => (cardScore(g, b.card, g.leadSuit) > cardScore(g, a.card, g.leadSuit) ? b : a));
+      const tricksWon = [...g.tricksWon]; tricksWon[win.seat] += 1;
+      const patch = { trick: [], leadSuit: null, trickPause: false, tricksWon, turn: win.seat };
+      if (g.hands.every((h) => !h.length)) {
+        patch.scores = g.scores.map((s, i) => {
+          if (i === g.bidWinner) return s + (tricksWon[i] >= g.highestBid ? tricksWon[i] : -g.highestBid);
+          return s + (tricksWon[i] > 0 ? tricksWon[i] : -g.highestBid);
+        });
+        patch.phase = g.round >= g.maxRounds ? "finished" : "roundOver";
+        if (patch.phase === "finished") patch.winner = patch.scores.indexOf(Math.max(...patch.scores));
+      }
+      await commitGame(patch);
+    }
+
+    // Botları ve el sonunu odadaki tek bir oyuncu yönetir
+    function isGameHost(g) {
+      const here = new Set(Object.values(state.presence || {}).filter((p) => isFresh(p) && p.room === state.activeRoom).map((p) => p.username));
+      here.add(state.me.username);
+      const seated = g.seats.find((s) => s.type === "human" && here.has(s.username));
+      return state.me.username === (seated ? seated.username : [...here].sort()[0]);
+    }
+
+    function scheduleBotTick(delay) {
       clearTimeout(botTimer);
       botTimer = setTimeout(async () => {
-        if (botBusy) return; botBusy = true;
+        if (botBusy) return scheduleBotTick();
+        botBusy = true;
         try {
           const g = normalizeGame(state.activeGame);
-          if (!g || g.phase === "finished" || g.trickPause || !state.me) return;
-          const firstHuman = g.seats.findIndex((s) => s.type === "human");
-          if (mySeatIdx() !== firstHuman && !(firstHuman === -1 && state.me.isAdmin)) return;
-          if (g.type === "batak") {
-            if (g.phase === "bidding" && g.seats[g.bidTurn]?.type === "bot") {
-              const bids = [...g.bids]; bids[g.bidTurn] = 0;
-              if (g.bidTurn + 1 < 4) await commitGame({ bids, bidTurn: g.bidTurn + 1 });
-              else await commitGame({ bids, highestBid: g.highestBid || 4, bidWinner: g.bidWinner ?? 0, phase: "trump", turn: g.bidWinner ?? 0 });
-            } else if (g.phase === "trump" && g.seats[g.bidWinner]?.type === "bot") {
-              const counts = SUITS.map((s) => ({ s, n: (g.hands[g.bidWinner] || []).filter((c) => c.s === s).length })).sort((a,b) => b.n - a.n);
-              await commitGame({ trump: counts[0].s, phase: "playing", turn: g.bidWinner });
-            } else if (g.phase === "playing" && g.seats[g.turn]?.type === "bot") {
-              const legal = batakLegal(g, g.turn);
-              if (legal.length) await playBatakCard(g.turn, legal[0].id);
-            }
+          if (!g || g.type !== "batak" || !state.me || !isGameHost(g)) return;
+          if (g.trickPause) await resolveTrick();
+          else if (g.phase === "bidding" && g.seats[g.bidTurn]?.type === "bot") await placeBid(g.bidTurn, botBid(g, g.bidTurn));
+          else if (g.phase === "trump" && g.seats[g.bidWinner]?.type === "bot") {
+            const counts = SUITS.map((s) => ({ s, n: g.hands[g.bidWinner].filter((c) => c.s === s).length })).sort((a, b) => b.n - a.n);
+            await commitGame({ trump: counts[0].s, phase: "playing", turn: g.bidWinner });
+          } else if (g.phase === "playing" && g.seats[g.turn]?.type === "bot" && g.hands[g.turn].length) {
+            await playBatakCard(g.turn, botCard(g, g.turn).id);
           }
         } finally { botBusy = false; }
-      }, delay);
+      }, delay ?? (state.activeGame?.trickPause ? 1100 : 500));
     }
 
     async function playBatakCard(seat, cardId) {
       const g = normalizeGame(state.activeGame); if (!g || g.phase !== "playing" || g.trickPause || g.turn !== seat) return;
       const hands = g.hands.map((h) => [...h]);
       const idx = hands[seat].findIndex((c) => c.id === cardId); if (idx === -1) return;
+      if (!batakLegal(g, seat).some((c) => c.id === cardId)) return;
       const card = hands[seat].splice(idx, 1)[0];
       const leadSuit = g.trick.length === 0 ? card.s : g.leadSuit;
       const trick = [...g.trick, { seat, card }];
-      if (trick.length < 4) { await commitGame({ hands, trick, leadSuit, turn: (seat + 1) % 4 }); return; }
-      await commitGame({ hands, trick, leadSuit, trickPause: true });
-      clearTimeout(clearTrickTimer);
-      clearTrickTimer = setTimeout(async () => {
-        const cur = normalizeGame(state.activeGame); if (!cur?.trickPause) return;
-        const score = (e) => (e.card.s === cur.trump ? 100 + e.card.r : e.card.s === cur.leadSuit ? e.card.r : e.card.r - 20);
-        const win = cur.trick.reduce((a, b) => (score(b) > score(a) ? b : a));
-        const tricksWon = [...cur.tricksWon]; tricksWon[win.seat] += 1;
-        await commitGame({ trick: [], leadSuit: null, trickPause: false, tricksWon, turn: win.seat });
-      }, 950);
+      if (trick.length < 4) await commitGame({ hands, trick, leadSuit, turn: (seat + 1) % 4 });
+      else await commitGame({ hands, trick, leadSuit, trickPause: true });
     }
 
     document.addEventListener("click", (e) => { if (!e.target.closest(".play-launcher")) el("playMenu").classList.add("hidden"); });
@@ -885,7 +1015,7 @@
       };
     });
     el("newGameBtn").onclick = async () => { if (state.activeGame) await commitGame(createGameByType(state.activeGame.type, state.activeGame.seats), true); };
-    el("endGameBtn").onclick = async () => { clearTimeout(botTimer); clearTimeout(clearTrickTimer); state.activeGame = null; renderStage(); await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); };
+    el("endGameBtn").onclick = async () => { clearTimeout(botTimer); state.activeGame = null; renderStage(); await remove(ref(db, `games/${state.activeRoom}/active`)).catch(() => {}); };
 
     window.__takeSeat = async (idx) => {
       const g = normalizeGame(state.activeGame); if (!g || !state.me || g.seats[idx]?.type !== "bot") return;
@@ -904,8 +1034,32 @@
     };
     window.__toggleZoom = (id) => { state.zoomedId = state.zoomedId === id ? null : id; renderStage(); };
     window.__playCard = (id) => playBatakCard(mySeatIdx(), id);
-    window.__submitBid = async (val) => { const g = normalizeGame(state.activeGame); const bids = [...g.bids]; bids[g.bidTurn] = val === "pass" ? 0 : Number(val); if (g.bidTurn + 1 < 4) await commitGame({ bids, bidTurn: g.bidTurn + 1 }); else await commitGame({ bids, highestBid: g.highestBid || 4, bidWinner: g.bidWinner ?? 0, phase: "trump", turn: g.bidWinner ?? 0 }); };
-    window.__pickTrump = async (s) => commitGame({ trump: s, phase: "playing", turn: state.activeGame.bidWinner ?? 0 });
+    window.__submitBid = (val) => placeBid(mySeatIdx(), val);
+    window.__pickTrump = async (s) => { const g = normalizeGame(state.activeGame); if (g?.phase === "trump" && mySeatIdx() === g.bidWinner) await commitGame({ trump: s, phase: "playing", turn: g.bidWinner }); };
+    window.__nextRound = async () => { const g = normalizeGame(state.activeGame); if (g?.phase === "roundOver") await commitGame(dealBatak(g.seats, g.maxRounds, g.round + 1, g.scores, g.difficulty), true); };
+
+    // Videoları her güncellemede yeniden oluşturma (titreme yapar)
+    function renderTiles(tiles) {
+      const grid = el("mediaGrid");
+      grid.classList.toggle("pair-side", tiles.length === 2);
+      grid.style.gridTemplateColumns = tiles.length === 2 ? "" : `repeat(${Math.max(1, Math.ceil(Math.sqrt(tiles.length)))}, minmax(0, 1fr))`;
+      const ids = new Set(tiles.map((t) => `tile_${t.id}`));
+      [...grid.children].forEach((c) => { if (!ids.has(c.id)) c.remove(); });
+      if (!tiles.length) { grid.innerHTML = `<div class="meta" style="padding:16px;">Aktif görüntü yok.</div>`; return; }
+      for (const t of tiles) {
+        let box = document.getElementById(`tile_${t.id}`);
+        if (!box) {
+          box = document.createElement("div"); box.id = `tile_${t.id}`;
+          box.innerHTML = `<video autoplay playsinline muted></video><div class="tile-bar"><span></span><button type="button" class="secondary small" onclick="window.__toggleZoom('${esc(t.id)}')">Büyüt</button></div>`;
+          grid.appendChild(box);
+        }
+        box.className = `media-tile ${t.screen ? "screen" : ""} ${state.zoomedId === t.id ? "zoomed" : ""}`;
+        box.querySelector("span").textContent = t.name;
+        const v = box.querySelector("video");
+        if (v.dataset.track !== t.track.id) { v.dataset.track = t.track.id; v.srcObject = new MediaStream([t.track]); }
+        if (v.paused) v.play().catch(() => {});
+      }
+    }
 
     function renderStage() {
       const g = normalizeGame(state.activeGame);
@@ -916,37 +1070,31 @@
       el("stageModeLabel").textContent = state.screenOn ? "• EKRAN PAYLAŞIMI" : hasGame ? `• ${g.type.toUpperCase()}` : "• GÖRÜNTÜLÜ ALAN";
       if (!hasGame) {
         const tiles = [];
-        if ((state.camOn && state.camStream) || (state.screenOn && state.screenStream)) {
-          tiles.push({ id: "local", name: "Sen", stream: state.screenOn ? state.screenStream : state.camStream, muted: true });
-        }
+        const localTrack = videoTrackNow();
+        if (localTrack) tiles.push({ id: "local", name: "Sen", track: localTrack, screen: state.screenOn });
         for (const [cid, stream] of state.remoteStreams) {
           const p = state.presence?.[cid];
-          const hasVideo = stream.getVideoTracks().some((t) => t.readyState === "live" && t.enabled);
-          if (isFresh(p) && p.room === state.activeRoom && (p.camOn || p.screenOn) && hasVideo) {
-            tiles.push({ id: cid, name: p.nick || cid, stream, muted: false });
-          }
+          const track = stream.getVideoTracks()[0];
+          if (track && isFresh(p) && p.room === state.activeRoom && (p.camOn || p.screenOn)) tiles.push({ id: cid, name: p.nick || cid, track, screen: p.screenOn });
         }
-        const grid = el("mediaGrid");
-        grid.classList.toggle("pair-side", tiles.length === 2);
-        if (tiles.length !== 2) {
-          const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, tiles.length))));
-          grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-          grid.style.gridTemplateRows = "";
-        } else { grid.style.gridTemplateColumns = ""; }
-        grid.innerHTML = tiles.map((t) => `<div class="media-tile ${state.zoomedId === t.id ? "zoomed" : ""}"><video id="v_${esc(t.id)}" autoplay playsinline ${t.muted ? "muted" : ""}></video><div class="tile-bar"><span>${esc(t.name)}</span><button type="button" class="secondary small" onclick="window.__toggleZoom('${esc(t.id)}')">Büyüt</button></div></div>`).join("") || `<div class="meta" style="padding:16px;">Aktif görüntü yok.</div>`;
-        tiles.forEach((t) => { const v = document.getElementById(`v_${t.id}`); if (v && v.srcObject !== t.stream) v.srcObject = t.stream; });
+        renderTiles(tiles);
         return;
       }
       const mySeat = mySeatIdx();
       el("gameTitleText").textContent = `${g.type.toUpperCase()} MASASI`;
       el("seatsLayer").innerHTML = g.seats.map((s, i) => {
-        const active = g.turn === i || (g.type === "batak" && g.phase === "bidding" && g.bidTurn === i);
-        return `<div class="table-seat pos-${i} ${active ? "active-turn" : ""}"><strong>${esc(s.name)} ${active ? "🎯" : ""}</strong>${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Otur</button>` : ""}${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Kalk</button>` : ""}</div>`;
+        const active = g.phase === "bidding" ? g.bidTurn === i : g.turn === i;
+        const info = g.type !== "batak" ? "" : `<span>Puan ${g.scores[i]} • El ${g.tricksWon[i]}${g.bids[i] === null ? "" : g.bids[i] === 0 ? " • Pas" : ` • ${g.bids[i]}`}</span>`;
+        return `<div class="table-seat pos-${i} ${active ? "active-turn" : ""}"><strong>${esc(s.name)} ${active ? "🎯" : ""}</strong>${info}${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Otur</button>` : ""}${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Kalk</button>` : ""}</div>`;
       }).join("");
       el("trickArena").innerHTML = (g.trick || []).map((t) => `<div class="trick-slot pos-${t.seat}">${cardHTML(t.card, `throw-${t.seat}`)}</div>`).join("");
       el("gameActionBar").innerHTML = "";
-      if (g.type === "batak" && g.phase === "bidding" && mySeat === g.bidTurn) el("gameActionBar").innerHTML = `<button type="button" class="secondary small" onclick="window.__submitBid('pass')">Pas</button>` + BID_OPTIONS.map((n) => `<button type="button" class="small" onclick="window.__submitBid(${n})">${n}</button>`).join("");
+      if (g.type === "batak" && g.phase === "bidding" && mySeat === g.bidTurn) el("gameActionBar").innerHTML = `<button type="button" class="secondary small" onclick="window.__submitBid('pass')">Pas</button>` + BID_OPTIONS.filter((n) => n > g.highestBid).map((n) => `<button type="button" class="small" onclick="window.__submitBid(${n})">${n}</button>`).join("");
       if (g.type === "batak" && g.phase === "trump" && mySeat === g.bidWinner) el("gameActionBar").innerHTML = SUITS.map((s) => `<button type="button" class="small" onclick="window.__pickTrump('${s}')">Koz: ${s}</button>`).join("");
+      if (g.type !== "batak") { el("myHand").innerHTML = ""; el("trickInfo").textContent = "Bu oyun henüz oynanamıyor. Oyunu Bitir'e bas."; return; }
+      if (g.phase === "roundOver") el("gameActionBar").innerHTML = `<button type="button" class="small" onclick="window.__nextRound()">Sonraki el</button>`;
+      el("trickInfo").textContent = g.phase === "finished" ? `Oyun bitti. Kazanan: ${g.seats[g.winner]?.name}`
+        : `${g.round}. / ${g.maxRounds} el${g.bidWinner === null ? "" : ` • İhale: ${g.seats[g.bidWinner].name} ${g.highestBid}`}${g.trump ? ` • Koz: ${g.trump}` : ""}`;
       const legal = new Set(batakLegal(g, mySeat).map((c) => c.id));
       el("myHand").innerHTML = (mySeat >= 0 && g.hands?.[mySeat] ? g.hands[mySeat] : []).map((c) => `<button type="button" class="card-btn" ${g.phase === "playing" && !g.trickPause && g.turn === mySeat && legal.has(c.id) ? "" : "disabled"} onclick="window.__playCard('${c.id}')">${cardHTML(c)}</button>`).join("");
     }
@@ -969,22 +1117,26 @@
       el("activeRoomTitle").textContent = state.rooms[state.activeRoom]?.name || "ODA 1";
       el("clearChatBtn").classList.toggle("hidden", !u.isAdmin);
       const msgs = Object.entries(state.messages?.[state.activeRoom] || {}).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-      el("chatMessages").innerHTML = msgs.map(([k, m]) => `<div class="msg"><div class="row" style="justify-content:space-between;"><strong class="msg-author">${esc(m.nick || m.username)}</strong>${u.isAdmin ? `<button type="button" class="danger small" onclick="window.__delMsg('${esc(k)}')">Sil</button>` : ""}</div><div>${esc(m.text)}</div></div>`).join("") || `<div class="meta">Mesaj yok.</div>`;
+      const chatHTML = msgs.map(([k, m]) => `<div class="msg"><div class="row" style="justify-content:space-between;"><strong class="msg-author">${esc(m.nick || m.username)}</strong>${u.isAdmin ? `<button type="button" class="danger small" onclick="window.__delMsg('${esc(k)}')">Sil</button>` : ""}</div><div>${esc(m.text)}</div></div>`).join("") || `<div class="meta">Mesaj yok.</div>`;
+      const box = el("chatMessages");
+      if (box._html !== chatHTML) { box._html = chatHTML; box.innerHTML = chatHTML; box.scrollTop = box.scrollHeight; }
       syncRemoteAudio(); renderStage();
     }
 
-    window.__selectRoom = (id) => { if (!state.rooms[id]) return; state.activeRoom = id; bindRoom(); syncPresence(); renderAll(); scheduleMesh(); };
+    window.__selectRoom = (id) => { if (!state.rooms[id] || id === state.activeRoom) return; state.activeRoom = id; bindRoom(); syncPresence(); renderAll(); scheduleMesh(); };
     window.__delMsg = (k) => remove(ref(db, `messages/${state.activeRoom}/${k}`)).catch(() => {});
     el("clearChatBtn").onclick = () => remove(ref(db, `messages/${state.activeRoom}`)).catch(() => {});
     el("addRoomBtn").onclick = () => { const name = el("newRoomName").value.trim(); if (!name) return; set(ref(db, `rooms/oda_${Date.now().toString(36)}`), { name }).catch(() => {}); el("newRoomName").value = ""; };
     el("emojiBar").innerHTML = EMOJIS.map((e) => `<button type="button" onclick="window.__addEmoji('${e}')">${e}</button>`).join("");
     window.__addEmoji = (e) => { el("chatInput").value += e; el("chatInput").focus(); };
-    el("chatForm").onsubmit = (e) => { e.preventDefault(); const text = el("chatInput").value.trim(); if (!text || !state.me) return; const u = state.users[state.me.username] || state.me; push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: Date.now() }).catch(() => {}); el("chatInput").value = ""; };
+    el("chatForm").onsubmit = (e) => { e.preventDefault(); const text = el("chatInput").value.trim(); if (!text || !state.me) return; const u = state.users[state.me.username] || state.me; push(ref(db, `messages/${state.activeRoom}`), { username: state.me.username, nick: u.displayName || state.me.username, text, ts: now() }).catch(() => {}); el("chatInput").value = ""; };
 
     function setAuthTab(mode) { state.authMode = mode; el("tabLogin").className = mode === "login" ? "" : "secondary"; el("tabRegister").className = mode === "register" ? "" : "secondary"; el("authDisplay").classList.toggle("hidden", mode !== "register"); el("authAvatarFile").classList.toggle("hidden", mode !== "register"); el("authSubmit").textContent = mode === "login" ? "Giriş Yap" : "Kayıt Ol"; }
     el("tabLogin").onclick = () => setAuthTab("login"); el("tabRegister").onclick = () => setAuthTab("register");
     el("authForm").onsubmit = async (e) => {
-      e.preventDefault(); const uname = norm(el("authUser").value); const pass = el("authPass").value; const snap = await get(ref(db, `users/${uname}`));
+      e.preventDefault(); const raw = el("authUser").value.trim().toLowerCase(); const uname = norm(raw); const pass = el("authPass").value;
+      if (!uname || (state.authMode === "register" && uname !== raw)) return (el("authMsg").textContent = "Kullanıcı adında yalnızca İngilizce harf, rakam, - ve _ kullan.");
+      const snap = await get(ref(db, `users/${uname}`));
       if (state.authMode === "register") {
         if (snap.exists()) return (el("authMsg").textContent = "Kullanıcı adı alınmış.");
         const all = await get(ref(db, "users")); const f = el("authAvatarFile").files?.[0];
@@ -1006,7 +1158,9 @@
     }
 
     el("logoutBtn").onclick = () => {
-      radioAudio.pause(); clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(clearTrickTimer); stopScreenShareNow();
+      radioAudio.pause(); clearInterval(heartbeatTimer); clearTimeout(botTimer); clearTimeout(meshTimer); stopScreenShareNow();
+      [state.signalUnsub, state.gameUnsub, state.radioUnsub].forEach((u) => u && u()); resetAllPeers(); state.activeGame = null;
+      state.micOn = state.camOn = false;
       [state.rawMicStream, state.micStream, state.camStream].forEach((s) => s && s.getTracks().forEach((t) => t.stop()));
       state.rawMicStream = state.micStream = state.camStream = null;
       if (micAudioCtx) { micAudioCtx.close().catch(() => {}); micAudioCtx = null; }
@@ -1034,10 +1188,21 @@
       tick();
     };
 
-    window.addEventListener("beforeunload", () => { remove(ref(db, `presence/${clientId}`)).catch(() => {}); });
+    let wakeLock = null;
+    async function keepAwake() { try { if (state.me && navigator.wakeLock && (!wakeLock || wakeLock.released)) wakeLock = await navigator.wakeLock.request("screen"); } catch {} }
+    document.addEventListener("click", keepAwake);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || !state.me) return;
+      keepAwake(); syncPresence(); resumeAudio(); scheduleMesh(); if (state.activeGame) scheduleBotTick();
+      if (state.radio.localListening && !state.radio.muted && radioAudio.paused) startRadioPlayback();
+    });
+    window.addEventListener("pagehide", () => { remove(ref(db, `presence/${clientId}`)).catch(() => {}); });
     onValue(ref(db, "users"), (s) => { state.users = s.val() || {}; renderAll(); });
     onValue(ref(db, "rooms"), (s) => { state.rooms = { ...DEFAULT_ROOMS, ...(s.val() || {}) }; renderAll(); });
-    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; renderAll(); scheduleMesh(); });
+    onValue(ref(db, ".info/serverTimeOffset"), (s) => { serverOffset = s.val() || 0; });
+    // İnternet gidip gelirse kendini odaya yeniden yaz
+    onValue(ref(db, ".info/connected"), (s) => { if (s.val() && state.me) syncPresence(); });
+    onValue(ref(db, "presence"), (s) => { state.presence = s.val() || {}; renderAll(); scheduleMesh(); if (state.activeGame) scheduleBotTick(); });
     onValue(ref(db, "messages"), (s) => { state.messages = s.val() || {}; renderAll(); });
     const saved = sessionStorage.getItem("kira_user");
     if (saved) get(ref(db, `users/${saved}`)).then((s) => { if (s.exists()) enterApp(saved, s.val()); });
