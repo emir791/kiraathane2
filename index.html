@@ -469,7 +469,7 @@
     const SUITS = ["♠","♥","♦","♣"];
     const RANK_LABELS = { 11:"J", 12:"Q", 13:"K", 14:"A" };
     const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
-    const BID_OPTIONS = [5,6,7,8,9,10,11];
+    const BID_OPTIONS = [5,6,7,8,9,10,11,12,13];
     const BOT_NAMES = ["Kör Cemil", "Arap Hüsnü", "Kenan Komutan", "Masa 4"];
     const OKEY_COLORS = ["red","black","blue","yellow"];
     const DEFAULT_ROOMS = { oda_1: { name: "ODA 1" }, gulnarlilar_kahvesi: { name: "Gülnarlılar Kahvesi" } };
@@ -867,7 +867,7 @@
       const four = (v, d) => [0,1,2,3].map((i) => v?.[i] ?? d);
       return { ...g, seats, bids: four(g.bids, null), tricksWon: four(g.tricksWon, 0), scores: four(g.scores, 0),
         hands: [0,1,2,3].map((i) => Object.values(g.hands?.[i] || {})), trick: Object.values(g.trick || {}),
-        leadSuit: g.leadSuit ?? null, trump: g.trump ?? null, bidWinner: g.bidWinner ?? null, highestBid: g.highestBid || 0, trickPause: Boolean(g.trickPause) };
+        leadSuit: g.leadSuit ?? null, trump: g.trump ?? null, bidWinner: g.bidWinner ?? null, highestBid: g.highestBid || 0, trickPause: Boolean(g.trickPause), trumpBroken: Boolean(g.trumpBroken), played: Object.values(g.played || {}) };
     }
     const mySeatIdx = () => (!state.me || !state.activeGame?.seats) ? -1 : state.activeGame.seats.findIndex((s) => s.type === "human" && s.username === state.me.username);
 
@@ -883,7 +883,7 @@
     function dealBatak(seats, maxRounds, round = 1, scores = [0,0,0,0], difficulty = "medium") {
       const deck = shuffle(SUITS.flatMap((s) => RANKS.map((r) => ({ s, r, id: `${r}${s}` }))));
       const hands = [0,1,2,3].map((i) => deck.slice(i * 13, i * 13 + 13).sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || a.r - b.r));
-      const starter = (round - 1) % 4;
+      const starter = (4 - ((round - 1) % 4)) % 4; // her el ilk söz sağdakine geçer
       return normalizeGame({ type: "batak", seq: ++gameSeq, phase: "bidding", difficulty, round, maxRounds, starter, bidTurn: starter, bids: [null,null,null,null], highestBid: 0, bidWinner: null, trump: null, turn: 0, leadSuit: null, trick: [], tricksWon: [0,0,0,0], scores, hands, seats, winner: null, trickPause: false });
     }
     function dealOkey(seats) {
@@ -909,44 +909,129 @@
       return dealBatak(seats, Number(el("batakRoundsSelect").value), 1, [0,0,0,0], el("batakDifficultySelect").value);
     }
 
+    // >>> BATAK KURALLARI
+    // Sıra saat yönünün tersine döner: benden sonra sağımdaki oynar
+    const nextSeat = (seat) => (seat + 3) % 4;
+    const cardScore = (g, c, lead) => (c.s === g.trump ? 100 + c.r : c.s === lead ? c.r : 0);
+    const bestOnTable = (g) => Math.max(0, ...g.trick.map((t) => cardScore(g, t.card, g.leadSuit)));
+
     function batakLegal(g, seat) {
       const hand = g.hands?.[seat] || [];
-      if (!hand.length || !g.leadSuit) return hand;
+      if (!hand.length) return hand;
+      if (!g.trick.length) {
+        // Koz kırılmadan kozla el açılamaz (elde yalnız koz kaldıysa serbest)
+        const plain = hand.filter((c) => c.s !== g.trump);
+        return g.trumpBroken || !plain.length ? hand : plain;
+      }
+      const best = bestOnTable(g);
+      const beats = (c) => cardScore(g, c, g.leadSuit) > best;
+      // Renk varsa uy; yerdekini geçebiliyorsan geçmek zorunlu
       const follow = hand.filter((c) => c.s === g.leadSuit);
-      if (follow.length) return follow;
-      const trumps = g.trump ? hand.filter((c) => c.s === g.trump) : [];
-      return trumps.length ? trumps : hand;
+      const pool = follow.length ? follow : hand.filter((c) => c.s === g.trump);
+      if (!pool.length) return hand;
+      const higher = pool.filter(beats);
+      return higher.length ? higher : pool;
     }
+    // <<< BATAK KURALLARI
+
+    // >>> BATAK BOTU (yalnızca kendi elini ve oynanan kağıtları bilir)
+    const suitCards = (hand, s) => hand.filter((c) => c.s === s);
+
+    // Bu kozla tahminen kaç el alınır
+    function estimateTricks(hand, trump) {
+      let total = 0;
+      for (const s of SUITS) {
+        const cards = suitCards(hand, s), n = cards.length, has = (r) => cards.some((c) => c.r === r);
+        if (has(14)) total += 1;
+        if (has(13) && n >= 2) total += 0.75;
+        if (has(12) && n >= 3) total += s === trump ? 0.6 : 0.3;
+        if (s === trump) total += Math.max(0, n - 3) * 0.9 + (has(11) && n >= 4 ? 0.3 : 0);
+        else if (suitCards(hand, trump).length >= 3) total += n === 0 ? 1 : n === 1 ? 0.5 : 0;
+      }
+      return total;
+    }
+    const bestTrump = (hand) => SUITS.map((s) => ({ s, v: estimateTricks(hand, s) + suitCards(hand, s).length * 0.01 })).sort((a, b) => b.v - a.v)[0];
+
+    function botBid(g, seat) {
+      // Zorluk: tahmindeki yanılma payı ve cesaret
+      const noise = g.difficulty === "easy" ? 2.4 : g.difficulty === "hard" ? 0.4 : 1.2;
+      const limit = Math.round(bestTrump(g.hands[seat]).v + 0.3 + (Math.random() - 0.5) * noise);
+      const next = Math.max(5, g.highestBid + 1);
+      return next <= Math.min(13, limit) ? next : "pass";
+    }
+
+    function botCard(g, seat) {
+      const legal = batakLegal(g, seat);
+      if (legal.length === 1) return legal[0];
+      const mistake = g.difficulty === "easy" ? 0.35 : g.difficulty === "hard" ? 0 : 0.12;
+      if (Math.random() < mistake) return legal[Math.floor(Math.random() * legal.length)];
+
+      const hand = g.hands[seat];
+      const seen = new Set([...g.played, ...hand.map((c) => c.id)]);
+      // Aynı renkte daha büyüğü dışarıda kalmadıysa bu kağıt "baş"tır
+      const isBoss = (c) => RANKS.every((r) => r <= c.r || seen.has(`${r}${c.s}`));
+      const cost = (c) => c.r + (c.s === g.trump ? 20 : 0);
+      const low = [...legal].sort((a, b) => cost(a) - cost(b));
+
+      if (!g.trick.length) {
+        const trumps = low.filter((c) => c.s === g.trump);
+        const trumpsOut = 13 - g.played.filter((id) => id.endsWith(g.trump)).length - suitCards(hand, g.trump).length;
+        // İhaleyi alan önce rakiplerin kozlarını toplar
+        if (seat === g.bidWinner && trumps.length >= 3 && trumpsOut > 0) {
+          const top = trumps[trumps.length - 1];
+          return isBoss(top) ? top : trumps[0];
+        }
+        const boss = low.find((c) => c.s !== g.trump && isBoss(c));
+        if (boss) return boss;
+        // Yoksa kısa renkten küçük kağıtla çık (ileride koz çakabilmek için)
+        return [...low].sort((a, b) => (a.s === g.trump) - (b.s === g.trump) || (a.r >= 12) - (b.r >= 12) || suitCards(hand, a.s).length - suitCards(hand, b.s).length || a.r - b.r)[0];
+      }
+
+      const best = bestOnTable(g);
+      const winners = low.filter((c) => cardScore(g, c, g.leadSuit) > best);
+      if (winners.length) {
+        if (g.trick.length === 3) return winners[0]; // son oynayan en küçüğüyle alır
+        const sure = winners.find(isBoss);
+        return sure || winners[0];
+      }
+      // Alamıyorsa en değersiz kağıdı at
+      return low[0];
+    }
+    // <<< BATAK BOTU
+
+    // >>> İHALE
+    // İhale, pas diyenler çıkarak tek kişi kalana kadar döner
+    function bidPatch(g, seat, n) {
+      const bids = [...g.bids]; bids[seat] = n;
+      let highestBid = n || g.highestBid, bidWinner = n ? seat : g.bidWinner;
+      const active = [0,1,2,3].filter((i) => bids[i] !== 0);
+      if (!active.length) { bidWinner = g.starter || 0; highestBid = 4; }
+      else if (!(highestBid === 13 || (active.length === 1 && bidWinner === active[0]))) {
+        let next = nextSeat(seat);
+        while (bids[next] === 0) next = nextSeat(next);
+        return { bids, highestBid, bidWinner, bidTurn: next };
+      }
+      return { bids, highestBid, bidWinner, phase: "trump", turn: bidWinner };
+    }
+    // <<< İHALE
 
     async function placeBid(seat, value) {
       const g = normalizeGame(state.activeGame);
       if (!g || g.type !== "batak" || g.phase !== "bidding" || g.bidTurn !== seat) return;
       const n = value === "pass" ? 0 : Number(value);
-      if (n && n <= g.highestBid) return;
-      const bids = [...g.bids]; bids[seat] = n;
-      let highestBid = n || g.highestBid, bidWinner = n ? seat : g.bidWinner;
-      if (bids.some((b) => b === null)) return commitGame({ bids, highestBid, bidWinner, bidTurn: (seat + 1) % 4 });
-      if (bidWinner === null) { bidWinner = g.starter || 0; highestBid = 4; }
-      await commitGame({ bids, highestBid, bidWinner, phase: "trump", turn: bidWinner });
+      if (n && (n <= g.highestBid || n > 13)) return;
+      await commitGame(bidPatch(g, seat, n));
     }
 
-    function botBid(g, seat) {
-      const hand = g.hands[seat];
-      const len = Math.max(...SUITS.map((s) => hand.filter((c) => c.s === s).length));
-      const guess = hand.filter((c) => c.r >= 13).length + Math.max(0, len - 3);
-      const next = Math.max(5, g.highestBid + 1);
-      return guess >= next && next <= 11 ? next : "pass";
+    // >>> PUAN
+    // İhaleyi tutturan aldığı el x10; batan ihalesi x10 eksi; diğerleri el x10, hiç alamayan ihale x10 eksi
+    function roundScores(g, tricksWon) {
+      return g.scores.map((s, i) => {
+        const failed = i === g.bidWinner ? tricksWon[i] < g.highestBid : tricksWon[i] === 0;
+        return s + (failed ? -g.highestBid : tricksWon[i]) * 10;
+      });
     }
-
-    const cardScore = (g, c, lead) => (c.s === g.trump ? 100 + c.r : c.s === lead ? c.r : 0);
-    function botCard(g, seat) {
-      const legal = batakLegal(g, seat);
-      if (g.difficulty === "easy") return legal[Math.floor(Math.random() * legal.length)];
-      const low = [...legal].sort((a, b) => (a.s === g.trump) - (b.s === g.trump) || a.r - b.r);
-      if (!g.trick.length) return legal.find((c) => c.r === 14 && c.s !== g.trump) || low[0];
-      const best = Math.max(...g.trick.map((t) => cardScore(g, t.card, g.leadSuit)));
-      return low.find((c) => cardScore(g, c, g.leadSuit) > best) || low[0];
-    }
+    // <<< PUAN
 
     async function resolveTrick() {
       const g = normalizeGame(state.activeGame); if (!g?.trickPause) return;
@@ -954,10 +1039,7 @@
       const tricksWon = [...g.tricksWon]; tricksWon[win.seat] += 1;
       const patch = { trick: [], leadSuit: null, trickPause: false, tricksWon, turn: win.seat };
       if (g.hands.every((h) => !h.length)) {
-        patch.scores = g.scores.map((s, i) => {
-          if (i === g.bidWinner) return s + (tricksWon[i] >= g.highestBid ? tricksWon[i] : -g.highestBid);
-          return s + (tricksWon[i] > 0 ? tricksWon[i] : -g.highestBid);
-        });
+        patch.scores = roundScores(g, tricksWon);
         patch.phase = g.round >= g.maxRounds ? "finished" : "roundOver";
         if (patch.phase === "finished") patch.winner = patch.scores.indexOf(Math.max(...patch.scores));
       }
@@ -983,13 +1065,12 @@
           if (g.trickPause) await resolveTrick();
           else if (g.phase === "bidding" && g.seats[g.bidTurn]?.type === "bot") await placeBid(g.bidTurn, botBid(g, g.bidTurn));
           else if (g.phase === "trump" && g.seats[g.bidWinner]?.type === "bot") {
-            const counts = SUITS.map((s) => ({ s, n: g.hands[g.bidWinner].filter((c) => c.s === s).length })).sort((a, b) => b.n - a.n);
-            await commitGame({ trump: counts[0].s, phase: "playing", turn: g.bidWinner });
+            await commitGame({ trump: bestTrump(g.hands[g.bidWinner]).s, phase: "playing", turn: g.bidWinner });
           } else if (g.phase === "playing" && g.seats[g.turn]?.type === "bot" && g.hands[g.turn].length) {
             await playBatakCard(g.turn, botCard(g, g.turn).id);
           }
         } finally { botBusy = false; }
-      }, delay ?? (state.activeGame?.trickPause ? 1100 : 500));
+      }, delay ?? (state.activeGame?.trickPause ? 1100 : 700));
     }
 
     async function playBatakCard(seat, cardId) {
@@ -1000,8 +1081,9 @@
       const card = hands[seat].splice(idx, 1)[0];
       const leadSuit = g.trick.length === 0 ? card.s : g.leadSuit;
       const trick = [...g.trick, { seat, card }];
-      if (trick.length < 4) await commitGame({ hands, trick, leadSuit, turn: (seat + 1) % 4 });
-      else await commitGame({ hands, trick, leadSuit, trickPause: true });
+      const patch = { hands, trick, leadSuit, played: [...g.played, card.id], trumpBroken: g.trumpBroken || card.s === g.trump };
+      if (trick.length < 4) await commitGame({ ...patch, turn: nextSeat(seat) });
+      else await commitGame({ ...patch, trickPause: true });
     }
 
     document.addEventListener("click", (e) => { if (!e.target.closest(".play-launcher")) el("playMenu").classList.add("hidden"); });
@@ -1081,13 +1163,14 @@
         return;
       }
       const mySeat = mySeatIdx();
+      const pos = (i) => g.type === "batak" ? (i - Math.max(0, mySeat) + 4) % 4 : i;
       el("gameTitleText").textContent = `${g.type.toUpperCase()} MASASI`;
       el("seatsLayer").innerHTML = g.seats.map((s, i) => {
         const active = g.phase === "bidding" ? g.bidTurn === i : g.turn === i;
         const info = g.type !== "batak" ? "" : `<span>Puan ${g.scores[i]} • El ${g.tricksWon[i]}${g.bids[i] === null ? "" : g.bids[i] === 0 ? " • Pas" : ` • ${g.bids[i]}`}</span>`;
-        return `<div class="table-seat pos-${i} ${active ? "active-turn" : ""}"><strong>${esc(s.name)} ${active ? "🎯" : ""}</strong>${info}${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Otur</button>` : ""}${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Kalk</button>` : ""}</div>`;
+        return `<div class="table-seat pos-${pos(i)} ${active ? "active-turn" : ""}"><strong>${esc(s.name)} ${active ? "🎯" : ""}</strong>${info}${s.type === "bot" ? `<button type="button" class="small" onclick="window.__takeSeat(${i})">Otur</button>` : ""}${mySeat === i ? `<button type="button" class="secondary small" onclick="window.__leaveSeat(${i})">Kalk</button>` : ""}</div>`;
       }).join("");
-      el("trickArena").innerHTML = (g.trick || []).map((t) => `<div class="trick-slot pos-${t.seat}">${cardHTML(t.card, `throw-${t.seat}`)}</div>`).join("");
+      el("trickArena").innerHTML = (g.trick || []).map((t) => `<div class="trick-slot pos-${pos(t.seat)}">${cardHTML(t.card, `throw-${pos(t.seat)}`)}</div>`).join("");
       el("gameActionBar").innerHTML = "";
       if (g.type === "batak" && g.phase === "bidding" && mySeat === g.bidTurn) el("gameActionBar").innerHTML = `<button type="button" class="secondary small" onclick="window.__submitBid('pass')">Pas</button>` + BID_OPTIONS.filter((n) => n > g.highestBid).map((n) => `<button type="button" class="small" onclick="window.__submitBid(${n})">${n}</button>`).join("");
       if (g.type === "batak" && g.phase === "trump" && mySeat === g.bidWinner) el("gameActionBar").innerHTML = SUITS.map((s) => `<button type="button" class="small" onclick="window.__pickTrump('${s}')">Koz: ${s}</button>`).join("");
